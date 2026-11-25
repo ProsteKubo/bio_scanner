@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 from PIL import ImageFilter
 
@@ -30,8 +31,13 @@ RECTANGLES = (
 
 
 def readout(texture: dict) -> dict:
+    raw = texture["spectral_quality"]
+    quality = {key: value for key, value in raw.items() if key not in ("patches", "support_overlay")}
+    quality["patches"] = [{key: value for key, value in patch.items() if key not in ("spectrum", "gray_pixels", "ridge_preview_pixels")}
+                          for patch in raw["patches"]]
     return {"status": texture["status"], "candidate_windows": texture.get("candidate_windows", 0),
-            "tested_windows": texture["tested_windows"], "strongest": next(iter(texture["windows"]), None)}
+            "tested_windows": texture["tested_windows"], "strongest": next(iter(texture["windows"]), None),
+            "spectral_quality": quality}
 
 
 def selected(image, coordinates):
@@ -48,11 +54,23 @@ def audit_reference_samples(root: Path) -> dict:
     for file, label, coordinates in samples:
         crop, origin = selected(load_image(file), coordinates)
         group = groups.setdefault(label, {"original": Counter(), "blur_4px": Counter(), "cases": []})
-        original = readout(scan_texture(crop, origin))
-        blurred = readout(scan_texture(crop.filter(ImageFilter.GaussianBlur(4)), origin))
-        group["original"][original["status"]] += 1
-        group["blur_4px"][blurred["status"]] += 1
-        group["cases"].append({"file": file.name, "original": original, "blur_4px": blurred})
+        variants = {"original": crop, "blur_4px": crop.filter(ImageFilter.GaussianBlur(4))}
+        case = {"file": file.name}
+        for condition, raster in variants.items():
+            reading = readout(scan_texture(raster, origin, include_spectrum=True, spectral_details=False))
+            group[condition][reading["status"]] += 1
+            case[condition] = reading
+        group["cases"].append(case)
+    for group in groups.values():
+        group["spectral_summary"] = {}
+        for condition in ("original", "blur_4px"):
+            readings = [case[condition]["spectral_quality"] for case in group["cases"]]
+            group["spectral_summary"][condition] = {
+                **Counter(reading["status"] for reading in readings),
+                "median_supported_area_fraction": round(median(reading["supported_area_fraction"] for reading in readings), 4),
+                "median_band_contrast": round(median(reading["patches"][0]["band_contrast"]
+                                                   for reading in readings if reading["patches"]), 2),
+            }
     return groups
 
 
@@ -73,7 +91,8 @@ def audit(root: Path) -> dict:
         hand_detection = analyze_image(medal, detector, rotation_retry=detector.detect_view)["status"]
         for label, coordinates in RECTANGLES:
             crop, origin = selected(medal, coordinates)
-            photos[label] = {"image": MEDAL, "hand_detection": hand_detection, **readout(scan_texture(crop, origin))}
+            photos[label] = {"image": MEDAL, "hand_detection": hand_detection,
+                             **readout(scan_texture(crop, origin, include_spectrum=True, spectral_details=False))}
     finally:
         detector.close()
     return {"photos": photos, "controls": audit_reference_samples(root)}

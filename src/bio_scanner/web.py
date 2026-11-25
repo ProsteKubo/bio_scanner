@@ -1,8 +1,10 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 import json
 import os
 from pathlib import Path
 from tempfile import SpooledTemporaryFile
+from threading import Event
 from typing import BinaryIO, Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -13,6 +15,8 @@ from starlette.concurrency import run_in_threadpool
 from .benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from .detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from .hand_pose import HandPoseRefiner, pose_model_path
+from .nfiq2 import scan_ppi
+from .nfiq_search import Crop, search
 from .pipeline import (
     IMAGE_SIZE_ERROR, MAX_IMAGE_BYTES, ScaleEstimate, analyze_image, inspect_pad, load_image, parse_crop,
 )
@@ -23,6 +27,9 @@ SAMPLE_DATASETS = {
     **DATASETS, **EXTRA_DATASETS,
     "coco-hand": "COCO-WholeBody fingertips", "pad-audit": "Close-up hands",
     "fingerprint-reference": "Controlled fingerprint references",
+    "lighting": "Lighting comparisons",
+    "iitd-palmprint": "IITD Touchless Palmprint",
+    "onehand10k": "OneHand10K (256 × 256)",
 }
 
 
@@ -42,8 +49,36 @@ async def uploaded_image(request: Request):
         yield data
 
 
-def inspect_uploaded_pad(data: bytes | BinaryIO, crop: str) -> dict:
-    return inspect_pad(load_image(data), parse_crop(crop))
+def reference_scale(length_px: float | None, length_mm: float | None) -> ScaleEstimate | None:
+    if (length_px is None) != (length_mm is None):
+        raise ValueError("Provide both the reference line's pixel and millimeter lengths.")
+    return ScaleEstimate.from_reference_line(length_px, length_mm) if length_px is not None and length_mm is not None else None
+
+
+def inspect_uploaded_pad(
+    data: bytes | BinaryIO, crop: str, reference_length_px: float | None = None,
+    reference_length_mm: float | None = None, contact_scan: bool = False,
+) -> dict:
+    calibration = reference_scale(reference_length_px, reference_length_mm)
+    return inspect_pad(load_image(data), parse_crop(crop), calibration, contact_scan=contact_scan)
+
+
+def search_uploaded_pad(
+    data: BinaryIO, rectangle: str, reference_length_px: float | None,
+    reference_length_mm: float | None, contact_scan: bool, cancelled: Event,
+) -> dict:
+    try:
+        crop = Crop(*map(float, rectangle.split(",")))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Provide the crop center, width, height and rotation.") from exc
+    image = load_image(data)
+    calibration = reference_scale(reference_length_px, reference_length_mm)
+    ppi, method = None, None
+    if calibration is not None:
+        ppi, method = calibration.pixels_per_mm * 25.4, calibration.method
+    elif contact_scan:
+        ppi, method = scan_ppi(image), "scan_metadata"
+    return search(image, crop, ppi, method, capture="contact_scan" if contact_scan else "photo", cancelled=cancelled)
 
 
 def analyze_upload(
@@ -52,16 +87,11 @@ def analyze_upload(
     reference_length_px: float | None = None, reference_length_mm: float | None = None,
 ) -> dict:
     selected_area = parse_crop(crop) if crop is not None else None
-    if (reference_length_px is None) != (reference_length_mm is None):
-        raise ValueError("Provide both the reference line's pixel and millimeter lengths.")
-    calibration = (
-        ScaleEstimate.from_reference_line(reference_length_px, reference_length_mm)
-        if reference_length_px is not None and reference_length_mm is not None else None
-    )
+    calibration = reference_scale(reference_length_px, reference_length_mm)
     retry = getattr(detector, "detect_view", detector.detect) if rotate_on_miss else None
     return analyze_image(
         load_image(data), detector, selected_area, previews=previews, rotation_retry=retry,
-        pose_refiner=pose_refiner, scale_calibration=calibration,
+        pose_refiner=pose_refiner, scale_calibration=calibration, score_quality=previews,
     )
 
 
@@ -150,6 +180,28 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             raise HTTPException(404, "Fingertip benchmark has not been run.")
         return reports
 
+    @app.get("/api/benchmark/local-hand-datasets")
+    def local_hand_benchmark() -> dict:
+        path = report.with_name("local-hand-datasets.json")
+        if not path.is_file():
+            raise HTTPException(404, "Imported hand datasets have not been audited.")
+        run = json.loads(path.read_text())
+        return {"profile": run["profile"], "summary": run["summary"]}
+
+    @app.get("/api/benchmark/nfiq2")
+    def nfiq2_benchmark() -> FileResponse:
+        path = report.with_name("nfiq2-audit.json")
+        if not path.is_file():
+            raise HTTPException(404, "NFIQ 2 audit has not been run.")
+        return FileResponse(path, media_type="application/json")
+
+    @app.get("/api/benchmark/lighting")
+    def lighting_benchmark() -> FileResponse:
+        path = report.with_name("lighting-audit.json")
+        if not path.is_file():
+            raise HTTPException(404, "Lighting audit has not been run.")
+        return FileResponse(path, media_type="application/json")
+
     @app.get("/api/benchmark/texture")
     def texture_benchmark() -> FileResponse:
         path = report.with_name("texture-audit.json")
@@ -177,10 +229,41 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/inspect-pad")
-    async def inspect(request: Request, crop: str) -> dict:
+    async def inspect(
+        request: Request, crop: str, reference_length_px: float | None = None, reference_length_mm: float | None = None,
+        contact_scan: bool = False,
+    ) -> dict:
         try:
             async with uploaded_image(request) as data:
-                return await run_in_threadpool(inspect_uploaded_pad, data, crop)
+                return await run_in_threadpool(
+                    inspect_uploaded_pad, data, crop, reference_length_px, reference_length_mm, contact_scan,
+                )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/nfiq2/search")
+    async def search_pad(
+        request: Request, rectangle: str, reference_length_px: float | None = None,
+        reference_length_mm: float | None = None, contact_scan: bool = False,
+    ) -> dict:
+        cancelled = Event()
+
+        async def cancel_on_disconnect() -> None:
+            if (await request.receive())["type"] == "http.disconnect":
+                cancelled.set()
+
+        try:
+            async with uploaded_image(request) as data:
+                watcher = asyncio.create_task(cancel_on_disconnect())
+                try:
+                    return await run_in_threadpool(
+                        search_uploaded_pad, data, rectangle, reference_length_px, reference_length_mm, contact_scan,
+                        cancelled,
+                    )
+                finally:
+                    watcher.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await watcher
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 

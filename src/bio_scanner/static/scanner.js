@@ -48,6 +48,7 @@ const reasons = {
   no_ridge_evidence: "Source crop lacks sufficient repeated ridge-like detail",
   finger_shape_unverified: "Finger outline could not be verified",
   partial_surface_unverified: "Fingerprint surface and pad side are unverified",
+  partial_pad_only: "Crop follows the smaller exposed pad",
 };
 const chains = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12],
   [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [17, 0]];
@@ -62,6 +63,9 @@ let full11k;
 let alignmentReport;
 let fingertipReport;
 let textureReport;
+let lightingReport;
+let nfiqReport;
+let localHandReport;
 let currentSample;
 let file;
 let previewUrl;
@@ -69,10 +73,15 @@ let photoRequest;
 let scanRequest;
 let result;
 let padResult;
+let cropSearchJobs = new WeakMap();
+let cropSearchQueue = [];
+let activeCropSearch;
+let searchOutline;
+let inspectedCrop;
 let padRequest;
 let activeHand = 0;
 let focusedRegion;
-let focusedPartial = 0;
+let focusedPartial;
 let start;
 let crop;
 let analyzedCrop;
@@ -119,6 +128,8 @@ function renderOverlay() {
   if (!width || !height) return;
   overlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
   if (padResult) shape("rect", padResult.analysis_area, "line roi focus");
+  if (searchOutline) shape("polygon", {points: searchOutline.map(point => point.join(",")).join(" ")},
+    "line search-outline");
   if (!result) {
     renderScaleLine(width, height);
     return;
@@ -151,7 +162,11 @@ function renderOverlay() {
       const {x, y} = region.tip_position;
       const scale = width / Math.max(1, image.clientWidth);
       shape("polygon", {points}, `line roi partial${focus}`);
-      shape("circle", {cx: x, cy: y, r: 4 * scale}, `tip-location partial${focus}`);
+      shape("circle", {cx: x, cy: y, r: (focus ? 5.5 : 4) * scale}, `tip-location partial${focus}`);
+      if (focus) {
+        shape("text", {x: x + 7 * scale, y: y - 6 * scale, "font-size": 13 * scale},
+          "tip-label").textContent = `Candidate ${index + 1}`;
+      }
     });
   }
   result.hands.forEach((hand, index) => {
@@ -194,9 +209,9 @@ function renderOverlay() {
             "tip-label").textContent = region.name;
         }
       });
-      renderScaleLine(width, height);
     }
   });
+  renderScaleLine(width, height);
 }
 
 function stage(title, lines, className = "") {
@@ -299,42 +314,483 @@ function textureLabel(texture) {
   }[texture.status];
 }
 
-function textureFigure(texture, source, area) {
-  const figure = element("figure");
-  const map = element("div", undefined, "texture-map");
-  map.style.maxWidth = `${22 * area.width / area.height}rem`;
+const svgNamespace = "http://www.w3.org/2000/svg";
+const patchLabels = {
+  supported: "Cross-scale agreement",
+  candidate: "Single-scale evidence",
+  faint: "Faint cross-scale signal",
+  unconfirmed: "No verified repetition",
+  too_small: "No complete 24 × 24 window",
+};
+
+function svgMark(parent, tag, attributes, contents) {
+  const mark = document.createElementNS(svgNamespace, tag);
+  for (const [key, value] of Object.entries(attributes)) mark.setAttribute(key, value);
+  if (contents !== undefined) mark.textContent = contents;
+  parent.append(mark);
+  return mark;
+}
+
+function versionFigure(title, source, area) {
+  const figure = element("figure", undefined, "image-comparison-card");
+  const imageWrap = element("div", undefined, "review-image");
+  imageWrap.style.setProperty("--image-width", `${Math.min(36, 22 * area.width / area.height)}rem`);
   const img = element("img");
   img.src = source;
-  img.alt = "Source pixels in the assessed area";
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", `${area.x} ${area.y} ${area.width} ${area.height}`);
-  svg.setAttribute("aria-hidden", "true");
-  for (const window of texture.windows.slice(0, 12)) {
-    const box = document.createElementNS(svg.namespaceURI, "rect");
-    for (const key of ["x", "y", "width", "height"]) box.setAttribute(key, window[key]);
-    box.setAttribute("class", window.cross_scale ? "corroborated" : window.neighbor_support ? "coherent" : "isolated");
-    svg.append(box);
+  img.alt = title;
+  imageWrap.append(img);
+  figure.append(element("strong", title), imageWrap);
+  return {figure, imageWrap, img};
+}
+
+function spatialReview(area, source, versions, patches, supportOverlay, selectPatch, lighting) {
+  const view = element("div", undefined, "spatial-review");
+  const original = versionFigure("Original color", source, area);
+  const processed = versionFigure("Processed view", source, area);
+  const modes = {
+    lighting_stack: ["Lighting stack + sharpening", versions.lighting_stack, "Adds gentle sharpening after the lighting stack."],
+    exposure: ["Step 1 · Exposure and shading", versions.exposure, "Lifts shadows and levels slow illumination changes with bounded gain."],
+    local_contrast: ["Lighting stack", versions.local_contrast, "Exposure and shading → light denoising → local contrast (CLAHE)."],
+    gray: ["Grayscale", versions.gray, "The channel used for frequency measurements."],
+    lighting: ["Lighting correction", versions.lighting, "Subtracts slow shading and increases the contrast of small features."],
+    contrast: ["Contrast stretch", versions.contrast, "Maps the 1st and 99th intensity percentiles to black and white."],
+    sharpened: ["Sharpening", versions.sharpened, "Amplifies fine edges, including noise and compression artifacts."],
+  };
+  const transform = element("select");
+  transform.setAttribute("aria-label", "Image transformation");
+  for (const [key, [label, url]] of Object.entries(modes)) {
+    if (url) transform.add(new Option(label, key));
   }
+  transform.value = versions.local_contrast ? "local_contrast" : versions.lighting ? "lighting" : "gray";
+  const caption = element("figcaption", undefined, "muted");
+  const updatePreview = () => {
+    const [label, url, description] = modes[transform.value];
+    processed.img.src = url;
+    processed.img.alt = label;
+    caption.textContent = description;
+  };
+  processed.figure.replaceChild(transform, processed.figure.firstChild);
+  processed.figure.append(caption);
+  transform.addEventListener("change", updatePreview);
+  updatePreview();
+
+  const plots = [original.imageWrap, processed.imageWrap].map(imageWrap => {
+    const svg = svgMark(imageWrap, "svg", {viewBox: `${area.x} ${area.y} ${area.width} ${area.height}`, "aria-hidden": true});
+    const marks = patches.map((patch, index) => {
+      const item = svgMark(svg, "g", {class: `patch-mark ${patch.status}`});
+      svgMark(item, "rect", {x: patch.x, y: patch.y, width: patch.size_px, height: patch.size_px});
+      svgMark(item, "text", {x: patch.x + patch.size_px / 2, y: patch.y + patch.size_px / 2,
+        "font-size": Math.min(patch.size_px * .55, area.width / 19)}, index + 1);
+      item.addEventListener("click", () => selectPatch(index));
+      return item;
+    });
+    return {svg, marks};
+  });
   const toggle = element("input");
   toggle.type = "checkbox";
   toggle.checked = true;
-  toggle.addEventListener("change", () => { svg.toggleAttribute("hidden", !toggle.checked); });
+  toggle.addEventListener("change", () => plots.forEach(({svg}) => svg.toggleAttribute("hidden", !toggle.checked)));
   const label = element("label", toggle, "texture-toggle");
-  label.append(" Show candidate windows");
-  const sizes = texture.scales_with_support.join(", ");
-  const summary = texture.tested_windows
-    ? `${texture.candidate_windows} of ${texture.tested_windows} overlapping windows · ${sizes ? `Neighbor agreement at ${sizes} px` : "No agreeing neighbors"}`
-    : "A texture window needs at least 24 × 24 source pixels inside the analysis area.";
-  const top = texture.windows[0];
-  map.append(img, svg);
-  figure.append(element("strong", textureLabel(texture)), map);
-  if (top) figure.append(label);
-  figure.append(element("figcaption", summary, "muted"));
-  if (top) figure.append(element("figcaption", `Strongest shown window · ${top.period_px} px period · ${top.direction_deg}° line direction`, "muted"));
-  return figure;
+  label.append(" Show analysis windows");
+  label.hidden = !patches.length;
+  original.figure.append(element("figcaption", `${area.width} × ${area.height} source px${Math.max(area.width, area.height) > 768
+    ? " · scaled preview" : ""}`, "muted"));
+  if (lighting) original.figure.append(element("p",
+    `Median luminance ${number(lighting.median_luminance)}/255 · ${percent(lighting.near_black_fraction)} near black · ${percent(lighting.near_white_fraction)} near white`, "muted"));
+  const overlays = element("div", label, "image-overlays");
+  if (supportOverlay) {
+    const maps = [original.imageWrap, processed.imageWrap].map(wrap => {
+      const map = element("img", undefined, "support-overlay");
+      map.src = supportOverlay;
+      map.alt = "";
+      map.hidden = true;
+      wrap.insertBefore(map, wrap.lastChild);
+      return map;
+    });
+    const toggleCoverage = element("input");
+    toggleCoverage.type = "checkbox";
+    toggleCoverage.addEventListener("change", () => maps.forEach(map => { map.hidden = !toggleCoverage.checked; }));
+    const areaLabel = element("label", toggleCoverage, "texture-toggle");
+    areaLabel.append(" Show area with support");
+    overlays.append(areaLabel);
+  }
+  view.append(original.figure, processed.figure, overlays);
+  return {view, highlight: index => plots.forEach(({marks}) =>
+    marks.forEach((mark, i) => mark.classList.toggle("active", i === index)))};
 }
 
-function renderCropStages(container, region, allowDownload = true) {
+function grayCanvas(encoded, size, label) {
+  const canvas = element("canvas");
+  canvas.width = canvas.height = size;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", label);
+  const context = canvas.getContext("2d");
+  const image = context.createImageData(size, size);
+  const values = atob(encoded);
+  for (let index = 0; index < values.length; index++) {
+    image.data.set([values.charCodeAt(index), values.charCodeAt(index), values.charCodeAt(index), 255], index * 4);
+  }
+  context.putImageData(image, 0, 0);
+  return canvas;
+}
+
+function patchImage(patch) {
+  const size = patch.size_px;
+  const image = element("div", grayCanvas(patch.gray_pixels, size, "Original luminance pixels in the selected window"), "patch-image");
+  const profile = patch.spectrum.profile;
+  if (!profile) return image;
+  const svg = svgMark(image, "svg", {viewBox: `0 0 ${size} ${size}`, "aria-hidden": true});
+  profile.lines.forEach(([first, last], index) =>
+    svgMark(svg, "line", {x1: first[0] + .5, y1: first[1] + .5, x2: last[0] + .5, y2: last[1] + .5,
+      class: index === 2 ? "transect representative" : "transect"}));
+  const toggle = element("input");
+  toggle.type = "checkbox";
+  toggle.checked = true;
+  toggle.addEventListener("change", () => svg.toggleAttribute("hidden", !toggle.checked));
+  const label = element("label", toggle, "texture-toggle");
+  label.append(" Show transects");
+  const wrap = element("div", image);
+  wrap.append(label);
+  if (patch.ridge_preview_pixels) {
+    const enhance = element("input");
+    enhance.type = "checkbox";
+    enhance.addEventListener("change", () => {
+      const canvas = enhance.checked
+        ? grayCanvas(patch.ridge_preview_pixels, size, "Ridge-guided Gabor preview")
+        : grayCanvas(patch.gray_pixels, size, "Original luminance pixels in the selected window");
+      image.replaceChild(canvas, image.firstElementChild);
+    });
+    const enhanceLabel = element("label", enhance, "texture-toggle");
+    enhanceLabel.append(" Show ridge-guided Gabor preview");
+    wrap.append(enhanceLabel);
+  }
+  return wrap;
+}
+
+function fourierImage(spectrum) {
+  const {size_px: size, fft_peak_xy: peak} = spectrum;
+  const image = element("div", grayCanvas(spectrum.log_power, size, "2D Fourier power with the selected peak pair marked"), "patch-image");
+  const svg = svgMark(image, "svg", {viewBox: "0 0 100 100", "aria-hidden": true});
+  const center = 50 + 50 / size;
+  svgMark(svg, "path", {d: `M0 ${center}H100M${center} 0V100`, class: "fft-axes"});
+  if (peak) {
+    for (const sign of [-1, 1]) {
+      svgMark(svg, "circle", {cx: center + 100 * sign * peak[0], cy: center + 100 * sign * peak[1], r: 4, class: "fft-peak"});
+    }
+  }
+  return image;
+}
+
+function spectralPlot({series, end, yTicks, xTicks, xLabel, yLabel, band, marker}) {
+  const plot = document.createElementNS(svgNamespace, "svg");
+  plot.setAttribute("viewBox", "0 0 420 172");
+  plot.setAttribute("role", "img");
+  plot.setAttribute("aria-label", `${yLabel} by ${xLabel}`);
+  const mark = (tag, attrs, content) => svgMark(plot, tag, attrs, content);
+  const left = 46, width = 355, top = 20, bottom = 130;
+  const min = yTicks[0], max = yTicks.at(-1);
+  const x = v => left + v / end * width;
+  const y = v => bottom - (v - min) / (max - min) * (bottom - top);
+  if (band) mark("rect", {x: x(band[0]), y: top, width: x(band[1]) - x(band[0]), height: bottom - top, class: "ridge-band"});
+  for (const tick of yTicks) {
+    mark("line", {x1: left, x2: left + width, y1: y(tick), y2: y(tick), class: "plot-grid"});
+    mark("text", {x: left - 6, y: y(tick) + 4, "text-anchor": "end"}, tick);
+  }
+  mark("path", {d: `M${left} ${top}V${bottom}H${left + width}`, class: "spectrum-axis"});
+  for (const tick of xTicks) mark("text", {x: x(tick), y: bottom + 16, "text-anchor": "middle"}, tick);
+  mark("text", {x: left, y: 11}, yLabel);
+  mark("text", {x: left + width / 2, y: 167, "text-anchor": "middle"}, xLabel);
+  for (const {values, step, style} of series) {
+    const points = values.map((value, i) => `${x(i * step).toFixed(2)},${y(value).toFixed(2)}`).join(" ");
+    mark("polyline", {points, class: `plot-series ${style}`});
+  }
+  if (marker != null) mark("line", {x1: x(marker), x2: x(marker), y1: top, y2: bottom,
+    class: "ridge-frequency"});
+  return plot;
+}
+
+function spectralCard(title, content, caption, className = "") {
+  const card = element("figure", undefined, className);
+  card.append(element("strong", title), content, element("figcaption", caption, "muted"));
+  return card;
+}
+
+function patchReview(patch) {
+  const content = element("div", undefined, "patch-review");
+  const {ridge, spectrum, status, trial_frequency_cycles_per_px: trial} = patch;
+  const statusText = `${patchLabels[status]} · ${patch.size_px} × ${patch.size_px} native px · source (${patch.x}, ${patch.y})`;
+  content.append(element("p", statusText, status === "supported" ? "ready" : "muted"));
+  if (ridge) {
+    const physical = ridge.period_mm == null ? "" : ` · ${ridge.frequency_cycles_per_mm} cycles/mm · ${ridge.period_mm} mm spacing`;
+    content.append(element("p", `${ridge.period_px} px between ridges · ${ridge.frequency_cycles_per_px.toFixed(3)} cycles/px · ${ridge.direction_deg}° ridge direction${physical}`));
+  }
+  content.append(element("p", `${patch.agreeing_transects}/5 transects passed the repeat test · ${patch.band_contrast.toFixed(2)} gray levels of band contrast · ${percent(patch.directional_band_fraction)} of band power near the 2D peak`, "muted"));
+  if (!spectrum) return content;
+  const panels = element("div", undefined, "spectral-panels");
+  panels.append(spectralCard("Source pixels", patchImage(patch),
+    "The bright line locates the intensity trace. The plots always read the source pixels.", "source-patch"));
+  const profile = spectrum.profile;
+  if (profile) {
+    const end = (profile.gray.length - 1) * profile.step_px;
+    const levels = [...profile.gray, ...profile.fit];
+    const low = 5 * Math.floor(Math.min(...levels) / 5);
+    const high = Math.max(low + 10, 5 * Math.ceil(Math.max(...levels) / 5));
+    const grayPlot = spectralPlot({series: [{values: profile.gray, step: profile.step_px, style: "observed"},
+      {values: profile.fit, step: profile.step_px, style: "fitted"}],
+      end, yTicks: [low, Math.round((low + high) / 2), high], xTicks: [0, 1, 2, 3, 4].map(i => Number((i * end / 4).toFixed(1))),
+      xLabel: "Distance along center line (source px)", yLabel: "Gray level"});
+    panels.append(spectralCard("Gray values across the window", grayPlot,
+      "Solid blue shows measured intensity. Dashed amber shows a repeating wave fitted to that trace."));
+    const frequency = spectralPlot({series: [{values: profile.power_db, step: profile.frequency_step, style: "observed"}],
+      end: .5, yTicks: [-50, -40, -30, -20, -10, 0], xTicks: [0, .1, .2, .3, .4, .5],
+      xLabel: "Spatial frequency (cycles/source px)", yLabel: "Relative power (dB)", band: spectrum.ridge_band_cycles_per_px,
+      marker: ridge?.frequency_cycles_per_px ?? trial});
+    panels.append(spectralCard("Directional frequency", frequency, ridge
+      ? "The vertical marker gives the measured rate. Higher frequencies mean closer lines."
+      : "The marker shows the tested peak. The transects provided insufficient evidence."));
+  } else {
+    panels.append(element("p", "This window has no measurable structure in the search band.", "muted"));
+  }
+  const fourier = spectralCard("2D Fourier power", fourierImage(spectrum),
+    "The center is low frequency. Paired peaks indicate stripes perpendicular to their direction. Brighter means more power.", "fft-patch");
+  panels.insertBefore(fourier, panels.children[2] ?? null);
+  content.append(panels);
+  return content;
+}
+
+function regionReview(area, source, versions, quality, lighting) {
+  const section = element("section", undefined, "region-review");
+  const patches = quality?.patches ?? [];
+  const diagnostics = element("div", undefined, "patch-diagnostics");
+  const picker = element("div", undefined, "button-group analysis-windows");
+  function selectPatch(index) {
+    comparison.highlight(index);
+    [...picker.children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    diagnostics.replaceChildren(patchReview(patches[index]));
+  }
+  const comparison = spatialReview(area, source, versions, patches, quality?.support_overlay, selectPatch, lighting);
+  section.append(element("h3", "Image comparison"), comparison.view);
+  if (!quality) return section;
+
+  section.append(element("h3", "Spectral quality"));
+  const coverage = quality.tested_windows ? percent(quality.supported_area_fraction) : "—";
+  const scale = quality.pixels_per_mm == null ? "Unavailable" : `${number(quality.pixels_per_mm)} px/mm`;
+  const scaleNote = quality.scale_method === "mediapipe_world_landmarks" ? "Uncalibrated landmark estimate"
+    : quality.pixels_per_mm == null ? "Draw a scale line to use mm" : "Calibrated from reference line";
+  const metrics = element("dl", undefined, "quality-metrics");
+  const faint = quality.faint_windows ? ` · ${quality.faint_windows} faint windows also agreed` : "";
+  const coverageNote = quality.corroborated_windows && quality.supported_area_fraction === 0
+    ? "Local windows agree. Mapping also requires a stable center within a window."
+    : `${percent(quality.sampled_area_fraction)} of the region sampled by window centers`;
+  for (const [label, value, note] of [
+    ["Periodicity", patchLabels[quality.status], `${quality.corroborated_windows} of ${quality.tested_windows} windows had strong agreement${faint}`],
+    ["Mapped area", coverage, coverageNote],
+    ["Image scale", scale, scaleNote],
+  ]) {
+    const metric = element("div");
+    metric.append(element("dt", label), element("dd", value), element("dd", note, "muted"));
+    metrics.append(metric);
+  }
+  section.append(metrics);
+  const spacing = quality.supported_spacing_px;
+  if (spacing) section.append(element("p", `Median spacing ${spacing.median} px across agreeing windows. Middle half ${spacing.p25}–${spacing.p75} px.`, "muted"));
+  if (patches.length) {
+    const labels = {supported: "Agrees", candidate: "Tentative", faint: "Faint", unconfirmed: "Unverified"};
+    patches.forEach((patch, index) => {
+      const button = element("button", `${index + 1} · ${labels[patch.status]}`);
+      button.type = "button";
+      button.addEventListener("click", () => selectPatch(index));
+      picker.append(button);
+    });
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "Analysis window");
+    section.append(picker, diagnostics);
+    selectPatch(0);
+  }
+  return section;
+}
+
+function nfiqQuality(quality) {
+  const panel = element("section", undefined, "nfiq-quality");
+  panel.append(element("h3", "NFIQ 2 quality"));
+  const statuses = {
+    needs_scale: quality.capture === "contact_scan" ? "Scan resolution unavailable" : "No measured scale or corroborated ridge spacing",
+    too_small: "Rescaling would leave an empty crop",
+    too_large: "Crop too large at the scoring scale",
+    no_pad_crop: "No fingertip outline available to score",
+    no_ridge_support: "No corroborated ridge spacing in this review crop",
+    dorsal: "The visible surface is the back of the hand",
+    clipped: "Initial alignment crosses an edge. Automatic search tries in-frame crops.",
+    unavailable: "NFIQ 2 tool unavailable",
+    rejected: "NFIQ 2 rejected this input",
+    engine_error: "NFIQ 2 could not score this input",
+  };
+  const readings = quality.lighting_corrected
+    ? [["Unenhanced", quality], ["Lighting corrected", quality.lighting_corrected]]
+    : [[null, quality]];
+  for (const [label, reading] of readings) {
+    const insufficientArea = reading.detail?.includes("FRFXLL_ERR_FB_TOO_SMALL_AREA");
+    const value = reading.status === "scored" ? `${reading.score} / 100`
+      : insufficientArea ? "FingerJet found too few minutiae or too little ridge foreground" : statuses[reading.status];
+    if (label) panel.append(element("h4", label));
+    panel.append(element("p", value, reading.status === "scored" ? "nfiq-score" : "review-text"));
+    if (reading.fingerjet_minutiae != null) {
+      panel.append(element("p", `FingerJet detected ${reading.fingerjet_minutiae} candidate minutiae (ridge endings or forks).`, "muted"));
+    }
+    if (reading.detail && !insufficientArea) panel.append(element("p", reading.detail, "muted"));
+  }
+  if (quality.source_size_px) {
+    const sizes = [`${quality.source_size_px.map(number).join(" × ")} source px`];
+    if (quality.input_size_px) sizes.push(quality.scale_method === "ridge_spacing"
+      ? `${quality.input_size_px.map(number).join(" × ")} px after ridge normalization`
+      : `${quality.input_size_px.map(number).join(" × ")} px at ${quality.input_ppi} PPI`);
+    if (quality.resampling && quality.resampling !== "native") sizes.push(quality.resampling);
+    panel.append(element("p", sizes.join(" · "), "muted"));
+  }
+  if (quality.scale_method === "ridge_spacing") {
+    panel.append(element("p", `Observed median spacing ${number(quality.ridge_spacing_px.median)} source px between ridges. Normalized to ${quality.nominal_ridge_period_px} px between ridges for scoring. Physical scale is unknown.`, "muted"));
+  } else if (quality.source_ppi != null) {
+    const method = {reference_line: "reference-line calibration", scan_metadata: "scan metadata",
+      mediapipe_world_landmarks: "uncalibrated landmark estimate"}[quality.scale_method] || quality.scale_method;
+    panel.append(element("p", `Source scale ${number(quality.source_ppi)} PPI · ${method}`, "muted"));
+  }
+  if (quality.supported_area_fraction != null) {
+    panel.append(element("p", `Spectral check found stable ridge texture in ${percent(quality.supported_area_fraction)} of the analyzed area.`, "muted"));
+  }
+  if (quality.experimental) panel.append(element("p", "Experimental photo assessment. NIST calibrated the score on contact scans at 500 PPI.", "muted"));
+  return panel;
+}
+
+function opticalReference() {
+  return dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan";
+}
+
+function searchResults(panel, result) {
+  const {best, attempts, scored} = result;
+  panel.replaceChildren(element("p", `${scored} of ${attempts.length} variants scored`, "muted"));
+  if (best) {
+    const variant = `${best.crop} · ${best.processing}${best.edge_adjusted ? " · fitted to image edge" : ""}`;
+    const sizes = `${best.source_size_px.map(number).join(" × ")} source px · ${best.input_size_px.join(" × ")} scoring px`;
+    const figure = cropFigure("Best scoring input", best.preview, `${variant} · ${sizes}`);
+    const images = element("div", figure, "crop-panels surface-panels");
+    const locate = element("button", "Show best crop in original photo");
+    locate.type = "button";
+    locate.addEventListener("click", () => {
+      searchOutline = best.polygon;
+      renderOverlay();
+      image.scrollIntoView({block: "center", inline: "center"});
+    });
+    panel.append(element("p", `Best tested score · ${best.score} / 100`, "nfiq-score"), images, locate);
+  } else {
+    panel.append(element("p", "NFIQ 2 returned no score for these variants.", "review-text"));
+  }
+  const details = element("details");
+  const rows = [...attempts].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  details.append(element("summary", `All ${attempts.length} variants`),
+    table(["Crop", "Processing", "Ridge pitch", "Source px", "Scoring px", "Spectral support", "NFIQ 2"],
+      rows.map(row => [
+        `${row.crop}${row.edge_adjusted ? " · edge fitted" : ""}`, row.processing, row.target_ridge_period_px,
+        row.source_size_px?.map(number).join(" × "), row.input_size_px?.join(" × "), percent(row.supported_area_fraction),
+        row.status === "scored" ? `${row.score} / 100`
+          : row.detail?.includes("FRFXLL_ERR_FB_TOO_SMALL_AREA") ? "Insufficient FingerJet features" : row.status.replaceAll("_", " "),
+      ])));
+  panel.append(details);
+}
+
+function enqueueCropSearch(record, rectangle, contactScan = false) {
+  const existing = cropSearchJobs.get(record);
+  if (existing) return existing;
+  const query = new URLSearchParams({rectangle: rectangle.join(",")});
+  if (contactScan) query.set("contact_scan", "true");
+  if (scaleCalibration) {
+    query.set("reference_length_px", scaleCalibration.referenceLengthPx);
+    query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
+  }
+  const job = {record, query, source: file, status: "Waiting for crop search…"};
+  cropSearchJobs.set(record, job);
+  cropSearchQueue.push(job);
+  return job;
+}
+
+function updateCropSearch(job) {
+  if (!job.output) return;
+  if (job.record.nfiq_search) {
+    searchResults(job.output, job.record.nfiq_search);
+  } else {
+    const feedback = element("p", job.status, "muted");
+    feedback.setAttribute("role", "status");
+    job.output.replaceChildren(feedback);
+  }
+}
+
+async function runNextCropSearch() {
+  if (activeCropSearch || !cropSearchQueue.length) return;
+  const job = cropSearchQueue.shift();
+  const controller = new AbortController();
+  job.controller = controller;
+  activeCropSearch = job;
+  job.status = "Testing crop sizes, positions, rotations and scoring scales…";
+  updateCropSearch(job);
+  try {
+    const response = await fetch(`/api/nfiq2/search?${job.query}`, {method: "POST", body: job.source, signal: controller.signal});
+    const payload = await response.json();
+    if (controller.signal.aborted) return;
+    if (response.ok) job.record.nfiq_search = payload;
+    else job.status = typeof payload.detail === "string" ? payload.detail : "Crop search failed.";
+    updateCropSearch(job);
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      job.status = "Could not search crop variants.";
+      updateCropSearch(job);
+    }
+  } finally {
+    if (activeCropSearch === job) {
+      activeCropSearch = undefined;
+      runNextCropSearch();
+    }
+  }
+}
+
+function nfiqSearch(record, rectangle, contactScan = false) {
+  const panel = element("section", undefined, "nfiq-search");
+  const job = enqueueCropSearch(record, rectangle, contactScan);
+  job.output = element("div");
+  panel.append(element("h4", "Automatic crop search"), job.output);
+  updateCropSearch(job);
+  const index = cropSearchQueue.indexOf(job);
+  if (index > 0) cropSearchQueue.unshift(...cropSearchQueue.splice(index, 1));
+  runNextCropSearch();
+  return panel;
+}
+
+function fingertipSearchRectangle(region) {
+  const aligned = region.alignment;
+  if (!region.nfiq2 || region.nfiq2.status === "dorsal" || region.location !== "outlined"
+      || !aligned?.to_source || Math.min(region.width_px, region.height_px) < 8) return;
+  const [a, b, c, d, e, f] = aligned.to_source;
+  const x = aligned.width / 2, y = aligned.height / 2;
+  return [a * x + b * y + c, d * x + e * y + f, region.width_px, region.height_px,
+    Math.atan2(d, a) * 180 / Math.PI];
+}
+
+function queueFingertipSearches() {
+  const regions = [...result.hands.flatMap(hand => hand.regions), ...result.partial_fingertips];
+  for (const region of regions) {
+    const rectangle = fingertipSearchRectangle(region);
+    if (rectangle) enqueueCropSearch(region, rectangle);
+  }
+  runNextCropSearch();
+}
+
+function resetCropSearches() {
+  cropSearchQueue = [];
+  cropSearchJobs = new WeakMap();
+  activeCropSearch?.controller.abort();
+  activeCropSearch = undefined;
+  searchOutline = undefined;
+}
+
+function renderCropStages(container, region, fingerprintName) {
   container.replaceChildren();
   if (!region) return;
   if (!region.source_crop?.preview || !region.preview) {
@@ -342,12 +798,34 @@ function renderCropStages(container, region, allowDownload = true) {
       container.append(element("h3", `${region.name} · landmark estimate`),
         element("p", "A dashed point marks the estimate. The source outline could not be verified.", "muted"));
     }
+    if (region.nfiq2) container.append(nfiqQuality(region.nfiq2));
     return;
   }
   const {source_crop: source, alignment: aligned, normalization: normalized} = region;
   container.append(element("h3", `${region.name} crop stages`));
+  if (region.kind === "fingertip" && !fingerprintName && region.reasons.length) {
+    container.append(element("p", `Review crop · ${reasonText(region.reasons)}`, "review-text"));
+  }
   container.append(element("p", regionMeasurement(region), "muted"));
-  const panels = element("div", undefined, normalized ? "crop-panels" : "crop-panels surface-panels");
+  if (region.nfiq2) {
+    const quality = nfiqQuality(region.nfiq2);
+    const rectangle = fingertipSearchRectangle(region);
+    if (rectangle) quality.append(nfiqSearch(region, rectangle));
+    container.append(quality);
+  }
+  if (fingerprintName && normalized?.preview) {
+    const png = cropFigure("Fingerprint PNG", normalized.preview,
+      `${fingerprintName} · ${normalized.width} × ${normalized.height} px · transparent outside the crop`,
+      `Fingerprint PNG from ${fingerprintName}`);
+    png.classList.add("fingerprint-output");
+    const save = element("a", "Download normalized PNG");
+    save.href = normalized.preview;
+    save.download = `${fingerprintName.toLowerCase().replace(" · ", "-").replaceAll(" ", "-")}-fingerprint.png`;
+    png.append(save);
+    container.append(png);
+  }
+  const showNormalized = normalized?.preview && !fingerprintName;
+  const panels = element("div", undefined, showNormalized ? "crop-panels" : "crop-panels surface-panels");
   const margin = region.crop_scale > 1 ? ` · +${Math.round((region.crop_scale - 1) * 100)}% width and height` : "";
   const diagnostics = [
     ["Source crop", source.preview, `${source.width} × ${source.height} px in the original image`],
@@ -355,7 +833,7 @@ function renderCropStages(container, region, allowDownload = true) {
       aligned, source, margin,
     )],
   ];
-  if (normalized?.preview) {
+  if (showNormalized) {
     const scale = normalized.scale >= 1 ? "upsampled" : "downsampled";
     diagnostics.push(["Normalized crop", normalized.preview,
       `${normalized.width} × ${normalized.height} px grayscale · ${scale} ${number(normalized.scale)}×`]);
@@ -363,12 +841,13 @@ function renderCropStages(container, region, allowDownload = true) {
   for (const [title, preview, caption] of diagnostics) {
     panels.append(cropFigure(title, preview, caption, `${title} of ${region.name.toLowerCase()}`));
   }
-  container.append(panels);
-  if (region.texture) {
-    const review = element("div", undefined, "crop-panels surface-panels");
-    review.append(textureFigure(region.texture, source.preview, source));
-    if (region.texture.preview) review.append(cropFigure("Lighting corrected", region.texture.preview, "Slow lighting variation removed for visual review."));
-    container.append(review, element("p", "Texture is measured on the original pixels inside the inner crop. It can be present even when the hand pose blocks fingerprint export.", "muted"));
+  if (region.review_previews) {
+    container.append(regionReview(source, source.preview, region.review_previews, region.texture?.spectral_quality, region.lighting));
+    const geometry = element("details");
+    geometry.append(element("summary", "Crop geometry"), panels);
+    container.append(geometry);
+  } else {
+    container.append(panels);
   }
   if (region.sharpened?.preview) {
     const comparison = element("details");
@@ -378,26 +857,20 @@ function renderCropStages(container, region, allowDownload = true) {
     comparison.append(element("summary", "Compare sharpening"), pair);
     container.append(comparison);
   }
-  if (!normalized?.preview) return;
-  const save = element("a", "Download normalized PNG");
-  save.href = normalized.preview;
-  save.download = `${region.name.toLowerCase().replaceAll(" ", "-")}-normalized.png`;
-  if (allowDownload) container.append(element("p", save));
-  container.append(element("p", "Transparent pixels lie outside the region or the source image.", "muted"));
 }
 
 function renderPadResult() {
   if (!padResult) return;
-  const {analysis_area: area, source, sharpened, lighting_corrected: corrected, texture} = padResult;
-  const panel = stage("Selected area texture", [
-    [`${area.width} × ${area.height} source px`],
-    ["Skin ridges, fabric and engravings can all produce repeated texture. Finger assignment and matching quality are unverified.", "muted"],
-  ], "full-stage");
-  const panels = element("div", undefined, "crop-panels");
-  panels.append(textureFigure(texture, source.preview, area),
-    cropFigure("Lighting corrected", corrected.preview, "Removes slow lighting changes and increases local contrast."),
-    cropFigure("Sharpened", sharpened.preview, "Amplifies fine edges. The map uses original pixels."));
-  panel.append(panels);
+  const {analysis_area: area, source, sharpened, lighting_corrected: corrected, review_previews: previews, texture, lighting} = padResult;
+  const panel = stage("Selected area texture", [], "full-stage");
+  if (padResult.nfiq2) {
+    const quality = nfiqQuality(padResult.nfiq2);
+    quality.append(nfiqSearch(padResult, [area.x + area.width / 2, area.y + area.height / 2, area.width, area.height, 0],
+      padResult.nfiq2.capture === "contact_scan"));
+    panel.append(quality);
+  }
+  panel.append(regionReview(area, source.preview, {...previews, sharpened: sharpened.preview, lighting: corrected.preview},
+    texture.spectral_quality, lighting));
   if (Math.max(area.width, area.height) <= 512) {
     const save = element("a", "Download selected pixels as PNG");
     save.href = source.preview;
@@ -406,32 +879,91 @@ function renderPadResult() {
   }
 }
 
-function renderPartialFingertips(regions) {
-  if (!regions?.length) return;
-  const textureOnly = regions.some(region => region.location_source === "Ridge texture");
-  const section = stage("Fingertip recovery", [
-    [textureOnly
-      ? "Some candidates come from corroborated ridge texture, not a verified finger outline. Finger name and pad side are unverified."
-      : "Candidates come from the visible outline. Finger name and pad side are unverified.", "muted"],
-  ], "full-stage");
-  const choices = element("div", undefined, "button-group");
-  const cropStages = element("section", undefined, "crop-stages");
-  regions.forEach((region, index) => {
-    const button = element("button", region.name);
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(index === focusedPartial));
-    button.addEventListener("click", () => {
-      focusedPartial = index;
-      for (const [position, item] of [...choices.children].entries()) {
-        item.setAttribute("aria-pressed", String(position === index));
-      }
-      renderCropStages(cropStages, region, false);
-      renderOverlay();
-    });
-    choices.append(button);
+function fingertipCard(region, label, eligible) {
+  const card = element("button", undefined, "region-card fingertip-card");
+  card.type = "button";
+  card.append(element("strong", label), element("span",
+    eligible ? "Fingerprint PNG" : region.preview ? "Review crop" : "Landmark only", eligible ? "ready" : "review-text"));
+  if (region.location_source) card.append(element("span", region.location_source, "muted"));
+  if (region.preview) {
+    const image = element("img");
+    image.src = region.preview;
+    image.alt = `Aligned ${label.toLowerCase()} crop`;
+    card.append(image, element("span", `${number(region.width_px)} × ${number(region.height_px)} source px`, "muted"));
+  }
+  return card;
+}
+
+function renderFingertipCrops(hand, recovered) {
+  const tips = hand?.regions.filter(region => region.kind === "fingertip") ?? [];
+  if (!tips.length && !recovered.length) return;
+
+  const inputs = hand?.fingerprint_inputs ?? [];
+  const section = stage("Fingertip crops", [[inputs.length
+    ? `Fingerprint PNGs from Hand ${activeHand + 1} · ${inputs.join(", ")}`
+    : "No fingerprint PNGs available.", inputs.length ? "ready" : "muted"]], "full-stage");
+  const inspector = element("section", undefined, "crop-stages");
+  const locate = element("button", "Show in original photo");
+  locate.type = "button";
+  locate.addEventListener("click", () => {
+    byId("overlay-controls").querySelector('input[value="regions"]').checked = true;
+    renderOverlay();
+    (overlay.querySelector(".tip-location.focus") ?? image).scrollIntoView({block: "center", inline: "center"});
   });
-  section.append(choices, cropStages);
-  renderCropStages(cropStages, regions[focusedPartial], false);
+  const choices = [];
+  const showSelection = () => {
+    const selected = choices.find(item => item.partial ? item.index === focusedPartial : item.index === focusedRegion);
+    choices.forEach(({button}) => button.setAttribute("aria-pressed", String(button === selected?.button)));
+    renderCropStages(inspector, selected?.region, selected?.fingerprintName);
+    if (selected?.region.tip_position) inspector.firstElementChild.after(element("div", locate, "locate-crop"));
+  };
+
+  function addGroup(title, group, partial) {
+    if (!group.length) return;
+    const heading = element("h4", title);
+    const list = element("div", undefined, "region-grid");
+    list.setAttribute("role", "group");
+    list.setAttribute("aria-label", title);
+    for (const [groupIndex, region] of group.entries()) {
+      const index = partial ? groupIndex : hand.regions.indexOf(region);
+      const eligible = !partial && inputs.includes(region.name);
+      const button = fingertipCard(region, region.name, eligible);
+      button.dataset.regionIndex = index;
+      choices.push({button, region, index, partial, fingerprintName: eligible ? `Hand ${activeHand + 1} · ${region.name}` : undefined});
+      button.addEventListener("click", () => {
+        searchOutline = undefined;
+        focusedPartial = partial ? index : undefined;
+        focusedRegion = partial ? undefined : index;
+        byId("overlay-controls").querySelector('input[value="regions"]').checked = true;
+        showSelection();
+        renderOverlay();
+      });
+      list.append(button);
+    }
+    section.append(heading, list);
+  }
+
+  addGroup(`From Hand ${activeHand + 1} landmarks`, tips, false);
+  addGroup("Recovered candidates · review only", recovered, true);
+  if (focusedRegion === undefined && focusedPartial === undefined) {
+    const initial = choices.find(item => item.fingerprintName) ??
+      choices.find(({region}) => region.nfiq2?.status === "scored" || region.nfiq2?.lighting_corrected?.status === "scored") ??
+      choices.find(item => !item.partial && item.region.preview) ??
+      choices.find(item => item.partial) ?? choices[0];
+    if (initial.partial) focusedPartial = initial.index;
+    else focusedRegion = initial.index;
+  }
+  section.append(inspector);
+  showSelection();
+
+  const surface = hand?.regions.find(region => region.kind === "hand_surface");
+  if (surface) {
+    const debug = element("details");
+    const diagnostic = element("div", undefined, "crop-stages");
+    debug.append(element("summary", surface.texture ? "Inspect palm texture" : "Inspect hand surface"), diagnostic);
+    debug.addEventListener("toggle", () => { if (debug.open) renderCropStages(diagnostic, surface); });
+    section.append(debug);
+  }
 }
 
 function renderStages() {
@@ -448,7 +980,7 @@ function renderStages() {
     button.setAttribute("aria-pressed", String(index === activeHand));
     button.addEventListener("click", () => {
       activeHand = index;
-      focusedRegion = undefined;
+      focusedRegion = focusedPartial = undefined;
       renderStages();
       byId("hand-picker").children[index].focus();
       renderOverlay();
@@ -511,105 +1043,20 @@ function renderStages() {
         : labels, "muted",
     ]);
   }
-  stage("Detection & landmarks", detected);
-  renderPartialFingertips(result.partial_fingertips);
-  if (!hand) {
-    if (!result.partial_fingertips?.length) {
-      stage("Surface & handedness", [["Blocked by detection", "muted"]]);
-      stage("Alignment & quality", [["Choose Select area to scan the visible fingers, or Inspect texture to check the original pixels.", "muted"]]);
+  stage("Detection & landmarks", detected, hand ? "" : "full-stage");
+  if (hand) {
+    const orientation = [
+      [`${hand.handedness || "Unknown side"} · ${displayView(hand.surface.view)}`],
+      [`Handedness score ${percent(hand.handedness_score)} · Palm frontality ${number(hand.surface.frontality)}`, "muted"],
+    ];
+    if (currentSample?.view) {
+      orientation.push([`Dataset label · ${currentSample.side} · ${displayView(currentSample.view)}`, "muted"]);
     }
-    renderPadResult();
-    stage("Fingerprint quality & matching", [["NFIQ 2 and reference matching are pending.", "muted"]], "full-stage");
-    return;
+    stage("Surface & handedness", orientation);
   }
-
-  const orientation = [
-    [`${hand.handedness || "Unknown side"} · ${displayView(hand.surface.view)}`],
-    [`Handedness score ${percent(hand.handedness_score)} · Palm frontality ${number(hand.surface.frontality)}`, "muted"],
-  ];
-  if (currentSample?.view) {
-    orientation.push([`Dataset label · ${currentSample.side} · ${displayView(currentSample.view)}`, "muted"]);
-  }
-  stage("Surface & handedness", orientation);
-
-  const inputCount = hand.fingerprint_inputs.length;
-  const outlinedCount = hand.regions.filter(region => region.location === "outlined").length;
-  const eligibility = inputCount ? `${inputCount} eligible fingertip ${inputCount === 1 ? "crop" : "crops"}`
-    : "No eligible fingertip crops";
-  stage("Fingertip readiness", [
-    [`${outlinedCount} fingertip ${outlinedCount === 1 ? "outline" : "outlines"} located`],
-    [eligibility, inputCount ? "ready" : "review-text"],
-    ["A candidate needs a visible pad outline, enough source pixels and repeated ridge-like texture.", "muted"],
-  ]);
-
   renderPadResult();
-  const regions = stage("Fingertip screening", [
-    ["Solid markers show tips with a located outline. Dashed markers show landmark estimates. Select a finger to inspect its location.", "muted"],
-  ], "full-stage");
-  const cards = element("div", undefined, "region-grid");
-  const cropStages = element("section", undefined, "crop-stages");
-  const eligible = hand.regions.find(region => region.kind === "fingertip" && region.status === "extracted");
-  const defaultTip = eligible ?? hand.regions.find(region => region.location === "outlined")
-    ?? hand.regions.find(region => region.kind === "fingertip");
-  if (focusedRegion === undefined && defaultTip) focusedRegion = hand.regions.indexOf(defaultTip);
-  hand.regions.forEach((region, index) => {
-    if (region.kind !== "fingertip") return;
-    const extracted = region.status === "extracted";
-    const card = element("button", undefined, "region-card fingertip-card");
-    card.type = "button";
-    card.dataset.regionIndex = index;
-    card.setAttribute("aria-pressed", String(region === (hand.regions[focusedRegion] ?? defaultTip)));
-    card.append(element("strong", region.name),
-      element("span", extracted ? "Eligible" : region.location === "outlined" ? "Located · print blocked" : "Landmark estimate",
-        extracted ? "ready" : "review-text"),
-      element("span", region.location_source, "muted"));
-    if (region.preview) {
-      const cropImage = element("img");
-      cropImage.src = region.preview;
-      cropImage.alt = `Aligned ${region.name.toLowerCase()} crop`;
-      card.append(cropImage);
-    }
-    if (region.width_px !== undefined) {
-      card.append(element("span", `${number(region.width_px)} × ${number(region.height_px)} source px`));
-      card.append(element("span", regionMeasurement(region), "muted"));
-    } else if (region.distal_length_px !== undefined) {
-      card.append(element("span", `${number(region.distal_length_px)} px distal segment`, "muted"));
-    }
-    if (region.ridge_evidence?.period_px && extracted) {
-      card.append(element("span", `Texture period ${number(region.ridge_evidence.period_px)} source px`, "muted"));
-    } else if (region.ridge_evidence && !extracted) {
-      const {supporting_windows: supporting, windows} = region.ridge_evidence;
-      card.append(element("span", `Texture evidence in ${supporting}/${windows} windows`, "muted"));
-    }
-    if (region.reasons.length) card.append(element("span", reasonText(region.reasons), "muted"));
-    if (region.texture?.windows.length) card.append(element("span", textureLabel(region.texture), "ready"));
-    card.addEventListener("click", () => {
-      focusedRegion = index;
-      byId("overlay-controls").querySelector('input[value="regions"]').checked = true;
-      for (const sibling of cards.querySelectorAll("button")) {
-        sibling.setAttribute("aria-pressed", String(Number(sibling.dataset.regionIndex) === focusedRegion));
-      }
-      renderCropStages(cropStages, region);
-      renderOverlay();
-    });
-    cards.append(card);
-  });
-  regions.append(cards.children.length ? cards : element("p", "No stable fingertip geometry is available.", "muted"));
-  regions.append(cropStages);
-  renderCropStages(cropStages, hand.regions[focusedRegion] ?? defaultTip);
-  const surface = hand.regions.find(region => region.kind === "hand_surface");
-  if (surface) {
-    const debug = element("details");
-    const diagnostic = element("div", undefined, "crop-stages");
-    debug.append(element("summary", surface.texture ? `Inspect palm texture · ${textureLabel(surface.texture)}` : "Inspect hand surface"), diagnostic);
-    debug.addEventListener("toggle", () => { if (debug.open) renderCropStages(diagnostic, surface, false); });
-    regions.append(debug);
-  }
-  stage("Fingerprint quality & matching", [
-    [inputCount
-      ? "Eligible fingertip crops are ready for quality scoring. NFIQ 2 and reference matching are pending."
-      : "No fingertip crops reached fingerprint quality scoring.", "muted"],
-  ], "full-stage");
+  renderFingertipCrops(hand, result.partial_fingertips ?? []);
+
 }
 
 function fitImage() {
@@ -650,8 +1097,9 @@ function profileHint() {
 
 async function analyze(rectangle, rotateOnMiss = false) {
   if (!file) return;
+  resetCropSearches();
   padRequest?.abort();
-  padResult = undefined;
+  padResult = inspectedCrop = undefined;
   analyzedCrop = rectangle;
   scanRequest?.abort();
   const controller = new AbortController();
@@ -680,7 +1128,7 @@ async function analyze(rectangle, rotateOnMiss = false) {
     tryRotation.hidden = !!result.hands.length || rotateOnMiss;
     activeHand = 0;
     focusedRegion = undefined;
-    focusedPartial = 0;
+    focusedPartial = undefined;
     byId("image-size").textContent = `${result.image.width} × ${result.image.height} source pixels · ${number(result.image.pixel_count)} px total`;
     if (!padResult && !selectionMode) {
       const partialCount = result.partial_fingertips?.length || 0;
@@ -692,6 +1140,7 @@ async function analyze(rectangle, rotateOnMiss = false) {
     analysis.hidden = false;
     renderStages();
     renderOverlay();
+    queueFingertipSearches();
   } catch (error) {
     if (error.name !== "AbortError" && scanRequest === controller) status.textContent = "Could not analyze the image.";
   }
@@ -699,12 +1148,23 @@ async function analyze(rectangle, rotateOnMiss = false) {
 
 async function inspectSelectedPad(rectangle) {
   if (!file || !rectangle) return;
+  const previousSearch = padResult && cropSearchJobs.get(padResult);
+  if (previousSearch) {
+    cropSearchQueue = cropSearchQueue.filter(job => job !== previousSearch);
+    previousSearch.controller?.abort();
+  }
+  searchOutline = undefined;
   const controller = new AbortController();
   padRequest?.abort();
   padRequest = controller;
   selection.hidden = true;
   status.textContent = "Inspecting selected pixels…";
   const query = new URLSearchParams({crop: rectangle.join(",")});
+  if (opticalReference()) query.set("contact_scan", "true");
+  if (scaleCalibration) {
+    query.set("reference_length_px", scaleCalibration.referenceLengthPx);
+    query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
+  }
   try {
     const response = await fetch(`/api/inspect-pad?${query}`, {method: "POST", body: file, signal: controller.signal});
     const payload = await response.json();
@@ -714,6 +1174,7 @@ async function inspectSelectedPad(rectangle) {
       return;
     }
     padResult = payload;
+    inspectedCrop = rectangle;
     status.textContent = result && !result.hands.length ? "No hands detected · selected texture inspected" : "Selected texture inspected";
     analysis.hidden = false;
     renderStages();
@@ -739,6 +1200,9 @@ function showImage(source, name) {
   const tipToggle = byId("tip-annotation-toggle");
   tipToggle.hidden = !currentSample?.keypoints && !currentSample?.projected_keypoints;
   tipToggle.querySelector("span").textContent = currentSample?.projected_keypoints ? "Projected tips" : "Reference tips";
+  const inspectSample = byId("inspect-sample");
+  inspectSample.hidden = !currentSample?.texture_crop && !opticalReference();
+  inspectSample.textContent = opticalReference() ? "Score optical reference" : "Inspect reference crop";
   preview.hidden = byId("controls").hidden = byId("overlay-controls").hidden = false;
   byId("empty").hidden = true;
   analyze();
@@ -773,10 +1237,10 @@ function selectDataset(id) {
   const items = catalog[dataset.value].samples;
   const filters = new Map([["", "All samples"]]);
   for (const item of items) {
-    if (!item.split) continue;
-    filters.set(item.split, item.split === "holdout" ? "Held-out" : "Development");
+    const split = item.split || "";
+    if (split) filters.set(split, split === "holdout" ? "Held-out" : "Development");
     const category = item.group || item.view;
-    if (category) filters.set(`${item.split}:${category}`, `${filters.get(item.split)} · ${category}`);
+    if (category) filters.set(`${split}:${category}`, split ? `${filters.get(split)} · ${category}` : category);
   }
   options(group, [...filters]);
   byId("group-control").hidden = filters.size === 1;
@@ -813,13 +1277,17 @@ async function loadSample() {
     byId("sample-info").hidden = !info;
     const versions = {"open-images": "open-images-native", "open-images-native": "open-images",
       hagrid: "hagrid-native", "hagrid-native": "hagrid"};
-    const alternate = versions[datasetName];
+    const alternate = item.paired_id ? datasetName : versions[datasetName];
+    const pairedId = item.paired_id || item.id;
+    const paired = catalog[alternate]?.samples.find(entry => entry.id === pairedId);
     const version = byId("sample-version");
-    version.hidden = !catalog[alternate]?.samples.some(entry => entry.id === item.id);
-    if (!version.hidden) {
+    version.hidden = !paired;
+    if (paired) {
       const link = version.querySelector("a");
-      link.href = `/?${new URLSearchParams({dataset: alternate, sample: item.id})}`;
-      link.textContent = datasetName.endsWith("-native") ? "Open benchmark-size copy" : "Open higher-resolution copy";
+      link.href = `/?${new URLSearchParams({dataset: alternate, sample: pairedId})}`;
+      link.textContent = item.paired_id
+        ? (item.texture_crop ? "Open native camera frame" : "Open paired normalized palm")
+        : (datasetName.endsWith("-native") ? "Open benchmark-size copy" : "Open higher-resolution copy");
     }
     const url = new URL(location.href);
     url.searchParams.set("dataset", datasetName);
@@ -850,6 +1318,17 @@ function table(headers, rows) {
   return element("div", node, "table-scroll");
 }
 
+function nfiqBenchmark() {
+  const section = element("section", undefined, "benchmark-section");
+  section.append(element("h3", "NFIQ 2 quality audit"),
+    table(["Input", "Scored", "Median score", "Other outcomes"], Object.entries(nfiqReport.groups)
+      .map(([label, group]) => [label, `${group.scored}/${group.inputs}`, group.median,
+        Object.entries(group.statuses).filter(([key]) => key !== "scored")
+          .map(([key, value]) => `${key.replaceAll("_", " ")} · ${value}`).join(", ") || "—"])),
+    element("p", "The optical rows use the same scans. Lighting rows count the crops that reached the second scoring pass.", "muted"));
+  return section;
+}
+
 function renderBenchmark() {
   const content = byId("benchmark-content");
   const sets = report?.datasets;
@@ -857,9 +1336,13 @@ function renderBenchmark() {
   const hagrid = sets?.hagrid;
   const controlled = sets?.["11k-hands"]?.balanced?.holdout;
   const variants = sets?.variants?.balanced?.holdout;
-  byId("benchmark").hidden = !open;
-  byId("benchmark-link").hidden = !open;
-  if (!open) return;
+  byId("benchmark").hidden = !open && !nfiqReport;
+  byId("benchmark-link").hidden = !open && !nfiqReport;
+  if (!open) {
+    byId("benchmark-info").textContent = "";
+    content.replaceChildren(...(nfiqReport ? [nfiqBenchmark()] : []));
+    return;
+  }
   byId("benchmark-info").textContent = `Open Images held-out sample · minimum box IoU ${report.box_iou} · seed ${report.selection_seed}`;
   const headers = ["Profile", "Images", "Matched", "Missed", "Unmatched", "Precision", "Recall", "Median time"];
   const rows = Object.entries(open).map(([key, run]) => {
@@ -871,15 +1354,70 @@ function renderBenchmark() {
     element("p", "Recall is the share of labeled hands the scanner found. Precision is the share of its hand boxes that matched a labeled hand. Each pair must overlap by at least 0.5 intersection over union.", "muted"),
     table(headers, rows),
   );
+  if (localHandReport) {
+    const iitd = localHandReport.summary["iitd-palmprint"];
+    const onehand = localHandReport.summary.onehand10k;
+    const part = element("section", undefined, "benchmark-section");
+    const count = (value, total) => `${value}/${total} (${percent(total ? value / total : null)})`;
+    part.append(element("h3", "IITD Palmprint and OneHand10K"));
+    if (iitd.decode_errors || onehand.decode_errors) {
+      part.append(element("p", `Scored decodable images. Decode errors · IITD ${iitd.decode_errors} · OneHand10K ${onehand.decode_errors}.`, "muted"));
+    }
+    part.append(table(["Dataset and measure", "Result"], [
+        ["IITD · Camera frames with a detected hand", count(iitd.hand_detected, iitd.images)],
+        ["IITD · Camera frames with a ready palm crop", count(iitd.palm_ready, iitd.images)],
+        ["IITD · Handedness agrees with the archive label", count(iitd.side_correct, iitd.hand_detected)],
+        ["IITD · Camera frames with a fingerprint PNG", count(iitd.images_with_fingerprint_pngs, iitd.images)],
+        ["OneHand10K · Test boxes matched at IoU ≥ 0.5", count(onehand.matched, onehand.mask_boxes)],
+        ["OneHand10K · Labeled tips localized within 12 px", count(onehand.landmarks_within_12px, onehand.visible_tips)],
+      ]),
+      element("p", `IITD texture uses one paired capture per labeled palm (${iitd.paired_images} camera frames). Its normalized crops cover the center of the palm. OneHand10K fingertip accuracy includes misses.`, "muted"),
+      table(["IITD region", "Regions tested", "Tentative signal", "Cross-scale signal", "Mapped support"],
+        [["Detected palm on camera frame", iitd.native_palm],
+          ["Dataset-provided normalized palm", iitd.normalized_palm],
+          ["Located fingertip pads", iitd.fingertips]].map(([label, row]) =>
+          [label, row.regions, count((row.statuses.candidate || 0) + (row.statuses.faint || 0), row.regions),
+            count(row.statuses.supported || 0, row.regions), count(row.with_supported_area, row.regions)])),
+      element("p", "Mapped support requires stable repetition at the center of agreeing windows. Counts describe periodic signal, and the IITD labels give hand side and capture.", "muted"));
+    content.append(part);
+  }
+  if (nfiqReport) content.append(nfiqBenchmark());
+  if (lightingReport) {
+    const lighting = element("section", undefined, "benchmark-section");
+    const variants = lightingReport.summary;
+    const stages = Object.keys(lightingReport.processing);
+    lighting.append(element("h3", "Lighting and enhancement"),
+      element("p", `Matched windows preserve the clear reference's spacing, direction and pixel pattern. Simulated lighting on ${lightingReport.subjects} contactless subjects. Median r measures agreement with source detail.`, "muted"),
+      table(["Lighting", ...Object.values(lightingReport.processing)], Object.entries(variants).map(([condition, row]) =>
+        [lightingReport.conditions[condition], ...stages.map(name => {
+          const sample = row[name];
+          return `${sample.matching_windows}/${sample.windows} · r ${number(sample.median_correlation)}`;
+        })])),
+      table(["Phone sample", "Capture", "Median luminance", "Area with support · source", "Area with support · enhanced"],
+        Object.entries(lightingReport.phone_pairs).flatMap(([subject, captures]) => Object.entries(captures).map(([label, row]) =>
+          [`Pair ${subject}`, label, row.lighting.median_luminance, percent(row.raw.supported_area_fraction),
+            percent((row.local_contrast ?? row.lighting_stack).supported_area_fraction)]))));
+    content.append(lighting);
+  }
   if (textureReport) {
     const textureChecks = element("section", undefined, "benchmark-section");
     textureChecks.append(element("h3", "Partial texture checks"),
       element("p", "These fixed crops check whether local patterns survive. Fabric and metal are included because they can look periodic too.", "muted"),
-      table(["Case", "Texture result", "Candidate windows", "Top period"], Object.entries(textureReport.photos)
-        .map(([label, row]) => [label, textureLabel(row), `${row.candidate_windows}/${row.tested_windows}`, row.strongest && `${row.strongest.period_px} px`])),
-      table(["Reference type", "Source", "Supported", "Limited support", "Unconfirmed"], Object.entries(textureReport.controls)
-        .flatMap(([label, group]) => [["Original", group.original], ["4 px blur", group.blur_4px]]
-          .map(([step, counts]) => [label, step, counts.supported || 0, counts.candidate || 0, counts.unconfirmed || 0]))));
+      table(["Case", "Spectral evidence", "Area with support", "Top spacing"], Object.entries(textureReport.photos)
+        .map(([label, row]) => {
+          const quality = row.spectral_quality;
+          const period = quality?.ridge?.period_px;
+          return [label, patchLabels[quality?.status] ?? textureLabel(row), percent(quality?.supported_area_fraction),
+            period == null ? undefined : `${period} px`];
+        })),
+      table(["Reference type", "Source", "Cross-scale", "Single-scale", "Faint", "Unverified", "Median supported area", "Median band contrast"],
+        Object.entries(textureReport.controls).flatMap(([label, group]) => [["Original", "original"], ["4 px blur", "blur_4px"]]
+          .map(([step, key]) => {
+            const reading = group.spectral_summary?.[key] ?? group[key];
+            return [label, step, reading.supported || 0, reading.candidate || 0, reading.faint || 0,
+              reading.unconfirmed || 0, percent(reading.median_supported_area_fraction), reading.median_band_contrast == null ? undefined :
+                `${reading.median_band_contrast} gray levels`];
+          }))));
     content.append(textureChecks);
   }
   const higher = sets?.["open-images-native"]?.balanced?.holdout;
@@ -1085,7 +1623,7 @@ function updateScaleButton() {
     || referenceLinePixels(pendingScaleLine) < 1;
 }
 
-function applyScaleCalibration() {
+async function applyScaleCalibration() {
   if (applyScaleButton.disabled || !pendingScaleLine) return;
   const referenceLengthPx = referenceLinePixels(pendingScaleLine);
   const referenceLengthMm = Number(referenceLength.value);
@@ -1094,11 +1632,22 @@ function applyScaleCalibration() {
   scaleControls.hidden = true;
   setSelecting();
   renderOverlay();
-  analyze(analyzedCrop);
+  const selectedPad = inspectedCrop;
+  const scan = analyze(analyzedCrop);
+  const request = scanRequest;
+  const previousPadRequest = padRequest;
+  await scan;
+  if (selectedPad && result && scanRequest === request && padRequest === previousPadRequest) {
+    await inspectSelectedPad(selectedPad);
+  }
 }
 
 selectArea.addEventListener("click", () => startSelection("hand"));
 inspectPadButton.addEventListener("click", () => startSelection("texture"));
+byId("inspect-sample").addEventListener("click", () => {
+  clearSelection();
+  inspectSelectedPad(currentSample?.texture_crop ?? (opticalReference() ? [0, 0, 1, 1] : undefined));
+});
 calibrateScaleButton.addEventListener("click", startScaleCalibration);
 referenceLength.addEventListener("input", updateScaleButton);
 applyScaleButton.addEventListener("click", applyScaleCalibration);
@@ -1175,7 +1724,8 @@ preview.addEventListener("pointercancel", clearSelection);
 byId("download").addEventListener("click", () => {
   if (!result && !padResult) return;
   const data = padResult ? {...result, selected_pad: padResult} : result;
-  const payload = JSON.stringify(data, (key, value) => key === "preview" ? undefined : value, 2);
+  const imageFields = new Set(["preview", "review_previews", "gray_pixels", "ridge_preview_pixels", "log_power", "support_overlay"]);
+  const payload = JSON.stringify(data, (key, value) => imageFields.has(key) ? undefined : value, 2);
   const url = URL.createObjectURL(new Blob([payload], {type: "application/json"}));
   const link = element("a");
   link.href = url;
@@ -1201,6 +1751,18 @@ async function startPage() {
   }).catch(() => {});
   fetch("/api/benchmark/fingertips").then(response => response.ok ? response.json() : null).then(payload => {
     fingertipReport = payload;
+    if (report) renderBenchmark();
+  }).catch(() => {});
+  fetch("/api/benchmark/local-hand-datasets").then(response => response.ok ? response.json() : null).then(payload => {
+    localHandReport = payload;
+    if (report) renderBenchmark();
+  }).catch(() => {});
+  fetch("/api/benchmark/nfiq2").then(response => response.ok ? response.json() : null).then(payload => {
+    nfiqReport = payload;
+    renderBenchmark();
+  }).catch(() => {});
+  fetch("/api/benchmark/lighting").then(response => response.ok ? response.json() : null).then(payload => {
+    lightingReport = payload;
     if (report) renderBenchmark();
   }).catch(() => {});
   fetch("/api/benchmark/texture").then(response => response.ok ? response.json() : null).then(payload => {

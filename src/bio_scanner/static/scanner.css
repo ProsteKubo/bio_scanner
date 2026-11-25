@@ -131,10 +131,11 @@ select + label, #group-control + label { margin-top: .7rem; }
 .analysis-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .75rem; }
 #hand-picker:not(:empty) { margin-top: .55rem; }
 #stages {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem;
 }
 .stage { padding: .75rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--inset); }
 .stage h3 { margin-bottom: .4rem; }
+.stage h4 { margin: .85rem 0 0; font-size: .85rem; }
 .stage p { font-size: .85rem; overflow-wrap: anywhere; }
 .stage .muted { font-size: .78rem; }
 .full-stage { grid-column: 1 / -1; }
@@ -146,7 +147,14 @@ select + label, #group-control + label { margin-top: .7rem; }
 .region-card img { width: 100%; height: 6.75rem; object-fit: contain; background: #0b131b; border-radius: .3rem; }
 .fingertip-card { border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); font-size: .84rem; }
 .region-card .muted { font-size: .73rem; }
+.nfiq-quality { margin-top: .75rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .45rem; }
+.nfiq-quality .nfiq-score { font-size: 1.35rem; font-weight: 700; }
+.nfiq-search { margin-top: .65rem; }
+.nfiq-search p:empty { display: none; }
+.nfiq-search details { margin-top: .55rem; }
+.line.search-outline { stroke: #afffe7; fill: #74e3bf33; stroke-width: 3px; }
 .crop-stages:not(:empty) { margin-top: 1rem; }
+.locate-crop { margin: .4rem 0; }
 .crop-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: .45rem 0; }
 .surface-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .crop-panels figure { min-width: 0; margin: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .45rem; }
@@ -155,15 +163,76 @@ select + label, #group-control + label { margin-top: .7rem; }
   background: repeating-conic-gradient(#263642 0% 25%, #15232e 0% 50%) 0 0 / 14px 14px;
   border-radius: .3rem;
 }
+.fingerprint-output {
+  width: min(100%, 22rem); padding: .65rem; border: 1px solid var(--line);
+  border-radius: .45rem; background: var(--panel); margin: .6rem 0;
+}
+.fingerprint-output img {
+  display: block; width: 100%; height: 8rem; object-fit: contain; margin: .35rem 0;
+  image-rendering: pixelated; background: #0b131b; border-radius: .3rem;
+}
+.fingerprint-output a { display: inline-block; margin-top: .35rem; }
 .rotation-caption { display: inline-flex; align-items: center; gap: .45rem; }
 .rotation-pictogram { width: 4.5rem; height: 1.8rem; flex: none; vertical-align: middle; }
-.texture-map { position: relative; margin: .35rem 0; }
-.crop-panels .texture-map img { height: auto; margin: 0; }
-.texture-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.texture-map rect { stroke: #77ffe2; fill: #77ffe218; vector-effect: non-scaling-stroke; }
-.texture-map rect.corroborated { stroke: #abfff1; stroke-width: 1.5px; }
-.texture-map rect.isolated { stroke: #ffe09a; fill: none; stroke-dasharray: 3 2; }
-.texture-toggle { display: block; margin: .35rem 0; font-size: .78rem; }
+.region-review { display: grid; gap: .65rem; margin-top: .8rem; }
+.stage .region-review h3 { margin: 0; }
+.spatial-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.image-comparison-card, .spectral-panels figure {
+  min-width: 0; margin: 0; padding: .65rem; border: 1px solid var(--line);
+  border-radius: .5rem; background: var(--panel);
+}
+.image-comparison-card > strong {
+  display: flex; align-items: center; min-height: 2.4rem; font-size: .88rem;
+}
+.image-comparison-card select { width: max-content; max-width: 100%; }
+.image-comparison-card figcaption, .spectral-panels figcaption { margin-top: .4rem; }
+.review-image { position: relative; width: min(100%, var(--image-width)); margin: .45rem auto 0; }
+.review-image img { display: block; width: 100%; height: auto; border-radius: .25rem; image-rendering: pixelated; }
+.review-image .support-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.review-image svg, .patch-image svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.patch-mark rect {
+  stroke: var(--mint); fill: #74e3bf13; vector-effect: non-scaling-stroke; stroke-width: 1px;
+  pointer-events: auto; cursor: pointer;
+}
+.patch-mark.candidate rect { stroke: var(--amber); stroke-dasharray: 3 2; }
+.patch-mark.faint rect { stroke: var(--blue); stroke-dasharray: 3 2; }
+.patch-mark.unconfirmed rect { stroke: #e4edf7; stroke-dasharray: 2 2; }
+.patch-mark text {
+  fill: white; stroke: #101820; stroke-width: 2px; paint-order: stroke fill;
+  text-anchor: middle; dominant-baseline: central; font-weight: 750; vector-effect: non-scaling-stroke;
+}
+.patch-mark.active rect { stroke-width: 2.5px; fill: none; pointer-events: all; }
+.image-overlays { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.texture-toggle { font-size: .78rem; }
+.texture-toggle input { accent-color: var(--mint); vertical-align: middle; }
+.quality-metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: 0;
+}
+.quality-metrics div { border-top: 1px solid var(--line); padding: .45rem .25rem 0; }
+.quality-metrics dt { color: var(--muted); font-size: .78rem; }
+.quality-metrics dd { margin: 0; overflow-wrap: anywhere; }
+.quality-metrics dd:first-of-type { font-size: 1.02rem; font-weight: 700; }
+.patch-review { min-width: 0; }
+.spectral-panels { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.3fr); gap: .55rem; margin-top: .55rem; }
+.patch-image { position: relative; width: min(100%, 11rem); margin: .4rem auto 0; background: #080e14; }
+.patch-image canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.spectral-panels figure > svg { display: block; width: 100%; max-width: 34rem; height: auto; margin: .3rem auto 0; }
+.spectral-panels svg text { fill: var(--muted); font-size: 11px; }
+.spectrum-axis, .plot-grid, .plot-series, .transect, .fft-axes, .fft-peak { fill: none; }
+.spectrum-axis { stroke: var(--muted); }
+.plot-grid { stroke: var(--line); }
+.plot-series { stroke: var(--blue); stroke-width: 1.7; }
+.plot-series.fitted { stroke: var(--amber); stroke-dasharray: 4 3; }
+.ridge-band { fill: var(--blue); opacity: .12; }
+.ridge-frequency { stroke: var(--mint); stroke-width: 1.5; stroke-dasharray: 4 2; }
+.fft-axes { stroke: #afc8da80; stroke-width: .45; }
+.fft-peak { stroke: var(--mint); stroke-width: 1; }
+.transect { stroke: #b7d8ef9c; stroke-dasharray: 3 2; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.transect.representative { stroke: var(--mint); stroke-width: 2px; stroke-dasharray: none; }
+@media (max-width: 43rem) {
+  .spatial-review, .spectral-panels { grid-template-columns: minmax(0, 1fr); }
+  .quality-metrics { grid-template-columns: minmax(0, 1fr); }
+}
 .benchmark .muted { margin: .25rem 0 .55rem; }
 .benchmark-section { margin-top: 1rem; }
 .table-scroll { overflow: auto; }

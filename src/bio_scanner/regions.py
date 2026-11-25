@@ -3,7 +3,9 @@ from io import BytesIO
 from math import atan2, ceil, degrees, floor, hypot
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
+
+from .enhancement import lighting_readout, lighting_stages
 from .fingertips import (
     FINGERS, MIN_PAD_SIDE_PX, contour_pad, frontality, near_another_hand, pad_geometry_reasons, ridge_evidence,
 )
@@ -33,6 +35,25 @@ def encode_preview(image: Image.Image, *, lossless: bool = False, max_side: int 
 
 def sharpen_detail(image: Image.Image) -> Image.Image:
     return image.filter(ImageFilter.UnsharpMask(radius=1.2, percent=100, threshold=2))
+
+
+def review_previews(source: Image.Image) -> tuple[dict[str, str], dict]:
+    # Bound the display rasters independently of the native-pixel measurements.
+    if max(source.size) > 768:
+        source = source.copy()
+        source.thumbnail((768, 768), Image.Resampling.LANCZOS)
+    gray = source.convert("L")
+    luminance = np.asarray(gray)
+    previews = {
+        "original": encode_preview(source, lossless=True, max_side=768),
+        "gray": encode_preview(gray, lossless=True, max_side=768),
+        "lighting": encode_preview(flatten_lighting(gray), lossless=True, max_side=768),
+        "contrast": encode_preview(ImageOps.autocontrast(gray, cutoff=1), lossless=True, max_side=768),
+        "sharpened": encode_preview(sharpen_detail(gray), lossless=True, max_side=768),
+    }
+    for name, raster in lighting_stages(luminance).items():
+        previews[name] = encode_preview(Image.fromarray(raster), lossless=True, max_side=768)
+    return previews, lighting_readout(luminance)
 
 
 def affine(origin: np.ndarray, right: np.ndarray, down: np.ndarray) -> tuple[float, ...]:
@@ -206,12 +227,16 @@ def extract_region(
         )
     if previews:
         source = image.crop((left - area[0], top - area[1], right - area[0], bottom - area[1]))
-        result["source_crop"]["preview"] = encode_preview(source, lossless=True)
         if fingerprint or name == "Palm":
-            result["texture"] = scan_texture(source, (left, top), polygon=inner_points)
-            if result["texture"]["windows"]:
-                corrected = flatten_lighting(source.convert("L"))
-                result["texture"]["preview"] = encode_preview(corrected, lossless=True)
+            result["texture"] = scan_texture(
+                source, (left, top), polygon=inner_points, include_spectrum=True,
+                pixels_per_mm=pixels_per_mm, scale_method=scale_method,
+            )
+            previews_by_step, result["lighting"] = review_previews(source)
+            result["source_crop"]["preview"] = previews_by_step.pop("original")
+            result["review_previews"] = previews_by_step
+        else:
+            result["source_crop"]["preview"] = encode_preview(source, lossless=True)
         raster = resample(image, output_size, transform, area)
         result["preview"] = encode_preview(raster, lossless=fingerprint)
         if fingerprint:

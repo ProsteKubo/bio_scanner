@@ -1,6 +1,6 @@
 """Locate visible finger caps from a silhouette when hand landmarks are missing."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import cv2
 import numpy as np
@@ -11,12 +11,16 @@ from .hand_pose import HandPoseRefiner
 from .texture import scan_texture
 
 
+CAP_PAD_CENTER = .47
+
+
 @dataclass(frozen=True)
 class FingerCap:
     point: np.ndarray
     axis: np.ndarray
     width: float
     source: str = "Finger silhouette"
+    partial_pad: bool = False
 
 
 @dataclass(frozen=True)
@@ -97,13 +101,23 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
         found.extend(outline_caps(contour, (width, height)))
 
         for cap in found:
+            # A confirmed tip can end in a smaller visible pad when an object covers the base.
+            pad_scale = 1.
+            if cap.source == "Skin outline" and not pad_has_foreground(mask, cap):
+                pad_scale = .50
+                if not pad_has_foreground(mask, replace(cap, width=cap.width * pad_scale), minimum=.80):
+                    continue
+
             axis = cap.axis * scale
             across = np.array([-cap.axis[1], cap.axis[0]]) * scale
             native = FingerCap(
                 cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across), cap.source,
             )
+            pad = replace(native, width=native.width * pad_scale, partial_pad=True) if pad_scale < 1 else native
+            if pad.partial_pad and .62 * pad.width < MIN_PAD_SIDE_PX:
+                continue
             # Only a verified candidate can replace a nearby detection from the other locator.
-            if any(np.linalg.norm(native.point - other.point) <= .5 * max(native.width, other.width) for other in caps):
+            if any(np.linalg.norm(pad.point - other.point) <= .5 * max(pad.width, other.width) for other in caps):
                 continue
 
             # A rounded skin outline is common outside hands, so the pose model decides when it is available.
@@ -111,11 +125,11 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
                 accepted = pose_confirms(pose, image, native)
             else:
                 accepted = (
-                    (background is not None and clear_boundary(background, cap)) or pad_texture_supported(image, native)
+                    (background is not None and clear_boundary(background, cap)) or pad_texture_supported(image, pad)
                 )
 
             if accepted:
-                caps.append(native)
+                caps.append(pad)
 
                 if len(caps) == 10:
                     return caps
@@ -341,6 +355,21 @@ def texture_crop_geometry(image: Image.Image, patch: TexturePatch) -> tuple[np.n
     return center, axis, float(width), float(height)
 
 
+def pad_has_foreground(mask: np.ndarray, cap: FingerCap, *, minimum: float = .64) -> bool:
+    across = np.array([-cap.axis[1], cap.axis[0]])
+    depths = CAP_PAD_CENTER + np.linspace(-.20, .20, 5)
+    offsets = np.linspace(-.25, .25, 9)
+    samples = cap.point + cap.width * (
+        -depths[:, None, None] * cap.axis + offsets[None, :, None] * across
+    )
+    x, y = np.rint(samples).astype(int).transpose(2, 0, 1)
+    height, width = mask.shape
+    inside = (0 <= x) & (x < width) & (0 <= y) & (y < height)
+    covered = np.zeros(inside.shape, dtype=bool)
+    covered[inside] = mask[y[inside], x[inside]] != 0
+    return covered.mean() >= minimum and np.all(covered.mean(axis=1)[1:4] >= minimum - .14)
+
+
 def clear_boundary(background: np.ndarray, cap: FingerCap) -> bool:
     height, width = background.shape
     across = np.array([-cap.axis[1], cap.axis[0]])
@@ -383,7 +412,7 @@ def pose_confirms(pose: HandPoseRefiner, image: Image.Image, cap: FingerCap) -> 
 
 def pad_texture_supported(image: Image.Image, cap: FingerCap) -> bool:
     # On a busy backdrop, color and shape alone also pick up unrelated objects.
-    center = cap.point - .47 * cap.width * cap.axis
+    center = cap.point - CAP_PAD_CENTER * cap.width * cap.axis
     radius = .24 * cap.width
     x, y = np.floor(center - radius).astype(int)
     right, bottom = np.ceil(center + radius).astype(int)

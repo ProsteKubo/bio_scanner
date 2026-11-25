@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from bio_scanner.detection import DetectedHand
+from bio_scanner.enhancement import lighting_stages
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
 from bio_scanner.fingertips import ridge_evidence
 from bio_scanner.hand_pose import HandPose, HandPoseRefiner
@@ -157,6 +158,76 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
 
 
 class DetectionStageTests(unittest.TestCase):
+    def test_spectral_quality_recovers_a_known_period_and_calibrated_frequency(self):
+        y, _ = np.indices((102, 116))
+        pixels = (135 + 24 * np.cos(2 * np.pi * y / 6)).astype(np.uint8)
+        image = Image.fromarray(pixels)
+        calibration = ScaleEstimate.from_reference_line(120, 10)
+        crop = (.1, .1, .9, .9)
+        texture = inspect_pad(image, crop, calibration)["texture"]
+        quality = texture["spectral_quality"]
+        self.assertEqual(quality["status"], "supported")
+        self.assertEqual(quality["scale_method"], "reference_line")
+        self.assertGreater(quality["supported_area_fraction"], .5)
+        ridge = quality["ridge"]
+        self.assertAlmostEqual(ridge["frequency_cycles_per_px"], 1 / 6, delta=.025)
+        self.assertAlmostEqual(ridge["frequency_cycles_per_mm"], 2, delta=.3)
+        self.assertAlmostEqual(ridge["period_mm"], .5, delta=.06)
+        self.assertAlmostEqual(ridge["direction_deg"], 0, delta=.1)
+        patch = quality["patches"][0]
+        spectrum = patch["spectrum"]
+        self.assertEqual(len(base64.b64decode(spectrum["log_power"])), spectrum["size_px"]**2)
+        original = pixels[patch["y"]:patch["y"] + patch["size_px"], patch["x"]:patch["x"] + patch["size_px"]]
+        self.assertEqual(base64.b64decode(patch["gray_pixels"]), original.tobytes())
+        self.assertEqual(patch["agreeing_transects"], 5)
+        self.assertGreater(spectrum["ridge_band_power_fraction"], .9)
+        self.assertAlmostEqual(quality["supported_spacing_px"]["median"], 6, delta=.1)
+
+    def test_faint_native_repetition_remains_reviewable_without_full_support(self):
+        y, _ = np.indices((90, 95))
+        pixels = np.rint(110 + 1.8 * np.cos(2 * np.pi * y / 6)).astype(np.uint8)
+        quality = scan_texture(Image.fromarray(pixels), include_spectrum=True)["spectral_quality"]
+        self.assertEqual(quality["status"], "faint")
+        self.assertGreater(quality["faint_windows"], 0)
+        self.assertEqual(quality["supported_area_fraction"], 0)
+        self.assertAlmostEqual(quality["ridge"]["period_px"], 6, delta=.2)
+        self.assertNotIn("ridge_preview_pixels", quality["patches"][0])
+
+    def test_lighting_stack_lifts_shadows_without_tiling_a_flat_crop(self):
+        pixels = np.full((96, 128), 33, dtype=np.uint8)
+        stages = lighting_stages(pixels)
+        for stage in stages.values():
+            self.assertEqual(stage.shape, pixels.shape)
+            self.assertEqual(stage.dtype, pixels.dtype)
+            self.assertGreater(stage.min(), pixels.max())
+            self.assertEqual(stage.min(), stage.max())
+
+    def test_spectrum_does_not_assign_an_unsupported_ridge_frequency(self):
+        pixels = np.full((72, 80), 100, dtype=np.uint8)
+        pixels[:, 40:] = 180
+        texture = scan_texture(Image.fromarray(pixels), include_spectrum=True)
+        quality = texture["spectral_quality"]
+        self.assertEqual(quality["status"], "unconfirmed")
+        self.assertEqual(quality["corroborated_windows"], 0)
+        self.assertIsNone(quality["pixels_per_mm"])
+        self.assertNotIn("ridge", quality)
+        self.assertIn("spectrum", quality["patches"][0])
+
+    def test_spectral_review_covers_coarse_local_ridges_without_counting_empty_background(self):
+        y, x = np.indices((172, 205))
+        region = (x >= 30) & (x < 153) & (y >= 21) & (y < 144)
+        signal = 142 + .04 * x + 28 * np.cos(2 * np.pi * (.6 * x + .8 * y) / 14.3)
+        image = Image.fromarray(np.where(region, signal, 142 + .04 * x).astype(np.uint8))
+        quality = scan_texture(image, (10, 20), include_spectrum=True)["spectral_quality"]
+        self.assertEqual(quality["status"], "supported")
+        self.assertAlmostEqual(quality["ridge"]["period_px"], 14.3, delta=.5)
+        self.assertGreater(quality["supported_area_fraction"], .12)
+        self.assertLess(quality["supported_area_fraction"], .52)
+        patch = quality["patches"][0]
+        self.assertLess(patch["x"], 150)
+        self.assertGreater(patch["x"], 20)
+        self.assertTrue(any(item["status"] == "unconfirmed" for item in quality["patches"]))
+
     def test_visible_fingers_are_recovered_without_a_palm_and_keep_source_coordinates(self):
         image = Image.new("RGB", (260, 235), (238, 239, 241))
         draw = ImageDraw.Draw(image)
@@ -397,6 +468,42 @@ class DetectionStageTests(unittest.TestCase):
                 with self.subTest(boundary_is_clear=boundary_is_clear):
                     with patch("bio_scanner.partial_fingers.clear_boundary", return_value=boundary_is_clear):
                         self.assertEqual([cap.source for cap in finger_caps(image, pose)], [expected])
+
+    def test_pose_cannot_confirm_an_outline_whose_pad_lands_on_an_occluder(self):
+        image = Image.new("RGB", (320, 280), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((70, 65, 120, 249), radius=25, fill=(179, 125, 98))
+        draw.ellipse((143, 104, 237, 176), fill=(170, 166, 148))
+        finger = FingerCap(np.array((95., 65.)), np.array((0., -1.)), 50., "Skin outline")
+        medal_edge = FingerCap(np.array((232., 140.)), np.array((1., 0.)), 85., "Skin outline")
+
+        with (
+            patch("bio_scanner.partial_fingers.outline_caps", return_value=[medal_edge, finger]),
+            patch("bio_scanner.partial_fingers.pose_confirms", return_value=True) as confirms,
+        ):
+            found = finger_caps(image, Mock(spec=HandPoseRefiner))
+
+        self.assertEqual(len(found), 1)
+        np.testing.assert_array_equal(found[0].point, finger.point)
+        confirms.assert_called_once()
+
+    def test_outline_recovery_retains_the_exposed_half_pad_in_front_of_an_occluder(self):
+        image = Image.new("RGB", (320, 280), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((70, 65, 156, 249), radius=40, fill=(179, 125, 98))
+        draw.rectangle((64, 106, 163, 240), fill=(170, 166, 148))
+        finger = FingerCap(np.array((113., 65.)), np.array((0., -1.)), 88., "Skin outline")
+
+        with (
+            patch("bio_scanner.partial_fingers.outline_caps", return_value=[finger]),
+            patch("bio_scanner.partial_fingers.pose_confirms", return_value=True),
+        ):
+            result = analyze_image(image, FixedDetector(), pose_refiner=Mock(spec=HandPoseRefiner))
+
+        crop, = result["partial_fingertips"]
+        self.assertIn("partial_pad_only", crop["reasons"])
+        self.assertNotIn("normalization", crop)
+        self.assertLessEqual(max(point["y"] for point in crop["polygon"]), 106)
 
     def test_hand_pose_model_decides_which_outline_fingertips_are_kept(self):
         rng = np.random.default_rng(11)

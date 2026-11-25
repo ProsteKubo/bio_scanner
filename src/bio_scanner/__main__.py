@@ -20,6 +20,7 @@ def main() -> None:
     parser.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE)
     parser.add_argument("--rotate-on-miss", action="store_true", help="Try ±90° single-frame detection after a miss.")
     parser.add_argument("--regions-dir", type=Path, help="Save source, aligned and normalized eligible fingertip crops.")
+    parser.add_argument("--nfiq2", action="store_true", help="Report NFIQ 2 outcomes for fingertip crops.")
     args = parser.parse_args()
     try:
         crop = parse_crop(args.crop) if args.crop is not None else None
@@ -31,7 +32,7 @@ def main() -> None:
             result = analyze_image(
                 image, detector, crop, previews=args.regions_dir is not None,
                 rotation_retry=detector.detect_view if args.rotate_on_miss else None,
-                pose_refiner=pose_refiner,
+                pose_refiner=pose_refiner, score_quality=args.nfiq2,
             )
         finally:
             detector.close()

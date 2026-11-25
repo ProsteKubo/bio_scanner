@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from .fingertips import MIN_PAD_SIDE_PX, repeated_profile, ridge_window
+from .spectral import assess
 
 WINDOW_SIZES = (24, 32, 40)
 
@@ -15,12 +16,19 @@ def positions(length: int, size: int, step: int) -> list[int]:
     return sorted(set(range(0, end + 1, step)) | {end})
 
 
-def scan_texture(image: Image.Image, origin: tuple[int, int] = (0, 0), *, polygon=None) -> dict:
+def scan_texture(
+    image: Image.Image, origin: tuple[int, int] = (0, 0), *, polygon=None,
+    include_spectrum: bool = False, pixels_per_mm: float | None = None, scale_method: str | None = None,
+    spectral_details: bool = True,
+) -> dict:
     """Measure original pixels and report window positions in source-image coordinates."""
     pixels = np.asarray(image if image.mode == "L" else image.convert("L"))
     height, width = pixels.shape
     if min(width, height) < MIN_PAD_SIDE_PX:
-        return {"status": "too_small", "tested_windows": 0, "scales_with_support": [], "windows": []}
+        result = {"status": "too_small", "tested_windows": 0, "scales_with_support": [], "windows": []}
+        if include_spectrum:
+            result["spectral_quality"] = assess(pixels, origin, polygon, pixels_per_mm, scale_method, details=spectral_details)
+        return result
     mask = None
     if polygon is not None:
         raster = Image.new("L", (width, height))
@@ -76,11 +84,14 @@ def scan_texture(image: Image.Image, origin: tuple[int, int] = (0, 0), *, polygo
     status = "unconfirmed"
     if reported:
         status = "supported" if reported[0].get("cross_scale") else "candidate"
-    return {
+    result = {
         "status": status,
         "tested_windows": tested, "scales_with_support": scales, "candidate_windows": len(reported),
         "windows": reported[:48],
     }
+    if include_spectrum:
+        result["spectral_quality"] = assess(pixels, origin, polygon, pixels_per_mm, scale_method, details=spectral_details)
+    return result
 
 
 def agree_on_location(smaller: list[dict], larger: list[dict]) -> None:

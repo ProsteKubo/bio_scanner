@@ -11,12 +11,14 @@ from PIL import Image, ImageOps
 from .detection import DetectedHand, HandDetector
 from .fingertips import MIN_PAD_SIDE_PX, frontality, ridge_evidence
 from .hand_pose import HandPoseRefiner
-from .partial_fingers import finger_caps, ridge_texture_patches, texture_crop_geometry
+from .nfiq2 import scan_ppi, score as score_nfiq2, score_photo
+from .partial_fingers import CAP_PAD_CENTER, finger_caps, ridge_texture_patches, texture_crop_geometry
 from .regions import (
-    MIN_PALM_SPAN_PX, MIN_REGION_COVERAGE, MIN_SHARPNESS, REGION_CROP_SCALE, detail, encode_preview,
-    extract_region, extract_regions, facing, sharpen_detail,
+    MIN_PALM_SPAN_PX, MIN_REGION_COVERAGE, MIN_SHARPNESS, REGION_CROP_SCALE, detail,
+    extract_region, extract_regions, facing, resample, review_previews, sharpen_detail,
 )
-from .texture import flatten_lighting, scan_texture
+from .spectral import assess
+from .texture import scan_texture
 
 
 MAX_IMAGE_MIB = 128
@@ -164,16 +166,36 @@ def image_area(image: Image.Image, crop: tuple[float, float, float, float] | Non
     return area
 
 
-def inspect_pad(image: Image.Image, crop: tuple[float, float, float, float]) -> dict:
+def inspect_pad(
+    image: Image.Image, crop: tuple[float, float, float, float], scale_calibration: ScaleEstimate | None = None,
+    *, contact_scan: bool = False,
+) -> dict:
     area = image_area(image, crop)
-    gray = image.crop(area.bounds()).convert("L")
-    sharpened = sharpen_detail(gray)
-    result = {"analysis_area": asdict(area), "minimum_side_px": MIN_PAD_SIDE_PX}
-    for key, raster in (("source", gray), ("sharpened", sharpened)):
-        evidence = ridge_evidence(np.asarray(raster)) if min(raster.size) >= MIN_PAD_SIDE_PX else None
-        result[key] = {"ridge_evidence": evidence, "preview": encode_preview(raster, lossless=True, max_side=512)}
-    result["texture"] = scan_texture(gray, (area.x, area.y))
-    result["lighting_corrected"] = {"preview": encode_preview(flatten_lighting(gray), lossless=True, max_side=512)}
+    source = image.crop(area.bounds())
+    gray = source.convert("L")
+    previews, lighting = review_previews(source)
+    result = {"analysis_area": asdict(area), "minimum_side_px": MIN_PAD_SIDE_PX,
+              "review_previews": previews, "lighting": lighting}
+    evidence = ridge_evidence(np.asarray(gray)) if min(gray.size) >= MIN_PAD_SIDE_PX else None
+    result["source"] = {"ridge_evidence": evidence, "preview": previews.pop("original")}
+    sharpened_evidence = ridge_evidence(np.asarray(sharpen_detail(gray))) if evidence is not None else None
+    result["sharpened"] = {"ridge_evidence": sharpened_evidence, "preview": previews.pop("sharpened")}
+    result["lighting_corrected"] = {"preview": previews.pop("lighting")}
+    result["texture"] = scan_texture(
+        gray, (area.x, area.y), include_spectrum=True,
+        pixels_per_mm=scale_calibration.pixels_per_mm if scale_calibration is not None else None,
+        scale_method=scale_calibration.method if scale_calibration is not None else None,
+    )
+    if scale_calibration is not None:
+        ppi, method = 25.4 * scale_calibration.pixels_per_mm, scale_calibration.method
+    elif contact_scan:
+        ppi, method = scan_ppi(image), "scan_metadata"
+    else:
+        ppi, method = None, None
+    if contact_scan:
+        result["nfiq2"] = score_nfiq2(gray, ppi, method, capture="contact_scan")
+    else:
+        result["nfiq2"] = score_photo(gray, result["texture"]["spectral_quality"], ppi, method)
     return result
 
 
@@ -187,6 +209,7 @@ def analyze_image(
     normalize_hand_surface: bool = False,
     pose_refiner: HandPoseRefiner | None = None,
     scale_calibration: ScaleEstimate | None = None,
+    score_quality: bool = False,
 ) -> dict:
     area = image_area(image, crop)
     analysis_image = image.crop(area.bounds()) if crop is not None else image
@@ -213,6 +236,13 @@ def analyze_image(
             attempts.append({"rotation_deg_ccw": angle, "hands": len(hands)})
             if hands:
                 break
+    if score_quality:
+        for hand in hands:
+            estimate = hand["scale_estimate"] or {}
+            ppi = 25.4 * estimate["pixels_per_mm"] if "pixels_per_mm" in estimate else None
+            for region in hand["regions"]:
+                if region["kind"] == "fingertip":
+                    region["nfiq2"] = score_fingertip(analysis_image, area, region, ppi, estimate.get("method"))
     outlined = [
         (region["tip_position"]["x"], region["tip_position"]["y"])
         for hand in hands for region in hand["regions"] if region.get("location") == "outlined"
@@ -222,6 +252,11 @@ def analyze_image(
     partial = partial_fingertips(
         analysis_image, area, previews, outlined, pose_refiner, texture_fallback, scale_calibration,
     )
+    if score_quality:
+        ppi = 25.4 * scale_calibration.pixels_per_mm if scale_calibration is not None else None
+        method = scale_calibration.method if scale_calibration is not None else None
+        for region in partial:
+            region["nfiq2"] = score_fingertip(analysis_image, area, region, ppi, method)
     return {
         "image": {"width": image.width, "height": image.height, "pixel_count": image.width * image.height},
         "mode": "selected_area" if crop is not None else "whole_image",
@@ -234,6 +269,40 @@ def analyze_image(
         "hands": hands,
         "partial_fingertips": partial,
     }
+
+
+def score_fingertip(
+    image: Image.Image, area: Box, region: dict, ppi: float | None, scale_method: str | None,
+) -> dict:
+    unscored = {"capture": "photo", "experimental": True}
+    if region.get("location") == "estimated" or "alignment" not in region:
+        return {**unscored, "status": "no_pad_crop"}
+    if "back_of_hand" in region.get("reasons", ()):
+        return {**unscored, "status": "dorsal"}
+    # The transform maps the aligned source crop to image coordinates. Its full
+    # footprint must be present so out-of-frame fill cannot enter the quality raster.
+    aligned = region["alignment"]
+    width, height = aligned["width"], aligned["height"]
+    a, b, c, d, e, f = aligned["to_source"]
+    if any(not (area.x <= a * x + b * y + c <= area.right and area.y <= d * x + e * y + f <= area.bottom)
+           for x, y in ((0, 0), (width, 0), (width, height), (0, height))):
+        return {**unscored, "status": "clipped"}
+    raster = resample(image, (width, height), aligned["to_source"], area.bounds())
+    spectral = region.get("texture", {}).get("spectral_quality")
+    native_size = (region["width_px"], region["height_px"])
+    if spectral is None:
+        source = Box(**region["source_crop"])
+        gray = image.crop((source.x - area.x, source.y - area.y,
+                           source.right - area.x, source.bottom - area.y)).convert("L")
+        inset = (1 - 1 / region["crop_scale"]) / 2
+        left, right = width * inset, width * (1 - inset)
+        top, bottom = height * inset, height * (1 - inset)
+        inner = [(a * x + b * y + c, d * x + e * y + f)
+                 for x, y in ((left, top), (right, top), (right, bottom), (left, bottom))]
+        spectral = assess(np.asarray(gray), (source.x, source.y), inner, None, None, details=False)
+    if not spectral.get("supported_spacing_px") and region.get("status") != "extracted":
+        return {**unscored, "status": "no_ridge_support"}
+    return score_photo(raster, spectral, ppi, scale_method, native_size=native_size)
 
 
 def partial_fingertips(
@@ -255,11 +324,13 @@ def partial_fingertips(
 
         width, height = .62 * cap.width, .68 * cap.width
         reasons = ["partial_surface_unverified"]
+        if cap.partial_pad:
+            reasons.append("partial_pad_only")
         if min(width, height) < MIN_PAD_SIDE_PX:
             reasons.append("small_fingertip")
         region = extract_region(
             image, area.bounds(), f"Fingertip candidate {len(regions) + 1}",
-            tip - .47 * cap.width * cap.axis, cap.axis, width, height, reasons, previews, None,
+            tip - CAP_PAD_CENTER * cap.width * cap.axis, cap.axis, width, height, reasons, previews, None,
             fingerprint=True, crop_scale=REGION_CROP_SCALE,
             pixels_per_mm=pixels_per_mm, scale_method=scale_method,
         )
