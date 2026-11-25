@@ -26,6 +26,7 @@ DATASETS = {
 EXTRA_DATASETS = {
     "open-images-native": "Open Images higher resolution",
     "hagrid-native": "HaGRID native resolution",
+    "hagrid-v2": "HaGRID v2 originals",
     "freihand": "FreiHAND v2 evaluation",
 }
 SMOKE = (

@@ -118,7 +118,7 @@ PYTHONPATH=src python -m unittest discover -s tests
 | Dataset | What is stored locally | Used to measure |
 | --- | --- | --- |
 | [Open Images V7](https://storage.googleapis.com/openimages/web/download_v7.html) | 232 original validation images in `data/open-images/images/`, including 40 verified no-hand controls. The official bounding-box CSV and image labels are under `source/`. | The match rate at box IoU ≥ 0.5, precision, recall and misses by hand size. The sample is stratified on the largest annotated hand per image, and development and holdout each use 116 images. |
-| [HaGRID v1 mirror](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p) | The 31,833-image 384p archive and 1,152 sampled images in `data/hagrid/`. | External detection check using native HaGRID boxes, including secondary `no_gesture` hands where present. This mirror is from the provider's train/validation material. The sample stayed outside profile tuning. |
+| [HaGRID v2 originals](https://github.com/hukenovs/hagrid#downloads) | Original JPEGs with a short edge of at least 960 px in `data/hagrid-v2/`, plus publisher annotations. | Representative held-out detection checks and a separate large-hand selection for crop and ridge review. |
 | [11k Hands](https://sites.google.com/view/11khands/home) | The original ZIP, metadata, and all 11,076 extracted originals in `data/11k-hands/`. The web picker uses a 238-image sample. | Left/right and palm/back labels. The full evaluation uses distinct development and holdout groups of 95 subjects each. |
 | 11k Hands degradations | The initial 12 subjects were expanded to 60. The active manifest contains 1,260 images in `data/variants/images/`, including the paired originals and four levels each of scaling, Gaussian blur, JPEG compression, smoothing and sharpening. | Where detection, orientation and region readiness drop as the same images degrade. |
 
@@ -153,7 +153,7 @@ On the 116 held-out Open Images photos, there were 249 labeled hands.
 | Sensitive frame | 86 | 163 | 10 | 89.6% | 34.5% |
 | Balanced | 116 | 133 | 35 | 76.8% | 46.6% |
 
-On the 1,152 HaGRID images, there were 1,396 labeled hands.
+In the historical 384p HaGRID v1 benchmark, the 1,152 images had 1,396 labeled hands.
 
 | Profile | Matched | Missed | Unmatched predictions | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -177,14 +177,31 @@ Gemma 4 was the fastest successful route in the ten-image run at a 1.15 s median
 
 ### Additional datasets
 
-The published [11k Hands](https://sites.google.com/view/11khands/home) archive contains 11,076 JPEGs, all at 1600 × 1200. All local copies match the archive bytes. The inspector offers a 238-image sampling of those full-resolution JPEGs. **Open higher-resolution copy** links corresponding Open Images and HaGRID source photos when available. Open Images source versions use the [provider's image metadata](https://storage.googleapis.com/openimages/web/download_v7.html) and verified original checksums. HaGRID source versions match image IDs from the [official `one` gesture archive](https://github.com/hukenovs/hagrid/blob/master/README.md). The original archives and derived sample catalogs are under `data/`.
+The published [11k Hands](https://sites.google.com/view/11khands/home) archive contains 11,076 JPEGs, all at 1600 × 1200. All local copies match the archive bytes. The inspector offers a 238-image sampling of those full-resolution JPEGs. **Open higher-resolution copy** links corresponding Open Images source photos when available. These versions use the [provider's image metadata](https://storage.googleapis.com/openimages/web/download_v7.html) and verified original checksums.
+
+**HaGRID v2 originals** includes `one`, `peace`, `two_up`, `palm`, `four`, `like`, `little_finger`, and `thumb_index`. The current import has 15,479 photos and uses 24.24 GB including annotations. The importer fetches selected JPEG members by HTTP byte range and verifies each ZIP CRC. It keeps the publisher's subject splits and stores one selected capture per subject per gesture and split. Large-hand photos are selected by the annotated hand box. The browser can filter by gesture and selection and shows the native hand box size in pixels. The held-out audit compares the largest annotated hands with a separate fixed-seed sample from the representative selection. [Official HaGRID release](https://github.com/hukenovs/hagrid#downloads)
+
+```bash
+PYTHONPATH=src python -m bio_scanner.download_hagrid_native --max-gb 100
+PYTHONPATH=src python -m bio_scanner.hagrid_native_audit --workers 8
+```
+
+On 128 held-out photos with the largest annotated hands across the eight gestures, the median hand box short side was 479 px. The scanner found corroborated ridge spacing on five photos and returned experimental NFIQ 2 scores on two. On 128 representative photos the median was 206 px and the scanner returned zero scores. These counts describe the sampled photographs and the current scanner. Individual results are in `results/hagrid-v2-audit.json`.
+
+**Fingerprint showcase** groups verified scene crops, controlled contactless fingerphotos and optical references across the local datasets. The selection script decodes the local manifests, including the full 11k Hands manifest, and records control images separately. For scene photos, it checks ridge repetition inside an outlined fingertip and requires the selected patch to lie inside the skin foreground. The medal example uses a pad already identified in manual review. The shortlist is for demonstration. The held-out audit above uses its own fixed selection. MediaPipe and RTMPose run from pretrained weights.
+
+```bash
+PYTHONPATH=src python -m bio_scanner.dataset_showcase --workers 12
+```
+
+The per-photo screening cache and reviewed candidates are saved under `results/dataset-showcase*.json`. Restart the scanner to load a refreshed shortlist.
 
 [FreiHAND v2](https://lmb.informatik.uni-freiburg.de/resources/datasets/FreihandDataset.en.html) adds 3,960 evaluation images with mask-derived hand boxes and projected 3D joints. Its projected tip overlay marks the reference position even for occluded joints. It supports checking hand geometry. Ridge visibility and matching require separate reference data.
 
-At box IoU 0.5, the two FreiHAND profiles had similar recall (87.6% Balanced and 87.2% Sensitive frame). Precision was 60.6% and 91.7%, respectively. The paired higher-resolution run changed Balanced box recall from 52.9% to 54.1% on 47 Open Images photos and from 94.6% to 95.9% on 59 HaGRID photos. The Open Images pairs are limited to available higher-resolution source files. The HaGRID pairs all come from the `one` gesture.
+At box IoU 0.5, the two FreiHAND profiles had similar recall (87.6% Balanced and 87.2% Sensitive frame). Precision was 60.6% and 91.7%, respectively. The paired higher-resolution run changed Balanced box recall from 52.9% to 54.1% on 47 Open Images photos and from 94.6% to 95.9% on 59 historical HaGRID `one` pairs. The Open Images pairs are limited to available higher-resolution source files.
 
 ```bash
-PYTHONPATH=src python -m bio_scanner.benchmark --dataset open-images-native --dataset hagrid-native --workers 6
+PYTHONPATH=src python -m bio_scanner.benchmark --dataset open-images-native --workers 6
 PYTHONPATH=src python -m bio_scanner.benchmark --dataset freihand --profile balanced --profile full-frame --workers 6
 ```
 
@@ -237,6 +254,14 @@ PYTHONPATH=src python -m bio_scanner data/pad-audit/images/pexels-2126879.jpg --
 ```
 
 ## Assignment stages
+
+**Results summary** appears near the top of the scanner and shows the main measured findings. Expand **Evidence and measurements** for the detailed results from the saved benchmarks. To regenerate the bundled summary from those reports, run:
+
+```bash
+PYTHONPATH=src python -m bio_scanner.study_summary
+```
+
+We used **Gemma 4** (`gemma4`) via e-INFRA CZ to select and order verified findings for the conclusion. The request contains text-only study measurements, and the local generator renders the approved facts verbatim. The generator uses `E_INFRA_API_KEY` or the existing DSH credential, and the scanner displays the saved summary offline. Rebuild the container to load a refreshed bundled summary. [e-INFRA CZ API guide](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api)
 
 | Stage | Reuse | Project code |
 | --- | --- | --- |

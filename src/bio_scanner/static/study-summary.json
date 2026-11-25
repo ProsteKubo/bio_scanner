@@ -1,0 +1,45 @@
+{
+  "provider": "e-INFRA CZ",
+  "model": "gemma4",
+  "highlights": [
+    "Open Images hand recall · 46.6% (116/249 annotated hands)",
+    "1 scene photo passed the showcase screen · Medal fingertip 44/100 (experimental NFIQ 2)",
+    "Controlled contactless crops scored by NFIQ 2 · 5/24 before lighting correction, 22/24 after"
+  ],
+  "sections": [
+    {
+      "title": "Hand detection and orientation",
+      "facts": [
+        "Balanced detection on the held-out Open Images sample matched 116 of 249 annotated hands (46.6% recall) across 116 photos. Of the predicted boxes, 76.8% matched an annotation at IoU ≥ 0.5.",
+        "On 5,654 held-out 11k Hands images from 95 subjects, the scanner found a hand in 5,585. Left/right and palm/back were correct on 97.2% and 97.2% of all held-out images.",
+        "On 106 paired COCO fingertip references, median position error fell from 6.30 to 3.94 source pixels after contour refinement."
+      ]
+    },
+    {
+      "title": "Fingertip ridge detail",
+      "facts": [
+        "The showcase screen covered 60,081 indexed images and controls across 16 local datasets, then reviewed 129 candidates. The strict showcase retained 1 scene photo.",
+        "The selected scene fingertip on the medal photo returned an experimental NFIQ 2 score of 44/100 after lighting correction.",
+        "On HaGRID, experimental scores were returned for 2 of 128 held-out photos with the largest annotated hands and 0 of 128 representative photos. The median hand box short sides were 478.5 and 206 source pixels, respectively."
+      ]
+    },
+    {
+      "title": "Capture conditions",
+      "facts": [
+        "In the paired 11k Hands experiment, the scanner marked a hand region ready for crop review on 48 of 60 originals and 0 of 60 photos with 4 px Gaussian blur.",
+        "On the same 24 controlled contactless crops, NFIQ 2 returned scores for 5 original crops and 22 after lighting correction.",
+        "On matched COCO hands, 0 of 75 annotated occluded fingertips passed the fingerprint export checks.",
+        "At JPEG quality 20, 42 of 60 photos had a hand region ready for crop review."
+      ]
+    },
+    {
+      "title": "Quality and identification",
+      "facts": [
+        "The scanner measures physical pixels per millimeter from a known reference in the same plane. Without calibration, the photo scoring path can normalize the observed ridge spacing using an assumed pitch.",
+        "All 24 of 24 optical scans scored, with median 70.5/100. NFIQ 2 is calibrated on 500 PPI contact fingerprints. Scores on ordinary photos are experimental.",
+        "NFIQ 2 also scored 2 of 3 unenhanced nonfinger control crops. A fingerprint crop also needs evidence of ridge texture on the finger.",
+        "The current results measure detection, crop readiness and ridge evidence. Identification accuracy and a validated operating threshold still require reference matching and evaluation."
+      ]
+    }
+  ]
+}

@@ -65,6 +65,7 @@ let fingertipReport;
 let textureReport;
 let lightingReport;
 let nfiqReport;
+let hagridNativeReport;
 let localHandReport;
 let currentSample;
 let file;
@@ -662,7 +663,8 @@ function nfiqQuality(quality) {
 }
 
 function opticalReference() {
-  return dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan";
+  return currentSample?.showcase?.kind === "optical" ||
+    (dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan");
 }
 
 function searchResults(panel, result) {
@@ -1202,7 +1204,8 @@ function showImage(source, name) {
   tipToggle.querySelector("span").textContent = currentSample?.projected_keypoints ? "Projected tips" : "Reference tips";
   const inspectSample = byId("inspect-sample");
   inspectSample.hidden = !currentSample?.texture_crop && !opticalReference();
-  inspectSample.textContent = opticalReference() ? "Score optical reference" : "Inspect reference crop";
+  inspectSample.textContent = opticalReference() ? "Score optical reference"
+    : currentSample?.showcase ? "Inspect showcase fingertip" : "Inspect reference crop";
   preview.hidden = byId("controls").hidden = byId("overlay-controls").hidden = false;
   byId("empty").hidden = true;
   analyze();
@@ -1225,26 +1228,38 @@ function options(select, entries) {
 
 function updateSamples(id) {
   const items = catalog[dataset.value].samples;
-  const [split, category] = group.value.split(":");
-  const filtered = items.filter(item =>
-    (!split || item.split === split) && (!category || item.group === category || item.view === category));
+  const [split, category, selection] = group.value.split(":");
+  const filtered = group.value === "showcase"
+    ? items.filter(item => item.showcase).sort((a, b) => a.showcase.rank - b.showcase.rank)
+    : items.filter(item => (!split || item.split === split) &&
+      (!category || item.group === category || item.view === category) && (!selection || item.selection === selection));
   options(sample, filtered.map(item => [item.id, sampleLabel(item)]));
   if (id && filtered.some(item => item.id === id)) sample.value = id;
   byId("previous").disabled = byId("next").disabled = filtered.length < 2;
 }
 
-function selectDataset(id) {
+function selectDataset(id, requestedFilter) {
   const items = catalog[dataset.value].samples;
   const filters = new Map([["", "All samples"]]);
+  const showcaseCount = items.filter(item => item.showcase).length;
+  if (showcaseCount && dataset.value !== "showcase") filters.set("showcase", `Showcase · ${showcaseCount} selected`);
   for (const item of items) {
+    if (dataset.value === "showcase") {
+      filters.set(`:${item.group}`, item.group);
+      continue;
+    }
     const split = item.split || "";
     if (split) filters.set(split, split === "holdout" ? "Held-out" : "Development");
     const category = item.group || item.view;
     if (category) filters.set(`${split}:${category}`, split ? `${filters.get(split)} · ${category}` : category);
+    if (split && category && item.selection) {
+      filters.set(`${split}:${category}:${item.selection}`, `${filters.get(split)} · ${category} · ${item.selection}`);
+    }
   }
   options(group, [...filters]);
   byId("group-control").hidden = filters.size === 1;
-  if (!id && filters.has("holdout")) group.value = "holdout";
+  if (filters.has(requestedFilter)) group.value = requestedFilter;
+  else if (!id && dataset.value !== "showcase" && filters.has("holdout")) group.value = "holdout";
   updateSamples(id);
   loadSample();
 }
@@ -1270,7 +1285,9 @@ async function loadSample() {
     if (controller.signal.aborted) return;
     currentSample = item;
     photo.value = "";
-    const info = [item.split === "holdout" ? "Held-out" : item.split,
+    const evidence = item.showcase && (item.showcase.kind === "optical" ? `Optical reference · NFIQ 2 ${number(item.showcase.nfiq)}/100`
+      : `Showcase · ${percent(item.showcase.ridge_support)} ridge support in the selected area`);
+    const info = [evidence, item.split === "holdout" ? "Held-out" : item.split,
       item.boxes ? `${item.boxes.length} annotated hands` : null, item.view && displayView(item.view)]
       .filter(Boolean).join(" · ");
     byId("sample-info").textContent = info;
@@ -1292,6 +1309,8 @@ async function loadSample() {
     const url = new URL(location.href);
     url.searchParams.set("dataset", datasetName);
     url.searchParams.set("sample", item.id);
+    if (group.value === "showcase") url.searchParams.set("filter", "showcase");
+    else url.searchParams.delete("filter");
     history.replaceState(null, "", url);
     showImage(source, sampleLabel(item));
   } catch (error) {
@@ -1329,6 +1348,18 @@ function nfiqBenchmark() {
   return section;
 }
 
+function hagridNativeBenchmark() {
+  const section = element("section", undefined, "benchmark-section");
+  const {images, gestures, cohorts} = hagridNativeReport;
+  section.append(element("h3", "HaGRID v2 originals"),
+    element("p", `${number(images)} original JPEGs · ${Object.keys(gestures).length} gestures. Fixed held-out samples evaluated with the Balanced profile.`, "muted"),
+    table(["Held-out sample", "Images", "Median hand box short side", "Fingerprint export", "Ridge spacing", "Experimental NFIQ 2 score"],
+      Object.entries(cohorts).map(([label, row]) => [label === "large hand" ? "Largest annotated hands" : "Representative by gesture",
+        row.images, `${number(row.median_hand_box_short_side_px)} px`, row.images_with_fingerprint_export,
+        row.images_with_ridge_spacing, row.images_with_nfiq_score])));
+  return section;
+}
+
 function renderBenchmark() {
   const content = byId("benchmark-content");
   const sets = report?.datasets;
@@ -1336,11 +1367,12 @@ function renderBenchmark() {
   const hagrid = sets?.hagrid;
   const controlled = sets?.["11k-hands"]?.balanced?.holdout;
   const variants = sets?.variants?.balanced?.holdout;
-  byId("benchmark").hidden = !open && !nfiqReport;
-  byId("benchmark-link").hidden = !open && !nfiqReport;
+  byId("benchmark").hidden = !open && !nfiqReport && !hagridNativeReport;
+  byId("benchmark-link").hidden = !open && !nfiqReport && !hagridNativeReport;
   if (!open) {
     byId("benchmark-info").textContent = "";
-    content.replaceChildren(...(nfiqReport ? [nfiqBenchmark()] : []));
+    content.replaceChildren(...(nfiqReport ? [nfiqBenchmark()] : []),
+      ...(hagridNativeReport ? [hagridNativeBenchmark()] : []));
     return;
   }
   byId("benchmark-info").textContent = `Open Images held-out sample · minimum box IoU ${report.box_iou} · seed ${report.selection_seed}`;
@@ -1382,6 +1414,7 @@ function renderBenchmark() {
     content.append(part);
   }
   if (nfiqReport) content.append(nfiqBenchmark());
+  if (hagridNativeReport) content.append(hagridNativeBenchmark());
   if (lightingReport) {
     const lighting = element("section", undefined, "benchmark-section");
     const variants = lightingReport.summary;
@@ -1461,8 +1494,8 @@ function renderBenchmark() {
   }
   if (hagrid) {
     const gesture = element("details");
-    gesture.append(element("summary", "HaGRID gesture benchmark"),
-      element("p", "External check on downscaled HaGRID v1 images with native per-hand box labels.", "muted"),
+    gesture.append(element("summary", "Historical HaGRID v1 benchmark"),
+      element("p", "Archived results on downscaled images with per-hand box labels.", "muted"),
       table(headers, Object.entries(hagrid).map(([key, run]) => {
         const r = run.holdout.summary;
         return [profileNames[key], r.images, r.matched, r.missed, r.unmatched, percent(r.precision),
@@ -1558,6 +1591,7 @@ photo.addEventListener("change", () => {
   const url = new URL(location.href);
   url.searchParams.delete("dataset");
   url.searchParams.delete("sample");
+  url.searchParams.delete("filter");
   history.replaceState(null, "", url);
   showImage(source, source.name);
 });
@@ -1646,7 +1680,7 @@ selectArea.addEventListener("click", () => startSelection("hand"));
 inspectPadButton.addEventListener("click", () => startSelection("texture"));
 byId("inspect-sample").addEventListener("click", () => {
   clearSelection();
-  inspectSelectedPad(currentSample?.texture_crop ?? (opticalReference() ? [0, 0, 1, 1] : undefined));
+  inspectSelectedPad(opticalReference() ? [0, 0, 1, 1] : currentSample?.texture_crop);
 });
 calibrateScaleButton.addEventListener("click", startScaleCalibration);
 referenceLength.addEventListener("input", updateScaleButton);
@@ -1735,6 +1769,23 @@ byId("download").addEventListener("click", () => {
 });
 
 async function startPage() {
+  fetch("/static/study-summary.json").then(response => response.ok ? response.json() : null).then(summary => {
+    if (!summary) return;
+    byId("study-summary-highlights").replaceChildren(...summary.highlights.map(fact => element("li", fact)));
+    const sections = summary.sections.map(section => {
+      const panel = element("section");
+      const facts = element("ul");
+      section.facts.forEach(fact => facts.append(element("li", fact)));
+      panel.append(element("h3", section.title), facts);
+      return panel;
+    });
+    byId("study-summary-sections").replaceChildren(...sections);
+    const credit = byId("study-summary-credit");
+    const link = element("a", "View benchmark results");
+    link.href = "#benchmark";
+    credit.replaceChildren(`Evidence organized with ${summary.model} via ${summary.provider}. `, link);
+    byId("study-summary").hidden = false;
+  }).catch(() => {});
   profileHint();
   byId("benchmark-link").hidden = true;
   fetch("/api/benchmark").then(response => response.ok ? response.json() : null).then(payload => {
@@ -1761,6 +1812,10 @@ async function startPage() {
     nfiqReport = payload;
     renderBenchmark();
   }).catch(() => {});
+  fetch("/api/benchmark/hagrid-v2").then(response => response.ok ? response.json() : null).then(payload => {
+    hagridNativeReport = payload;
+    renderBenchmark();
+  }).catch(() => {});
   fetch("/api/benchmark/lighting").then(response => response.ok ? response.json() : null).then(payload => {
     lightingReport = payload;
     if (report) renderBenchmark();
@@ -1785,7 +1840,7 @@ async function startPage() {
     const requested = query.get("dataset");
     dataset.value = catalog[requested] ? requested : catalog.smoke ? "smoke" : entries[0][0];
     if (file) { updateSamples(); return; }
-    selectDataset(query.get("sample"));
+    selectDataset(query.get("sample"), query.get("filter"));
   } catch {
     byId("sample-info").textContent = "Local dataset catalog is unavailable.";
   }

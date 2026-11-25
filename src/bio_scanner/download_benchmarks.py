@@ -185,7 +185,7 @@ def main() -> None:
     for name, prepare in (
         ("open-images", open_images), ("11k-hands", hands_11k), ("hagrid", hagrid), ("pad-audit", pad_audit),
     ):
-        if args.dataset in (name, "all"):
+        if args.dataset == name or (args.dataset == "all" and name != "hagrid"):
             prepare(args.root / name, args.seed)
             print(args.root / name / "manifest.json", flush=True)
 

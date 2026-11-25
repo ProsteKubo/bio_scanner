@@ -18,7 +18,7 @@
 - Hranice použitelnosti: Na kontrolovaných datech simulujte podmínky běžné fotografie: zmenšení ruky v obraze, rozmazání, JPEG kompresi a alespoň 2 obrazové filtry běžné na sociálních sítích (např. vyhlazení pleti, doostření, odšumění, barevný filtr), každou degradaci alespoň ve 4 úrovních (síla efektu/konfigurace). Pro každý článek řetězce určete prahovou hodnotu (např. minimální šířku dlaně v pixelech), od které přestává fungovat, a porovnejte, který článek selže jako první. [ ]
 - Ověření v reálné scéně: Zkuste najít volně dostupné fotografie na internetu a provést analýzu vaším algoritmem. [x]
 - Zlepšení obrazu: Ověřte, zda lze ztracenou informaci alespoň částečně obnovit zvýrazňujícími filtry nebo zvýšením rozlišení (např. vyrovnání kontrastu, Gaborovy filtry, super-rozlišení). Vyhodnoťte, zda se tím posune prahová hodnota použitelnosti, nebo zda metody jen vytvářejí struktury, které v původním snímku nejsou. [ ]
-- Shrňte, jaká biometrická informace je z ruky na běžné fotografii reálně získatelná a za jakých podmínek. [ ]
+- Shrňte, jaká biometrická informace je z ruky na běžné fotografii reálně získatelná a za jakých podmínek. [x]
 
 Výběr detektoru, metod porovnávání, metrik kvality a způsobu simulace je vaší prací; zdůvodníte ho v dokumentaci a u obhajoby.
 

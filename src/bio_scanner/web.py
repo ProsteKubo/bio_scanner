@@ -24,6 +24,7 @@ from .pipeline import (
 
 STATIC = Path(__file__).with_name("static")
 SAMPLE_DATASETS = {
+    "showcase": "Fingerprint showcase",
     **DATASETS, **EXTRA_DATASETS,
     "coco-hand": "COCO-WholeBody fingertips", "pad-audit": "Close-up hands",
     "fingerprint-reference": "Controlled fingerprint references",
@@ -95,6 +96,28 @@ def analyze_upload(
     )
 
 
+def apply_dataset_showcase(catalog: dict, report: Path) -> None:
+    if not report.is_file():
+        return
+    showcase = json.loads(report.read_text())
+    for rank, reading in enumerate(showcase["selected"], 1):
+        source = reading["dataset"]
+        record = reading["record"]
+        evidence = {"rank": rank, "kind": reading["kind"], "nfiq": reading["nfiq"],
+                    "ridge_support": reading["ridge_support"], "finger": reading.get("finger")}
+        sample = catalog.get(source, {}).get(reading["sample"])
+        if sample is not None:
+            sample.update(showcase=evidence, texture_crop=reading["texture_crop"])
+        key = f"{source}:{reading['sample']}"
+        label = record.get("label") or record["id"]
+        source_name = SAMPLE_DATASETS.get(source, source)
+        group = {"photo": "Scene photos", "reference": "Contactless references", "optical": "Optical references"}[
+            reading["kind"]]
+        catalog["showcase"][key] = {**record, "id": key, "source_dataset": source, "source_id": reading["sample"],
+                                    "group": group, "label": f"{source_name} · {label}", "showcase": evidence,
+                                    "texture_crop": reading["texture_crop"]}
+
+
 def create_app(detector: HandDetector | None = None) -> FastAPI:
     data_dir = Path(os.environ.get("BIO_SCANNER_DATA", "data"))
     report = Path(os.environ.get("BIO_SCANNER_REPORT", "results/benchmark.json"))
@@ -112,6 +135,7 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 dataset: {sample["id"]: sample for sample in samples_in(data_dir, dataset)}
                 for dataset in SAMPLE_DATASETS
             }
+            apply_dataset_showcase(app.state.samples, report.with_name("dataset-showcase.json"))
             yield
         finally:
             if detector is None:
@@ -137,9 +161,10 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     def sample_image(request: Request, dataset: str, image_id: str) -> FileResponse:
         sample = request.app.state.samples.get(dataset, {}).get(image_id)
         if sample:
-            folder = (data_dir / dataset).resolve()
+            root = data_dir.resolve()
+            folder = (root / sample.get("source_dataset", dataset)).resolve()
             image = (folder / sample["file"]).resolve()
-            if image.is_relative_to(folder) and image.is_file():
+            if folder.is_relative_to(root) and image.is_relative_to(folder) and image.is_file():
                 return FileResponse(image)
         raise HTTPException(404, "Sample image unavailable.")
 
@@ -193,6 +218,13 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
         path = report.with_name("nfiq2-audit.json")
         if not path.is_file():
             raise HTTPException(404, "NFIQ 2 audit has not been run.")
+        return FileResponse(path, media_type="application/json")
+
+    @app.get("/api/benchmark/hagrid-v2")
+    def hagrid_native_benchmark() -> FileResponse:
+        path = report.with_name("hagrid-v2-audit.json")
+        if not path.is_file():
+            raise HTTPException(404, "Native HaGRID audit has not been run.")
         return FileResponse(path, media_type="application/json")
 
     @app.get("/api/benchmark/lighting")
