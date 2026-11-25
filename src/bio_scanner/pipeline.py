@@ -1,8 +1,9 @@
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
-from io import BytesIO
+from io import BytesIO, SEEK_END
 from math import ceil, floor, hypot, isfinite
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -10,14 +11,17 @@ from PIL import Image, ImageOps
 from .detection import DetectedHand, HandDetector
 from .fingertips import MIN_PAD_SIDE_PX, frontality, ridge_evidence
 from .hand_pose import HandPoseRefiner
+from .partial_fingers import finger_caps
 from .regions import (
-    MIN_PALM_SPAN_PX, MIN_REGION_COVERAGE, MIN_SHARPNESS, detail, encode_preview,
-    extract_regions, facing, sharpen_detail,
+    MIN_PALM_SPAN_PX, MIN_REGION_COVERAGE, MIN_SHARPNESS, REGION_CROP_SCALE, detail, encode_preview,
+    extract_region, extract_regions, facing, sharpen_detail,
 )
 from .texture import flatten_lighting, scan_texture
 
 
-MAX_IMAGE_BYTES = 32 * 1024 * 1024
+MAX_IMAGE_MIB = 128
+MAX_IMAGE_BYTES = MAX_IMAGE_MIB * 1024 * 1024
+IMAGE_SIZE_ERROR = f"This image exceeds the {MAX_IMAGE_MIB} MiB upload limit."
 MAX_IMAGE_PIXELS = 64_000_000
 
 
@@ -44,15 +48,23 @@ class Box:
         return self.x, self.y, self.right, self.bottom
 
 
-def load_image(source: bytes | Path) -> Image.Image:
-    size = len(source) if isinstance(source, bytes) else source.stat().st_size
+def load_image(source: bytes | Path | BinaryIO) -> Image.Image:
+    if isinstance(source, bytes):
+        size = len(source)
+        source = BytesIO(source)
+    elif isinstance(source, Path):
+        size = source.stat().st_size
+    else:
+        size = source.seek(0, SEEK_END)
+        source.seek(0)
     if size > MAX_IMAGE_BYTES:
-        raise InvalidImage("The image exceeds the 32 MiB limit.")
+        raise InvalidImage(IMAGE_SIZE_ERROR)
     try:
-        with Image.open(BytesIO(source) if isinstance(source, bytes) else source) as uploaded:
+        with Image.open(source) as uploaded:
             if uploaded.width * uploaded.height > MAX_IMAGE_PIXELS:
                 raise InvalidImage("The image exceeds the 64 megapixel limit.")
-            return ImageOps.exif_transpose(uploaded).convert("RGB")
+            ImageOps.exif_transpose(uploaded, in_place=True)
+            return uploaded.convert("RGB")
     except InvalidImage:
         raise
     except (Image.DecompressionBombError, OSError, SyntaxError, ValueError) as exc:
@@ -124,6 +136,9 @@ def analyze_image(
             attempts.append({"rotation_deg_ccw": angle, "hands": len(hands)})
             if hands:
                 break
+    has_outline = any(region.get("location") == "outlined" for hand in hands for region in hand["regions"])
+    needs_recovery = not has_outline and (crop is not None or not any(hand["usable_for_roi"] for hand in hands))
+    partial = partial_fingertips(analysis_image, area, previews, selected_area=crop is not None) if needs_recovery else []
     return {
         "image": {"width": image.width, "height": image.height},
         "mode": "selected_area" if crop is not None else "whole_image",
@@ -133,7 +148,29 @@ def analyze_image(
         "rotation_attempts": attempts,
         "detection": asdict(detector.profile) if hasattr(detector, "profile") else None,
         "hands": hands,
+        "partial_fingertips": partial,
     }
+
+
+def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selected_area: bool) -> list[dict]:
+    regions = []
+    offset = np.array([area.x, area.y])
+    for cap in finger_caps(image, selected_area=selected_area):
+        tip = cap.point + offset
+        width, height = .62 * cap.width, .68 * cap.width
+        reasons = ["partial_surface_unverified"]
+        if min(width, height) < MIN_PAD_SIDE_PX:
+            reasons.append("small_fingertip")
+        region = extract_region(
+            image, area.bounds(), f"Fingertip candidate {len(regions) + 1}",
+            tip - .47 * cap.width * cap.axis, cap.axis, width, height, reasons, previews, None,
+            fingerprint=True, crop_scale=REGION_CROP_SCALE,
+        )
+        if "polygon" in region:
+            region.update(location="outlined", location_source="Finger silhouette",
+                          tip_position={"x": round(float(tip[0]), 2), "y": round(float(tip[1]), 2)})
+            regions.append(region)
+    return regions
 
 
 def screen_candidates(

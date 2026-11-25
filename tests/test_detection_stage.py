@@ -6,8 +6,9 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+from fastapi import HTTPException, Request
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 from bio_scanner.detection import DetectedHand
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
@@ -16,7 +17,7 @@ from bio_scanner.hand_pose import HandPose
 from bio_scanner.pipeline import analyze_image, inspect_pad, load_image, parse_crop
 from bio_scanner.regions import extract_region
 from bio_scanner.texture import scan_texture
-from bio_scanner.web import create_app
+from bio_scanner.web import create_app, uploaded_image
 
 
 POINTS = (
@@ -53,7 +54,63 @@ class WebStartupTests(unittest.IsolatedAsyncioTestCase):
                         self.fail("The app started without a detector.")
 
 
+class UploadTests(unittest.IsolatedAsyncioTestCase):
+    async def test_upload_at_limit_remains_readable_until_request_finishes(self):
+        encoded = BytesIO()
+        Image.new("RGB", (32, 24)).save(encoded, "PNG")
+        data = encoded.getvalue()
+        chunks = iter((data[:16], data[16:]))
+
+        async def receive():
+            body = next(chunks)
+            return {"type": "http.request", "body": body, "more_body": len(body) == 16}
+
+        request = Request({"type": "http", "headers": []}, receive)
+        with patch("bio_scanner.web.MAX_IMAGE_BYTES", len(data)):
+            async with uploaded_image(request) as buffered:
+                self.assertEqual(load_image(buffered).size, (32, 24))
+        self.assertTrue(buffered.closed)
+
+    async def test_upload_rejects_oversize_with_or_without_length(self):
+        for headers in ([], [(b"content-length", b"12")]):
+            with self.subTest(headers=headers):
+                async def receive():
+                    self.assertFalse(headers, "A declared oversized upload should be rejected before reading.")
+                    return {"type": "http.request", "body": b"123456789012", "more_body": False}
+
+                request = Request({"type": "http", "headers": headers}, receive)
+                with patch("bio_scanner.web.MAX_IMAGE_BYTES", 10), self.assertRaises(HTTPException) as error:
+                    async with uploaded_image(request):
+                        self.fail("An oversized upload was accepted.")
+                self.assertEqual(error.exception.status_code, 413)
+
+
 class DetectionStageTests(unittest.TestCase):
+    def test_visible_fingers_are_recovered_without_a_palm_and_keep_source_coordinates(self):
+        image = Image.new("RGB", (260, 235), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        skin = (179, 125, 98)
+        draw.rounded_rectangle((62, 32, 109, 246), radius=23, fill=skin)
+        draw.rounded_rectangle((123, 58, 173, 246), radius=25, fill=skin)
+        draw.rectangle((62, 150, 173, 245), fill=skin)
+        crop = parse_crop("0.15,0.06,0.82,0.88")
+        result = analyze_image(image, FixedDetector(), crop, previews=True)
+        self.assertEqual(result["hands"], [])
+        candidates = sorted(result["partial_fingertips"], key=lambda region: region["tip_position"]["x"])
+        self.assertEqual(len(candidates), 2)
+        for region, (x, y) in zip(candidates, ((85, 32), (148, 58)), strict=True):
+            self.assertAlmostEqual(region["tip_position"]["x"], x, delta=8)
+            self.assertAlmostEqual(region["tip_position"]["y"], y, delta=8)
+            self.assertIn("preview", region["source_crop"])
+            self.assertIn("partial_surface_unverified", region["reasons"])
+            self.assertNotIn("normalization", region)
+
+    def test_partial_finger_recovery_rejects_a_clipped_shaft_and_flat_frame(self):
+        image = Image.new("RGB", (200, 200), (238, 239, 241))
+        ImageDraw.Draw(image).rectangle((70, 0, 118, 199), fill=(179, 125, 98))
+        for frame in (image, Image.new("RGB", image.size, (179, 125, 98))):
+            self.assertEqual(analyze_image(frame, FixedDetector(), previews=True)["partial_fingertips"], [])
+
     def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
         crop = parse_crop("0.25,0.2,0.75,0.8")
         for retry_angle in (90, -90):

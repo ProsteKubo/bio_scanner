@@ -16,8 +16,9 @@
     <div class="workspace">
       <aside class="panel inputs" aria-label="Image and detector settings">
         <h1>Scan a photo</h1>
-        <label class="upload" for="photo">Upload an image <span>JPEG, PNG or WebP</span></label>
-        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+        <label class="upload" for="photo">Upload an image <span>JPEG, PNG or WebP · up to 128 MiB and 64 MP</span></label>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" data-max-mib="128">
+        <p id="upload-error" class="review-text" role="alert" hidden></p>
         <div id="sample-picker" hidden>
           <label for="dataset">Sample dataset</label>
           <select id="dataset"></select>

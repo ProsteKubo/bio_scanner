@@ -65,6 +65,7 @@ let padResult;
 let padRequest;
 let activeHand = 0;
 let focusedRegion;
+let focusedPartial = 0;
 let start;
 let crop;
 let analyzedCrop;
@@ -115,6 +116,16 @@ function renderOverlay() {
     (currentSample?.boxes || []).forEach(([x, y, w, h], index) => {
       const state = comparison?.missed_indices?.includes(index) ? " missed" : "";
       shape("rect", {x: x * width, y: y * height, width: w * width, height: h * height}, `line truth${state}`);
+    });
+  }
+  if (checked("regions")) {
+    (result.partial_fingertips || []).forEach((region, index) => {
+      const focus = index === focusedPartial ? " focus" : "";
+      const points = region.polygon.map(({x, y}) => `${x},${y}`).join(" ");
+      const {x, y} = region.tip_position;
+      const scale = width / Math.max(1, image.clientWidth);
+      shape("polygon", {points}, `line roi partial${focus}`);
+      shape("circle", {cx: x, cy: y, r: 4 * scale}, `tip-location partial${focus}`);
     });
   }
   result.hands.forEach((hand, index) => {
@@ -291,6 +302,31 @@ function renderPadResult() {
   }
 }
 
+function renderPartialFingertips(regions) {
+  if (!regions?.length) return;
+  const section = stage("Fingertip recovery", [
+    ["Candidates come from the visible outline. Finger name and pad side are unverified.", "muted"],
+  ], "full-stage");
+  const choices = element("div", undefined, "button-group");
+  const cropStages = element("section", undefined, "crop-stages");
+  regions.forEach((region, index) => {
+    const button = element("button", region.name);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(index === focusedPartial));
+    button.addEventListener("click", () => {
+      focusedPartial = index;
+      for (const [position, item] of [...choices.children].entries()) {
+        item.setAttribute("aria-pressed", String(position === index));
+      }
+      renderCropStages(cropStages, region, false);
+      renderOverlay();
+    });
+    choices.append(button);
+  });
+  section.append(choices, cropStages);
+  renderCropStages(cropStages, regions[focusedPartial], false);
+}
+
 function renderStages() {
   stages.replaceChildren();
   const handPicker = byId("hand-picker");
@@ -350,9 +386,12 @@ function renderStages() {
     ]);
   }
   stage("Detection & landmarks", detected);
+  renderPartialFingertips(result.partial_fingertips);
   if (!hand) {
-    stage("Surface & handedness", [["Blocked by detection", "muted"]]);
-    stage("Alignment & quality", [["Choose Inspect texture and draw around the exposed area.", "muted"]]);
+    if (!result.partial_fingertips?.length) {
+      stage("Surface & handedness", [["Blocked by detection", "muted"]]);
+      stage("Alignment & quality", [["Choose Select area to scan the visible fingers, or Inspect texture to check the original pixels.", "muted"]]);
+    }
     renderPadResult();
     stage("Fingerprint quality & matching", [["NFIQ 2 and reference matching are pending.", "muted"]], "full-stage");
     return;
@@ -506,10 +545,14 @@ async function analyze(rectangle, rotateOnMiss = false) {
     tryRotation.hidden = !!result.hands.length || rotateOnMiss;
     activeHand = 0;
     focusedRegion = undefined;
+    focusedPartial = 0;
     byId("image-size").textContent = `${result.image.width} × ${result.image.height} source pixels`;
     if (!padResult && !selectionMode) {
-      status.textContent = result.hands.length
+      const partialCount = result.partial_fingertips?.length || 0;
+      const handStatus = result.hands.length
         ? `${result.hands.length} ${result.hands.length === 1 ? "hand" : "hands"} detected` : "No hands detected";
+      status.textContent = partialCount
+        ? `${handStatus} · ${partialCount} fingertip ${partialCount === 1 ? "candidate" : "candidates"}` : handStatus;
     }
     analysis.hidden = false;
     renderStages();
@@ -825,6 +868,14 @@ function renderBenchmark() {
 photo.addEventListener("change", () => {
   const source = photo.files[0];
   if (!source) return;
+  const limit = Number(photo.dataset.maxMib);
+  const uploadError = byId("upload-error");
+  uploadError.hidden = source.size <= limit * 1024 * 1024;
+  if (!uploadError.hidden) {
+    uploadError.textContent = `This image exceeds the ${limit} MiB upload limit.`;
+    photo.value = "";
+    return;
+  }
   photoRequest?.abort();
   currentSample = undefined;
   byId("sample-info").hidden = true;
