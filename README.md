@@ -1,0 +1,203 @@
+# BIO Scanner
+
+FIT VUT project on how much palm and fingertip information survives in ordinary photographs. See the [assignment and grading criteria](assignment.md).
+
+## Run the local inspector
+
+```bash
+podman build -t bio-scanner .
+podman run --rm -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data:/app/data:ro" -v "$PWD/results:/app/results:ro" bio-scanner
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The app opens the provided gesture photo when `data/smoke/` is mounted. Choose a dataset image or upload a JPEG, PNG or WebP. The default scans the whole photo. Use **Select area** and **Analyze area** to re-run on part of the original image. Switch profiles to see what changes. The overlay distinguishes annotated and predicted boxes and highlights annotated hands missed in the benchmark.
+
+The result shows hand landmarks and a separate location and fingerprint decision for each fingertip. Select a finger to highlight its location and inspect any source and alignment crops. Solid markers indicate a supported contour and dashed markers indicate a landmark estimate. The **Raw landmarks** overlay lets you compare against the initial MediaPipe skeleton. Download JSON for the screening reasons and source coordinates. Uploads are processed in memory.
+
+### Crop stages and rotation retry
+
+Each fingertip uses the distal joint-to-tip axis and measured image contours. MediaPipe supplies hand detection, handedness and 3D geometry. A local [OpenMMLab RTMPose-Hand5](https://github.com/open-mmlab/mmpose/blob/main/docs/en/user_guides/inference.md) pass refines landmarks on a rotated hand crop. The scanner checks both proposed distal segments for side edges and tip boundary evidence before selecting a crop. To proceed to fingerprint normalization, a fingertip still needs a sufficiently frontal palmar view, no nearby overlapping tip, at least 24 × 24 source pixels in the pad, and repeated directional texture at source scale. The texture check combines band energy and repetition across the candidate ridge direction. These criteria screen candidates for later scoring.
+
+A located tip can show its source and aligned crops even when fingerprint normalization is blocked. The crops extend the measured width and height by 20% around the same center. Screening still uses the original inner area, so the extra border cannot provide ridge evidence. **Compare sharpening** shows the same aligned crop before and after a mild unsharp mask. The thumb uses a stricter palmar orientation and texture check. An eligible fingertip also has a downloadable 96 × 96 grayscale PNG whose alpha channel marks valid pixels. The JSON gives the crop, rotation and affine mappings to source coordinates. The wrist-to-middle-knuckle axis supports the separate hand-surface diagnostic.
+
+**Inspect texture** works on uploads and dataset photos. Click it and draw a rectangle. The inspector maps periodic texture in the original pixels, even after a whole-hand miss. The map uses overlapping 24, 32, and 40 px windows. Stronger evidence comes from neighboring windows with a similar pattern and confirmation in the same patch at another size. The lighting-corrected and sharpened views help with visual inspection. Finger assignment and matching quality remain unverified. Use the exposed pad beside the medal in Open Images sample `24253cd29a433da1` to reproduce the manual check. The audited selection is about 75.5–80.6% from the left and 70–77.3% from the top in the 2000 × 1328 source.
+
+The scanner also measures texture inside located fingertip and palm crops. On Open Images `02c94402476ac94c`, the thumb has eight candidate windows and a corroborated pattern with roughly 3.4 px spacing. The pose estimate still blocks automatic fingerprint normalization. The example close-up palm has two isolated candidate windows. The metal and fabric controls show why periodic texture alone cannot establish that it is a finger ridge. The audit reports the camera-source crop alongside the geometry decision.
+
+**Retry rotated** appears after a scan finds zero hands. It tries up to two quarter-turns using a single-frame pass and maps any landmarks back to the original view. It also works inside a selected area. Whole-image benchmark results stay separate from assisted retries. On the 44 Open Images holdout photos with zero initial detections, rotation added 2 box matches out of 73 labeled hands. Crops guided by annotation boxes recovered 7. HaGRID rotation added 1 match on 14 photos with zero initial detections.
+
+On 30 held-out 11k Hands originals rotated by 15°, 45°, ±90° and 180°, the median orientation difference after realignment ranged from 0.65° to 2.12°. The normalized grayscale difference ranged from 4.68 to 7.12 on a 0–255 scale. These differences measure repeatability against the scan in the original orientation. See `results/alignment-benchmark.json` for individual observations.
+
+```bash
+PYTHONPATH=src python -m bio_scanner data/pad-audit/images/pexels-2126879.jpg --regions-dir results/fingertip-crops
+PYTHONPATH=src python -m bio_scanner.alignment_benchmark
+```
+
+The generated-illustration hint probes run with `PYTHONPATH=src python -m bio_scanner.synthetic_vision --localization --output results/e-infra-localization.json` or `--quadrant-only --output results/e-infra-quadrants.json`. The scanner uses local landmark geometry for real images. The provider probe reports model disagreements and remains a separate experiment.
+
+On 12 generated hands and two generated no-hand controls, both Gemma 4 and Qwen3.8 Flash Next gave the correct location in all 14 quadrant-only cases. When asked for location and rotation together, Gemma gave 8 of 14 correct rotation responses and Qwen gave 12 of 14. Qwen's other two requests hit the output limit before producing an answer.
+
+The **hand geometry** benchmark uses a 24 px palm-span floor, 85% palm-region coverage and a palm-center grayscale Laplacian variance cutoff of 12. The detail cutoff passed 108 of 114 detected clean development photos and 9 of 118 with Gaussian blur σ=1 px. The fingertip stage makes its own decision for each finger.
+
+For the provided gesture photo, the index and middle fingers are extended, but their pads lack enough source pixels. The other fingers stop at the pose, visibility or size checks. The henna scene also yields zero eligible crops. The crowded `test2.jpg` case still misses the foreground palm.
+
+### Fingertip audit
+
+The audit adds 240 COCO-WholeBody validation photos with fingertip annotations and five high-resolution Pexels close-ups. COCO supplies keypoint visibility and coordinates. Its labels support checking localization and annotated occlusions. The close-ups and public FNF samples provide additional source-texture checks; this pilot has no matching ground truth.
+
+```bash
+PYTHONPATH=src python -m bio_scanner.download_coco_hands
+PYTHONPATH=src python -m bio_scanner.download_benchmarks pad-audit
+PYTHONPATH=src python -m bio_scanner.fingertip_benchmark
+```
+
+The browser has a **Fingertip gate audit** under Dataset benchmark. Historical and current measurements are saved in `results/fingertip-before.json` and `results/fingertip-benchmark.json`. The close-up example is [Human Hands by yugdas manandhar](https://www.pexels.com/photo/human-hands-2126879/). The [FNF public sample files](https://github.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/tree/main/sample_images) are kept in the ignored local data directory.
+
+Among 75 annotated occluded fingertips on COCO hands matched to detections, the earlier scanner generated 71 normalized crops. The current stage produces zero. On the 106 explicitly visible reference tips that could be compared with the displayed result, the median position error dropped from 6.30 source px for the raw MediaPipe point to 3.94 px for the displayed fingertip location. The sampled 238 11k Hands photos yielded 1,148 diagnostic fingertip outlines and zero normalized fingerprint crops.
+
+The henna thumb contour now lies on the actual fingertip, the first held-out HaGRID `one` example locates the extended index, and `Hand_0004820` locates all five tips. One of five high-resolution close-ups passed two fingertip pads. Both hands were still detected after applying 4 px Gaussian blur or downscaling to one quarter, and zero pads passed either change. All four public FNF sample crops stopped at the independent texture check. The gate is conservative and still needs evaluation on more confirmed usable fingerphotos.
+
+### Run without Podman
+
+Use Python 3.12 on Linux x86-64. On Debian Bookworm, install `libegl1 libgl1 libgles2 libglib2.0-0 libportaudio2`. Docker also supports the container commands above.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export PYTHONPATH=src
+python -m bio_scanner.download_model
+python -m bio_scanner.download_model --pose
+python -m uvicorn bio_scanner.web:app --host 127.0.0.1 --port 8000
+```
+
+The CLI uses the same pipeline. Coordinates refer to the EXIF-corrected original. `--crop` accepts `x1,y1,x2,y2` as fractions and is optional.
+
+```bash
+PYTHONPATH=src python -m bio_scanner hands-01-612x612.jpg --profile balanced --annotated preview.jpg
+PYTHONPATH=src python -m unittest discover -s tests
+```
+
+## Local datasets and benchmark
+
+| Dataset | What is stored locally | Used to measure |
+| --- | --- | --- |
+| [Open Images V7](https://storage.googleapis.com/openimages/web/download_v7.html) | 232 original validation images in `data/open-images/images/`, including 40 verified no-hand controls. The official bounding-box CSV and image labels are under `source/`. | The match rate at box IoU ≥ 0.5, precision, recall and misses by hand size. The sample is stratified on the largest annotated hand per image, and development and holdout each use 116 images. |
+| [HaGRID v1 mirror](https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p) | The 31,833-image 384p archive and 1,152 sampled images in `data/hagrid/`. | External detection check using native HaGRID boxes, including secondary `no_gesture` hands where present. This mirror is from the provider's train/validation material. The sample stayed outside profile tuning. |
+| [11k Hands](https://sites.google.com/view/11khands/home) | The original ZIP, metadata, and all 11,076 extracted originals in `data/11k-hands/`. The web picker uses a 238-image sample. | Left/right and palm/back labels. The full evaluation uses distinct development and holdout groups of 95 subjects each. |
+| 11k Hands degradations | The initial 12 subjects were expanded to 60. The active manifest contains 1,260 images in `data/variants/images/`, including the paired originals and four levels each of scaling, Gaussian blur, JPEG compression, smoothing and sharpening. | Where detection, orientation and region readiness drop as the same images degrade. |
+
+**Recall** is the fraction of annotated hands that received a matching prediction. **Precision** is the fraction of predicted hand boxes that matched an annotation. Each pair must pass 0.5 intersection over union. Multiple predictions around the same hand can count as unmatched boxes.
+
+The saved report is `results/benchmark.json`. It contains profiles, per-image predictions, missed and unmatched box indices, and per-condition counts. The web page reads the same report and the full-archive results in `results/11k-hands-full.json`. Dataset IDs and splits are in the manifests under `data/`. An unmatched prediction is a box that failed the benchmark's one-to-one IoU match against the provided annotation. For 11k Hands, classification accuracy includes upstream misses in the denominator and uses the largest detected hand. Region readiness rates count the tool's screening decisions. The datasets supply detection or side labels and do not supply a verified target for ROI usability.
+
+To reproduce with the built container from the project root, create the two output directories, download the original data and run the benchmark. The source and ZIP are cached locally for repeat runs.
+
+```bash
+mkdir -p data results
+PYTHONPATH=src python -m bio_scanner.download_benchmarks
+podman run --rm --userns keep-id --entrypoint python \
+  -v "$PWD/data:/app/data:rw" -v "$PWD/results:/app/results:rw" \
+  -e MPLCONFIGDIR=/tmp bio-scanner -m bio_scanner.full_11k --workers 8
+podman run --rm --userns keep-id --entrypoint python \
+  -v "$PWD/data:/app/data:rw" -v "$PWD/results:/app/results:rw" \
+  -e MPLCONFIGDIR=/tmp bio-scanner -m bio_scanner.benchmark --workers 6
+```
+
+The benchmark also runs directly with `PYTHONPATH=src python -m bio_scanner.benchmark` in the activated environment. The `data/`, `models/` and `results/` directories are Git-ignored.
+
+### Detector settings
+
+The original profile uses MediaPipe detection and presence thresholds of 0.50. The sensitive single-frame profile lowers detection to 0.20 and keeps presence at 0.50. The balanced profile adds a 3 × 3 grid of overlapping crops covering 45% of each image dimension and deduplicates hands in source coordinates. Development F1 was used to choose the default. Among the tiled candidates tested, the 45% grid reached 66.5% development F1, versus up to 64.9% with four larger tiles and 58.9% for the sensitive single-frame profile.
+
+On the 116 held-out Open Images photos, there were 249 labeled hands.
+
+| Profile | Matched | Missed | Unmatched predictions | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 70 | 179 | 2 | 97.2% | 28.1% |
+| Sensitive frame | 86 | 163 | 10 | 89.6% | 34.5% |
+| Balanced | 116 | 133 | 35 | 76.8% | 46.6% |
+
+On the 1,152 HaGRID images, there were 1,396 labeled hands.
+
+| Profile | Matched | Missed | Unmatched predictions | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 1,187 | 209 | 13 | 98.9% | 85.0% |
+| Sensitive frame | 1,245 | 151 | 35 | 97.3% | 89.2% |
+| Balanced | 1,342 | 54 | 254 | 84.1% | 96.1% |
+
+### Region readiness and e-INFRA
+
+The full 11k Hands holdout contained 5,654 originals. The scanner marked 4,821 ready, detected a hand but marked the image for review in 764 cases, and detected no hand in 69 cases. The readiness counts describe the scanner's decision. The clean originals, paired strong-blur images and verified no-hand controls provide an additional check with predefined reference conditions. They do not establish forensic usability.
+
+| Reference condition | Ready | Detected, needs review | No hand detected |
+| --- | ---: | ---: | ---: |
+| 60 clean originals | 48 | 10 | 2 |
+| Same 60 images with strong Gaussian blur (σ = 4 px) | 0 | 59 | 1 |
+| 20 verified no-hand controls | 1 | 0 | 19 |
+
+The live DSH attachment check used Qwen3.8 Flash Next through the existing e-INFRA provider. The separate `bio_scanner.synthetic_vision` command tests the lightweight image routes with generated illustrations and lists fixture/model disagreements in `results/e-infra-synthetic.json`. The assignment excludes biometric and personal inputs to LLMs. Real scanner inputs and dataset inference run locally. See the [e-INFRA API documentation](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api).
+
+Gemma 4 was the fastest successful route in the ten-image run at a 1.15 s median. It identified all ten hand/no-hand cases and agreed with nine readiness labels. Qwen3.8 Flash Next took a median 3.29 s and agreed with eight readiness labels. Every vision route accepted the clipped-palm example even though most of its palm center was beyond the crop. These are smoke-test measurements on generated illustrations, with latency dependent on the endpoint at the time of the run.
+
+### Additional datasets
+
+The published [11k Hands](https://sites.google.com/view/11khands/home) archive contains 11,076 JPEGs, all at 1600 × 1200. All local copies match the archive bytes. The inspector offers a 238-image sampling of those full-resolution JPEGs. **Open higher-resolution copy** links corresponding Open Images and HaGRID source photos when available. Open Images source versions use the [provider's image metadata](https://storage.googleapis.com/openimages/web/download_v7.html) and verified original checksums. HaGRID source versions match image IDs from the [official `one` gesture archive](https://github.com/hukenovs/hagrid/blob/master/README.md). The original archives and derived sample catalogs are under `data/`.
+
+[FreiHAND v2](https://lmb.informatik.uni-freiburg.de/resources/datasets/FreihandDataset.en.html) adds 3,960 evaluation images with mask-derived hand boxes and projected 3D joints. Its projected tip overlay marks the reference position even for occluded joints. It supports checking hand geometry. Ridge visibility and matching require separate reference data.
+
+At box IoU 0.5, the two FreiHAND profiles had similar recall (87.6% Balanced and 87.2% Sensitive frame). Precision was 60.6% and 91.7%, respectively. The paired higher-resolution run changed Balanced box recall from 52.9% to 54.1% on 47 Open Images photos and from 94.6% to 95.9% on 59 HaGRID photos. The Open Images pairs are limited to available higher-resolution source files. The HaGRID pairs all come from the `one` gesture.
+
+```bash
+PYTHONPATH=src python -m bio_scanner.benchmark --dataset open-images-native --dataset hagrid-native --workers 6
+PYTHONPATH=src python -m bio_scanner.benchmark --dataset freihand --profile balanced --profile full-frame --workers 6
+```
+
+[OneHand10K](https://www.yangangwang.com/papers/WANG-MCC-2018-10.html) image access requires an institutional email request with the student's advisor copied. The public [MMPose annotations](https://github.com/open-mmlab/mmpose/blob/main/docs/en/dataset_zoo/2d_hand_keypoint.md) are local under `data/onehand10k/source/` and cover 10,000 training and 1,703 test images. [NTU-PI-v1 and NTU-CP-v1](https://github.com/BFLTeam/NTU_Dataset) require a signed release. The [IIT Delhi Touchless Palmprint Database](https://www4.comp.polyu.edu.hk/~csajaykr/IITD/Database_Palm.htm) uses an online access request and email instructions.
+
+The local texture audit uses the [Hu and Zhou 2D and 3D Fingerprint Dataset](https://doi.org/10.5061/dryad.612jm649q). The checksum-verified DS1 contactless and 2D optical archives are under `data/fingerprint-reference/source/`. The browser offers 24 contactless frames and 24 optical scans from the same 12 subjects, with two captures per sensor. On central crops, the map found supported texture in all 24 original contactless frames and in 3 of 24 after 4 px Gaussian blur. Optical scans retained support in all 24 after the same blur. These results describe texture in the fixed crops. They do not measure identification accuracy.
+
+```bash
+PYTHONPATH=src python -m bio_scanner.texture_audit
+```
+
+The **Partial texture checks** table uses `results/texture-audit.json`. The reference study is documented by Zhou et al., [Performance evaluation of large 3D fingerprint databases](https://doi.org/10.1049/el.2014.1927), [Performance Evaluation of 2D to 3D Fingerprint Recognition](https://doi.org/10.1109/CISP.2013.6743956), and *A Benchmark 3D Fingerprint Database—Invited Paper* (FSKD 2014). The release license is in `data/fingerprint-reference/source/license.pdf`.
+
+- [RidgeBase](https://www.buffalo.edu/cubs/research/datasets/ridgebase-benchmark-dataset.html) provides cropped fingers from smartphone captures after submission of the provider's agreement.
+- [UNFIT](https://www.iab-rubric.org/resources/biometric-datasets/fingerprint) provides annotated unconstrained fingerphotos from 45 smartphone models. A signed institutional agreement is required for the archive password.
+
+## Remaining assignment work
+
+| Stage | Reuse | Project code |
+| --- | --- | --- |
+| Detect hands and landmarks | Google's [pretrained MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Python) gives up to a configurable number of hands, 21 keypoints per hand and left/right predictions. | The current model uses still-image mode, EXIF orientation and optional overlapping tiles. Evaluate handedness on mirrored inputs and report assisted crops separately. |
+| Classify palm/back and extract regions | [OpenCV](https://docs.opencv.org/4.x/) for geometry and warping. | The current baseline uses wrist and finger-joint geometry and reports ambiguous views as unknown. Validate region placement with independent annotations and compare against a small classifier if needed. |
+| Assess quality | OpenCV, NumPy and the [NFIQ 2 CLI](https://github.com/usnistgov/NFIQ2). | Report original pixel dimensions, blur, contrast and ridge periodicity. Report pixels/mm when physical scale is known. NFIQ 2 is calibrated on 500 PPI optical and ink fingerprint images. Record whether scale is known or estimated, the resampling used, and any scoring failures on contactless crops. Treat the scores on these crops as experimental and compare them with matching results. |
+| Compare with references | [Competitive Code](https://research.polyu.edu.hk/en/publications/competitive-coding-scheme-for-palmprint-verification/) for palms and [SourceAFIS](https://sourceafis.machinezoo.com/) as the existing fingerprint matcher to pilot. | Implement the palm descriptor with OpenCV's Gabor filters, build a reference gallery and call the fingerprint matcher through a small adapter. Carry capture scale into fingerprint matching where known. First measure 1:1 similarity on distinct samples, then use the same scores for reference lookup. Validate acceptance and rejection for each modality. |
+
+MediaPipe runs with pretrained weights. The only planned training is a small palm/back or quality classifier if it improves the validation result. For the weighted-signals idea, first compare a simple quality rule against the strongest individual feature. Then test logistic regression over original crop width, blur, contrast and ridge periodicity, using matching success on the training set as the target and choosing the operating threshold on validation.
+
+### Web and CLI contract
+
+The web page takes the original photo and **analyzes the whole image by default**. An optional **Select area** action lets the user draw a rectangle around one hand and run analysis again. The browser sends the original file and rectangle coordinates, so MediaPipe can focus on a small hand without losing pixels to a browser export. The server crops after applying the same orientation as the preview, maps detections back to the full image, and reports scale in original pixels. The crop can be cleared to restore the whole-image view.
+
+The current inspector shows the aligned regions and their diagnostics. The remaining work adds validated fingerprint quality, reference similarity and an identification verdict.
+
+The CLI, web app and benchmark call the same analysis function. The CLI defaults to the whole image and can take the same optional crop. Automatic coverage uses whole-image cases plus fixed crop rectangles, including a multi-hand image where the rectangle selects one hand. Check coordinate mapping with an EXIF-rotated image. For a crop-vs-full-image comparison, use existing annotation boxes or rectangles fixed in advance, and report assisted detection separately from automatic detection.
+
+## Experiment
+
+1. **Freeze subject splits.** For 11k Hands, start with 114 train, 38 validation and 38 test subjects before any filtering. Save the seed, sample IDs and final counts. Keep every image and derived variant from a subject in the same split. Use separate captures for gallery and probes. For a supplemental fingerprint benchmark, preserve its subject-disjoint test split if provided and allocate validation from its development subjects. Confirm subject separation from the metadata.
+2. **Check a small set of originals.** Review a few dozen images for landmark placement, ROI alignment and visible ridges. Use the dataset's existing labels where available. For 11k Hands, obtain clean bounding-box candidates from the provider's masks or foreground segmentation on the uniform background, spot-check them, and carry those boxes through the synthetic transforms. Keep reference annotations independent of MediaPipe. Check whether NFIQ 2 and the existing matcher return meaningful results on clean fingertip references before tuning an enhancement pipeline.
+3. **Generate degradations in a script.** Use the original plus at least four levels each for downscaling, Gaussian blur, JPEG compression, skin smoothing and sharpening. Initial settings for validation include palm widths of 256/128/64/32 px where supported by the original, blur σ of 0.5/1/2/4 px at fixed scale, and JPEG quality of 90/70/45/20. Use four fixed strengths for each social filter. Transform the image before detection and keep the canvas size fixed for the distance simulation. Report Open Images results separately as an external scene check with natural variation.
+4. **Measure where stages fail.** Report detection recall and false detections, balanced classification accuracy and coverage, and ROI overlap on the reviewed subset. For matching, report true accept rate at a preselected false accept rate where sample sizes support it, plus rank-1 and rejection performance for gallery lookup. Show conditional per-stage results and end-to-end success that counts upstream misses. Choose model settings, thresholds and the success criterion on development data. On the held-out test set, use the fixed criterion to bracket the smallest passing image size or strongest passing degradation. Report cases that already fail at full resolution or pass every tested level.
+5. **Test enhancement on the same inputs.** Compare the original degraded crop with CLAHE, Gabor filtering and bicubic upscaling. Use the paired clean input to check whether apparent ridge detail agrees with the source, and use distinct reference captures for actual matching. Check true and false matches as well as the quality scores. Use the recorded configurations and seed to regenerate all results and figures from one script.
+
+## Implementation order
+
+1. **Data and CLI pilot.** Use Python 3.12 as the starting target. Confirm clean installation and pin dependency versions. Run MediaPipe on a small 11k Hands sample and a handful of Internet scenes. Try NFIQ 2 and SourceAFIS on known pairs from the available fingerprint benchmark. Confirm example cases for a usable palm, weak fingertip and missed hand.
+2. **Benchmark.** Implement the split manifest, degradation runner, per-stage metrics and enhancement comparisons. Keep data and model weights outside the submission and document where to obtain them.
+3. **Web and container.** Reuse the CLI core in [FastAPI](https://fastapi.tiangolo.com/tutorial/request-files/) with a plain HTML upload form and a crop preview. Ship one CPU Docker/Podman image with the dependencies and mount the data and model assets locally. Verify a clean build and run, whole-image and crop uploads from a phone, and experiment reproduction.
+4. **Submission.** Package source, pinned `requirements.txt`, a verified setup and run guide, the 1–5 page `doc.pdf`, slides, flyer or video link, and Dockerfile. Keep the ZIP under 10 MB.
+
+Use [MetaCentrum](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api) for text-only prototyping help if useful. The pretrained detector runs locally without an API key. If we add a second local model later, record its disagreements alongside the HaGRID review cases. The documentation will state which LLMs were used and for what. The assignment excludes uploading biometric or personal data to an LLM.

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIO Scanner · Hand image analysis</title>
+  <link rel="stylesheet" href="/static/scanner.css">
+  <script src="/static/scanner.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div><span class="brand">BIO Scanner</span><span class="subtitle">Hand image analysis</span></div>
+    <a href="#benchmark" id="benchmark-link">Benchmark ↓</a>
+  </header>
+  <main>
+    <div class="workspace">
+      <aside class="panel inputs" aria-label="Image and detector settings">
+        <h1>Scan a photo</h1>
+        <label class="upload" for="photo">Upload an image <span>JPEG, PNG or WebP</span></label>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+        <div id="sample-picker" hidden>
+          <label for="dataset">Sample dataset</label>
+          <select id="dataset"></select>
+          <div id="group-control" hidden>
+            <label for="group">Filter samples</label>
+            <select id="group"></select>
+          </div>
+          <label for="sample">Image</label>
+          <div class="sample-nav">
+            <button id="previous" type="button" aria-label="Previous sample">‹</button>
+            <select id="sample"></select>
+            <button id="next" type="button" aria-label="Next sample">›</button>
+          </div>
+          <p id="sample-info" class="muted" hidden></p>
+          <p id="sample-version" hidden><a></a></p>
+        </div>
+        <div class="settings">
+          <label for="profile">Detection profile</label>
+          <select id="profile">
+            <option value="balanced">Balanced · frame + overlapping tiles</option>
+            <option value="full-frame">Sensitive · single frame</option>
+            <option value="baseline">Original · single frame</option>
+          </select>
+          <p id="profile-info" class="muted"></p>
+        </div>
+      </aside>
+
+      <section class="panel viewer" aria-label="Image viewer">
+        <div class="viewer-head">
+          <div><h2 id="image-name">Image preview</h2><p id="image-size" class="muted"></p></div>
+          <div class="button-group" id="controls" hidden>
+            <button id="select-area" type="button" aria-pressed="false">Select area</button>
+            <button id="analyze-area" type="button" disabled>Analyze area</button>
+            <button id="inspect-pad" type="button" aria-pressed="false">Inspect texture</button>
+            <button id="clear-area" type="button">Whole image</button>
+            <button id="try-rotation" type="button" hidden>Retry rotated</button>
+            <button id="zoom" type="button" aria-pressed="false">1:1</button>
+          </div>
+        </div>
+        <div class="viewport">
+          <p id="empty">Upload a photo or choose a dataset sample.</p>
+          <div id="preview" hidden>
+            <img id="image" alt="Source image" draggable="false">
+            <svg id="overlays" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+            <div id="selection" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+        <div class="overlays" id="overlay-controls" hidden>
+          <label class="predicted"><input type="checkbox" value="predictions" checked> Detected boxes</label>
+          <label class="expected" id="annotation-toggle" hidden><input type="checkbox" value="annotations" checked> Dataset boxes</label>
+          <label class="landmark"><input type="checkbox" value="landmarks"> Raw landmarks</label>
+          <label class="region"><input type="checkbox" value="regions" checked> Fingertip locations</label>
+          <label class="expected" id="tip-annotation-toggle" hidden><input type="checkbox" value="annotated-tips" checked> <span>Reference tips</span></label>
+          <output id="status" role="status"></output>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel analysis" id="analysis" aria-label="Pipeline results" hidden>
+      <div class="analysis-head">
+        <div><h2>Pipeline results</h2><div id="hand-picker" class="button-group" role="group" aria-label="Detected hands"></div></div>
+        <button id="download" type="button">Download JSON</button>
+      </div>
+      <div id="stages"></div>
+    </section>
+
+    <section class="panel benchmark" id="benchmark" aria-label="Dataset benchmark" hidden>
+      <h2>Dataset benchmark</h2>
+      <p id="benchmark-info" class="muted"></p>
+      <div id="benchmark-content"></div>
+    </section>
+  </main>
+</body>
+</html>

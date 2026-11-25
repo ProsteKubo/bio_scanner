@@ -1,0 +1,8 @@
+.env
+.env.*
+/.venv/
+/models/
+/data/
+/results/
+__pycache__/
+*.py[cod]

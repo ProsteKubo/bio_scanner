@@ -1,0 +1,270 @@
+import base64
+import json
+import tempfile
+import unittest
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+from bio_scanner.detection import DetectedHand
+from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
+from bio_scanner.fingertips import ridge_evidence
+from bio_scanner.hand_pose import HandPose
+from bio_scanner.pipeline import analyze_image, inspect_pad, load_image, parse_crop
+from bio_scanner.regions import extract_region
+from bio_scanner.texture import scan_texture
+from bio_scanner.web import create_app
+
+
+POINTS = (
+    (0.50, 0.80), (0.43, 0.71), (0.37, 0.65), (0.32, 0.59), (0.29, 0.54),
+    (0.40, 0.48), (0.39, 0.38), (0.38, 0.30), (0.37, 0.24), (0.50, 0.44),
+    (0.50, 0.32), (0.50, 0.23), (0.50, 0.16), (0.58, 0.46), (0.60, 0.35),
+    (0.61, 0.27), (0.63, 0.23), (0.66, 0.51), (0.69, 0.42), (0.71, 0.36),
+    (0.73, 0.32),
+)
+
+
+class FixedDetector:
+    def __init__(self, *hands: DetectedHand):
+        self.hands = list(hands)
+        self.size = None
+
+    def detect(self, image: Image.Image) -> list[DetectedHand]:
+        self.size = image.size
+        return self.hands
+
+
+def textured_image() -> Image.Image:
+    return Image.effect_noise((400, 300), 18).convert("RGB")
+
+
+class WebStartupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_missing_model_fails_at_startup(self):
+        app = create_app()
+        with tempfile.TemporaryDirectory() as temp:
+            missing = Path(temp) / "missing.task"
+            with patch("bio_scanner.web.model_path", return_value=missing):
+                with self.assertRaisesRegex(FileNotFoundError, "Hand model missing"):
+                    async with app.router.lifespan_context(app):
+                        self.fail("The app started without a detector.")
+
+
+class DetectionStageTests(unittest.TestCase):
+    def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
+        crop = parse_crop("0.25,0.2,0.75,0.8")
+        for retry_angle in (90, -90):
+            with self.subTest(angle=retry_angle):
+                rotated_hand = DetectedHand(tuple(
+                    (y, 1 - x) if retry_angle == 90 else (1 - y, x) for x, y in POINTS
+                ), "Right")
+                attempts = []
+
+                def retry(image):
+                    self.assertEqual(image.size, (180, 200))
+                    attempts.append(image.size)
+                    return [rotated_hand] if retry_angle == 90 or len(attempts) == 2 else []
+
+                result = analyze_image(textured_image(), FixedDetector(), crop, rotation_retry=retry)
+                self.assertEqual(result["rotation_attempts"][-1], {"rotation_deg_ccw": retry_angle, "hands": 1})
+                self.assertEqual(result["hands"][0]["landmarks"][0], {"x": 200.0, "y": 204.0})
+                self.assertEqual(result["hands"][0]["landmarks"][12], {"x": 200.0, "y": 88.8})
+
+    def test_rotated_known_region_produces_same_masked_canonical_pixels(self):
+        y, x = np.indices((170, 210))
+        image = Image.fromarray(((x + 2 * y) % 256).astype(np.uint8)).convert("RGB")
+        center, up = np.array([106.0, 83.0]), np.array([0.0, -1.0])
+        original = extract_region(image, (0, 0, 210, 170), "Palm", center, up, 80, 112, [], True, 160)
+        rotated = extract_region(
+            image.transpose(Image.Transpose.ROTATE_90), (0, 0, 170, 210), "Palm",
+            np.array([center[1], 210 - center[0]]), np.array([-1.0, 0.0]), 80, 112, [], True, 160,
+        )
+        self.assertEqual(original["alignment"]["rotation_deg_ccw"], 0)
+        self.assertEqual(rotated["alignment"]["rotation_deg_ccw"], -90)
+
+        def pixels(region):
+            png = base64.b64decode(region["normalization"]["preview"].split(",", 1)[1])
+            with Image.open(BytesIO(png)) as raster:
+                return np.asarray(raster, dtype=np.int16)
+
+        first, second = pixels(original), pixels(rotated)
+        self.assertEqual(first.shape, (160, 160, 2))
+        np.testing.assert_array_equal(first[..., 1], second[..., 1])
+        self.assertEqual(first[0, 0, 1], 0)
+        self.assertEqual(first[80, 80, 1], 255)
+        self.assertLessEqual(np.abs(first - second).max(), 1)
+
+    def test_only_visible_textured_pad_reaches_fingerprint_normalization(self):
+        size = 850
+        points = np.asarray(POINTS)
+        joint, tip = points[[7, 8]] * size
+        direction = tip - joint
+        length = np.linalg.norm(direction)
+        along = direction / length
+        across = np.array([-along[1], along[0]])
+        y, x = np.indices((size, size))
+        offsets = np.stack((x - joint[0], y - joint[1]), axis=-1)
+        forward = offsets @ along
+        lateral = offsets @ across
+        skin = (forward >= -15) & (forward <= length) & (abs(lateral - 5) < 25)
+        coherent = 160 + 12 * np.cos(2 * np.pi * forward / 6)
+        image = Image.fromarray(np.where(skin, coherent, 32).astype(np.uint8)).convert("RGB")
+        smooth = Image.fromarray(np.where(skin, 160, 32).astype(np.uint8)).convert("RGB")
+        world = tuple((x, y, 0) for x, y in POINTS)
+        palm = DetectedHand(POINTS, "Left", world_landmarks=world)
+        dorsal = DetectedHand(POINTS, "Right", world_landmarks=world)
+
+        ready = analyze_image(image, FixedDetector(palm), previews=True)["hands"][0]
+        self.assertEqual(ready["fingerprint_inputs"], ["Index"])
+        index = ready["regions"][2]
+        self.assertEqual(index["normalization"]["width"], 96)
+        center = np.mean([(point["x"], point["y"]) for point in index["polygon"]], axis=0)
+        self.assertAlmostEqual(float(np.dot(center - joint, across)), 5, delta=4)
+        self.assertAlmostEqual(index["ridge_evidence"]["period_px"], 6, delta=1.6)
+
+        on_back = analyze_image(image, FixedDetector(dorsal), previews=True)["hands"][0]
+        blurred = analyze_image(smooth, FixedDetector(palm), previews=True)["hands"][0]
+        covering = DetectedHand(tuple((x + .005, y) for x, y in POINTS), "Left", world_landmarks=world)
+        overlapped = analyze_image(image, FixedDetector(palm, covering), previews=True)["hands"][0]
+        for blocked in (on_back, blurred, overlapped):
+            self.assertEqual(blocked["fingerprint_inputs"], [])
+            self.assertNotIn("normalization", blocked["regions"][2])
+        self.assertIn("back_of_hand", on_back["regions"][2]["reasons"])
+        self.assertIn(on_back["regions"][2]["texture"]["status"], ("candidate", "supported"))
+        self.assertIn("no_ridge_evidence", blurred["regions"][2]["reasons"])
+        self.assertIn("other_hand_overlap", overlapped["regions"][2]["reasons"])
+        self.assertEqual(blurred["regions"][2]["location"], "outlined")
+        self.assertIn("preview", blurred["regions"][2]["source_crop"])
+        self.assertEqual(overlapped["regions"][2]["location"], "estimated")
+
+        class Refiner:
+            def predict(self, image, starting_points):
+                return HandPose(points * size, np.full(21, .9))
+
+        shifted = list(POINTS)
+        shifted[7:9] = [(x + .064, y) for x, y in shifted[7:9]]
+        displaced = DetectedHand(tuple(shifted), "Left", world_landmarks=world)
+        recovered = analyze_image(image, FixedDetector(displaced), pose_refiner=Refiner())["hands"][0]
+        self.assertEqual(recovered["regions"][2]["location_source"], "RTMPose")
+        self.assertEqual(recovered["regions"][2]["location"], "outlined")
+        self.assertLess(abs(recovered["regions"][2]["tip_position"]["x"] - tip[0]), 10)
+
+    def test_single_edge_is_not_a_ridge_pattern(self):
+        pixels = np.full((48, 55), 95, dtype=np.float32)
+        pixels[:, 27:] = 180
+        self.assertFalse(ridge_evidence(pixels)["detected"])
+
+    def test_larger_fingertip_crop_preserves_inner_evidence_near_frame_edge(self):
+        y, _ = np.indices((80, 80))
+        frame = Image.fromarray((140 + 15 * np.cos(y * 2 * np.pi / 6)).astype(np.uint8)).convert("RGB")
+        geometry = (frame, (0, 0, 80, 80), "Index", np.array([22., 40.]), np.array([0., -1.]), 42, 44)
+        original = extract_region(*geometry, [], True, 96, fingerprint=True)
+        larger = extract_region(*geometry, [], True, 96, fingerprint=True, crop_scale=1.2)
+        self.assertEqual((larger["width_px"], larger["height_px"]), (50.4, 52.8))
+        self.assertEqual(larger["quality_area"]["coverage"], 1)
+        self.assertLess(larger["coverage"], 1)
+        self.assertEqual(larger["ridge_evidence"], original["ridge_evidence"])
+        self.assertEqual(larger["status"], "extracted")
+        self.assertIn("preview", larger["sharpened"])
+
+    def test_manual_pad_checks_selected_source_pixels_without_landmarks(self):
+        y, _ = np.indices((100, 120))
+        image = Image.fromarray((140 + 15 * np.cos(y * 2 * np.pi / 6)).astype(np.uint8)).convert("RGB")
+        result = inspect_pad(image, parse_crop("0.25,0.1,0.75,0.8"))
+        self.assertEqual(result["analysis_area"], {"x": 30, "y": 10, "width": 60, "height": 70})
+        self.assertTrue(result["source"]["ridge_evidence"]["detected"])
+        self.assertIn("preview", result["sharpened"])
+        self.assertNotIn("normalization", result)
+        small = inspect_pad(image, parse_crop("0.25,0.1,0.35,0.2"))
+        self.assertIsNone(small["source"]["ridge_evidence"])
+
+    def test_local_texture_keeps_source_coordinates_and_declines_blurred_patch(self):
+        y, x = np.indices((120, 150))
+        localized = (52 <= x) & (x < 108) & (30 <= y) & (y < 84)
+        pixels = np.where(localized, 140 + 15 * np.cos(y * 2 * np.pi / 6), 140)
+        image = Image.fromarray(pixels.astype(np.uint8))
+        result = scan_texture(image, (100, 200))
+        self.assertEqual(result["status"], "supported")
+        best = result["windows"][0]
+        self.assertTrue(best["cross_scale"])
+        self.assertTrue(150 <= best["x"] <= 187 and 225 <= best["y"] <= 263)
+        self.assertAlmostEqual(best["period_px"], 6, delta=1)
+        self.assertEqual(scan_texture(image.filter(ImageFilter.GaussianBlur(4)))["status"], "unconfirmed")
+
+    def test_whole_image_passes_and_keeps_pixel_coordinates(self):
+        detector = FixedDetector(DetectedHand(POINTS, "Right", 0.92))
+        result = analyze_image(textured_image(), detector)
+        self.assertEqual(result["mode"], "whole_image")
+        self.assertEqual(detector.size, (400, 300))
+        self.assertEqual(result["hands"][0]["landmarks"][0], {"x": 200.0, "y": 240.0})
+        self.assertEqual(result["hands"][0]["handedness"], "Right")
+        self.assertTrue(result["hands"][0]["usable_for_roi"])
+
+    def test_crop_maps_to_original_pixels_and_preserves_native_scale(self):
+        detector = FixedDetector(DetectedHand(POINTS))
+        result = analyze_image(textured_image(), detector, parse_crop("0.25,0.2,0.75,0.8"))
+        self.assertEqual(result["mode"], "selected_area")
+        self.assertEqual(detector.size, (200, 180))
+        hand = result["hands"][0]
+        self.assertEqual(hand["landmarks"][0], {"x": 200.0, "y": 204.0})
+        self.assertAlmostEqual(hand["palm_span_px"], 52.28, places=2)
+        self.assertGreaterEqual(hand["box"]["x"], 100)
+
+    def test_flat_image_rejects_detected_hand_but_keeps_box(self):
+        result = analyze_image(Image.new("RGB", (400, 300)), FixedDetector(DetectedHand(POINTS)))
+        self.assertEqual(result["status"], "hands_detected")
+        self.assertFalse(result["hands"][0]["usable_for_roi"])
+        self.assertEqual(result["hands"][0]["reasons"], ["low_palm_detail"])
+        self.assertGreater(result["hands"][0]["box"]["width"], 0)
+
+    def test_small_edge_clipped_and_empty_results(self):
+        points = tuple((x * 0.16, y * 0.22) for x, y in POINTS[:-1]) + ((0.0, 0.05),)
+        result = analyze_image(textured_image(), FixedDetector(DetectedHand(points)))
+        self.assertIn("small_palm_span", result["hands"][0]["reasons"])
+        self.assertIn("possible_edge_clipping", result["hands"][0]["review_reasons"])
+        self.assertEqual(analyze_image(textured_image(), FixedDetector())["status"], "no_hands_detected")
+
+    def test_clipped_fingertip_keeps_visible_palm_and_marks_affected_region(self):
+        points = list(POINTS)
+        points[3:5] = ((0.06, 0.59), (-0.05, 0.54))
+        result = analyze_image(textured_image(), FixedDetector(DetectedHand(tuple(points), "Left")), previews=True)
+        hand = result["hands"][0]
+        self.assertTrue(hand["usable_for_roi"])
+        self.assertIn("possible_edge_clipping", hand["review_reasons"])
+        palm, thumb, *_ = hand["regions"]
+        self.assertEqual(palm["coverage"], 1)
+        self.assertIn("outside_analysis_area", thumb["reasons"])
+        self.assertTrue(palm["preview"].startswith("data:image/jpeg;base64,"))
+        self.assertNotIn("normalization", palm)
+        self.assertNotIn("normalization", thumb)
+
+    def test_invalid_crop_and_exif_rotation(self):
+        for crop in ("0,0,0,1", "0,0,1,1.1", "0,nan,1,1", "0,0,1"):
+            with self.subTest(crop=crop), self.assertRaises(ValueError):
+                parse_crop(crop)
+        encoded = BytesIO()
+        image = Image.new("RGB", (20, 12))
+        exif = image.getexif()
+        exif[274] = 6
+        image.save(encoded, "JPEG", exif=exif)
+        self.assertEqual(load_image(encoded.getvalue()).size, (12, 20))
+
+    def test_hagrid_false_detection_and_missed_annotation(self):
+        good = (0.2, 0.1, 0.6, 0.8)
+        self.assertEqual(compare_boxes([good, (0, 0, 0.1, 0.1)], [good, good]), ({1}, {1}))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            textured_image().save(folder / "scene.jpg")
+            (folder / "annotation.json").write_text(
+                json.dumps({"scene": {"bboxes": [good], "labels": ["no_gesture"]}}), encoding="utf-8"
+            )
+            result = evaluate(FixedDetector(), folder, folder, limit=1, seed=41)
+        self.assertEqual(result["recall"], 0)
+        self.assertEqual(result["review"][0]["missed_annotation_indices"], [0])
+
+
+if __name__ == "__main__":
+    unittest.main()
