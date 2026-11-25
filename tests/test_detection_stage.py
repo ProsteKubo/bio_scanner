@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi import HTTPException, Request
 import cv2
@@ -15,7 +15,7 @@ from bio_scanner.detection import DetectedHand
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
 from bio_scanner.fingertips import ridge_evidence
 from bio_scanner.hand_pose import HandPose, HandPoseRefiner
-from bio_scanner.partial_fingers import foreground, ridge_texture_patches, texture_crop_geometry
+from bio_scanner.partial_fingers import FingerCap, finger_caps, foreground, ridge_texture_patches, texture_crop_geometry
 from bio_scanner.pipeline import ScaleEstimate, analyze_image, inspect_pad, load_image, parse_crop
 from bio_scanner.regions import extract_region
 from bio_scanner.texture import scan_texture
@@ -378,6 +378,25 @@ class DetectionStageTests(unittest.TestCase):
         traced = analyze_image(image, FixedDetector(DetectedHand(POINTS, "Left", world_landmarks=world)))
         self.assertEqual(traced["hands"][0]["regions"][2]["location"], "outlined")
         self.assertEqual(traced["partial_fingertips"], [])
+
+    def test_rejected_silhouette_does_not_hide_a_confirmed_skin_outline(self):
+        image = Image.new("RGB", (200, 240), (238, 239, 241))
+        ImageDraw.Draw(image).rounded_rectangle((75, 60, 125, 264), radius=25, fill=(179, 125, 98))
+        point, axis = np.array((100., 60.)), np.array((0., -1.))
+        shaft = FingerCap(point, axis, 50.)
+        outline = FingerCap(point, axis, 50., "Skin outline")
+        pose = Mock(spec=HandPoseRefiner)
+        with (
+            patch("bio_scanner.partial_fingers.split_tips", return_value=[]),
+            patch("bio_scanner.partial_fingers.component_cap", return_value=shaft),
+            patch("bio_scanner.partial_fingers.outline_caps", return_value=[outline]),
+            patch("bio_scanner.partial_fingers.pad_texture_supported", return_value=False),
+            patch("bio_scanner.partial_fingers.pose_confirms", return_value=True),
+        ):
+            for boundary_is_clear, expected in ((False, "Skin outline"), (True, "Finger silhouette")):
+                with self.subTest(boundary_is_clear=boundary_is_clear):
+                    with patch("bio_scanner.partial_fingers.clear_boundary", return_value=boundary_is_clear):
+                        self.assertEqual([cap.source for cap in finger_caps(image, pose)], [expected])
 
     def test_hand_pose_model_decides_which_outline_fingertips_are_kept(self):
         rng = np.random.default_rng(11)

@@ -94,9 +94,7 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
             if not found and (cap := component_cap(points, (width, height))) is not None:
                 found.append(cap)
 
-        for cap in outline_caps(contour, (width, height)):
-            if all(np.linalg.norm(cap.point - other.point) > .5 * max(cap.width, other.width) for other in found):
-                found.append(cap)
+        found.extend(outline_caps(contour, (width, height)))
 
         for cap in found:
             axis = cap.axis * scale
@@ -104,6 +102,9 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
             native = FingerCap(
                 cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across), cap.source,
             )
+            # Only a verified candidate can replace a nearby detection from the other locator.
+            if any(np.linalg.norm(native.point - other.point) <= .5 * max(native.width, other.width) for other in caps):
+                continue
 
             # A rounded skin outline is common outside hands, so the pose model decides when it is available.
             if pose is not None and cap.source == "Skin outline":
