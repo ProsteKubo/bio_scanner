@@ -1,6 +1,7 @@
 .env
 .env.*
 /.venv/
+/.bio-scanner-git/
 /models/
 /data/
 /results/
