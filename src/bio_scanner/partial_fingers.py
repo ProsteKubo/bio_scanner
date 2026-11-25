@@ -15,6 +15,7 @@ class FingerCap:
     point: np.ndarray
     axis: np.ndarray
     width: float
+    source: str = "Finger silhouette"
 
 
 @dataclass(frozen=True)
@@ -59,7 +60,7 @@ def uniform_background(color: np.ndarray) -> np.ndarray | None:
     return None
 
 
-def finger_caps(image: Image.Image, *, selected_area: bool = False) -> list[FingerCap]:
+def finger_caps(image: Image.Image) -> list[FingerCap]:
     if min(image.size) < 20:
         return []
     view = ImageOps.contain(image, (640, 640), Image.Resampling.BILINEAR) if max(image.size) > 640 else image
@@ -73,28 +74,149 @@ def finger_caps(image: Image.Image, *, selected_area: bool = False) -> list[Fing
     caps = []
     for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:24]:
         x, y, w, h = cv2.boundingRect(contour)
-        if min(w, h) < 8 or not 120 <= cv2.contourArea(contour) <= .72 * width * height:
+        area = cv2.contourArea(contour)
+
+        if min(w, h) < 8 or area < 120:
             continue
-        # Sample the filled silhouette, so the axis does not depend on contour vertex density.
-        component = np.zeros((h, w), np.uint8)
-        cv2.drawContours(component, [contour - (x, y)], -1, 1, cv2.FILLED)
-        ys, xs = np.nonzero(component)
-        points = np.column_stack((xs + x, ys + y))
-        pieces = split_tips(points, (width, height))
-        found = [cap for piece in pieces if (cap := component_cap(piece, (width, height))) is not None]
-        if not found and (cap := component_cap(points, (width, height))) is not None:
-            found.append(cap)
+
+        found = []
+
+        # A hand held close can fill the frame, but a clipped shaft that large is the backdrop.
+        if area <= .72 * width * height:
+            # Sample the filled silhouette, so the axis does not depend on contour vertex density.
+            component = np.zeros((h, w), np.uint8)
+            cv2.drawContours(component, [contour - (x, y)], -1, 1, cv2.FILLED)
+            ys, xs = np.nonzero(component)
+            points = np.column_stack((xs + x, ys + y))
+            pieces = split_tips(points, (width, height))
+            found = [cap for piece in pieces if (cap := component_cap(piece, (width, height))) is not None]
+            if not found and (cap := component_cap(points, (width, height))) is not None:
+                found.append(cap)
+
+        for cap in outline_caps(contour, (width, height)):
+            if all(np.linalg.norm(cap.point - other.point) > .5 * max(cap.width, other.width) for other in found):
+                found.append(cap)
+
         for cap in found:
             axis = cap.axis * scale
             across = np.array([-cap.axis[1], cap.axis[0]]) * scale
-            native = FingerCap(cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across))
-            if (background is not None and clear_boundary(background, cap)) or (
-                (selected_area or background is None) and pad_texture_supported(image, native)
-            ):
+            native = FingerCap(
+                cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across), cap.source,
+            )
+
+            if (background is not None and clear_boundary(background, cap)) or pad_texture_supported(image, native):
                 caps.append(native)
-                if len(caps) == 6:
+
+                if len(caps) == 10:
                     return caps
     return caps
+
+
+def outline_caps(contour: np.ndarray, size: tuple[int, int]) -> list[FingerCap]:
+    """Find rounded ends of a skin outline, whether or not the finger behind them reaches the frame."""
+    vertices = contour[:, 0, :].astype(np.float64)
+    steps = np.linalg.norm(np.roll(vertices, -1, axis=0) - vertices, axis=1)
+    perimeter = float(steps.sum())
+    count = int(perimeter)
+
+    if count < 40:
+        return []
+
+    # Walk the outline in one-pixel steps, so a reach is an arc length.
+    travelled = np.concatenate(([0.], np.cumsum(steps)))
+    closed = np.vstack((vertices, vertices[:1]))
+    marks = np.arange(count) * perimeter / count
+    outline = np.column_stack([np.interp(marks, travelled, closed[:, k]) for k in (0, 1)])
+    following = np.roll(outline, -1, axis=0)
+    turn = np.sign(np.sum(outline[:, 0] * following[:, 1] - outline[:, 1] * following[:, 0]))
+    at_frame = np.any((outline <= 1) | (outline >= np.asarray(size) - 2), axis=1)
+    framed = np.concatenate(([0], np.cumsum(np.tile(at_frame, 3))))
+    widest = .30 * max(size)
+    caps = []
+
+    def cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
+
+    def ends(reach: int) -> tuple[np.ndarray, np.ndarray]:
+        return np.roll(outline, reach, axis=0), np.roll(outline, -reach, axis=0)
+
+    # A free finger end: the outline turns back on itself, and both flanks run on behind the cap.
+    reach = 11.
+
+    while reach < min(.5 * count - 1, 2.1 * widest):
+        span = round(reach)
+        reach *= 1.1
+        before, after = ends(span)
+        chord = after - before
+        width = np.linalg.norm(chord, axis=1)
+        rise = outline - (before + after) / 2
+        nearer, farther = ends(span // 2), ends(span // 4)
+        index = np.arange(count) + count
+        height = np.linalg.norm(rise, axis=1)
+        flanks = [np.abs(cross(far - near, rise)) / np.linalg.norm(far - near, axis=1)
+                  for far, near in zip((before, after), nearer, strict=True)]
+        sides = [np.linalg.norm(outline - near, axis=1) for near in nearer]
+        close = ends(max(4, span // 12))
+        bend = np.linalg.norm(outline - (close[0] + close[1]) / 2, axis=1)
+        sharp = (turn * cross(outline - close[0], close[1] - outline) > 0) & (
+            bend >= .30 * np.linalg.norm(close[1] - close[0], axis=1)
+        )
+        cornered = np.concatenate(([0], np.cumsum(np.tile(sharp, 3))))
+        passed = (
+            (width >= 7) & (width <= widest) & (span >= 1.5 * width) & (span <= 2.1 * width)
+            & (height >= .95 * width) & (flanks[0] <= .5 * height) & (flanks[1] <= .5 * height)
+            & (np.abs(np.sum(rise * chord, axis=1)) <= .20 * width ** 2)
+            & (turn * cross(outline - before, after - outline) > 0)
+            # A disc bulges behind its cap, a cut shaft is flat, and a corner is pointed or has splayed flanks.
+            & (np.linalg.norm(nearer[1] - nearer[0], axis=1) <= 1.12 * width)
+            & (np.minimum(*sides) >= .8 * np.maximum(*sides))
+            & (cornered[index + span // 2 + 1] == cornered[index - span // 2])
+            & (np.linalg.norm(farther[1] - farther[0], axis=1) >= .55 * width)
+            & (np.linalg.norm(outline - (farther[0] + farther[1]) / 2, axis=1) >= .10 * width)
+            & (framed[index + span + 1] == framed[index - span])
+        )
+
+        for i in np.flatnonzero(passed):
+            skew = abs(float(rise[i] @ chord[i])) / width[i] ** 2
+            caps.append((skew, FingerCap(outline[i], rise[i] / np.linalg.norm(rise[i]), float(width[i]), "Skin outline")))
+
+    # Fingers held together: each end is a bump between two notches of the shared outline.
+    before, after = ends(6)
+    dent = np.where(turn * cross(outline - before, after - outline) < 0,
+                    np.linalg.norm(outline - (before + after) / 2, axis=1), 0.)
+    deepest = np.max([np.roll(dent, shift) for shift in range(-6, 7)], axis=0)
+    notches = np.flatnonzero((dent >= 2) & (dent == deepest)).tolist()
+
+    for start, stop in zip(notches, [*notches[1:], *(notch + count for notch in notches[:1])]):
+        if len(notches) < 2 or framed[count + stop + 1] != framed[count + start]:
+            continue
+
+        arc = outline[np.arange(start, stop + 1) % count]
+        chord = arc[-1] - arc[0]
+        width = float(np.linalg.norm(chord))
+
+        if not 7 <= width <= widest:
+            continue
+
+        heights = -turn * cross(chord, arc - arc[0]) / width
+        along = (arc - arc[0]) @ chord / width
+        top = int(np.argmax(heights))
+
+        if heights[top] < .22 * width or abs(along[top] - width / 2) > .32 * width:
+            continue
+
+        # Between spread fingers the notches sit at the knuckles, so measure across the end instead.
+        near_end = along[heights >= heights[top] - min(.8 * width, heights[top])]
+        rise = arc[top] - (arc[0] + arc[-1]) / 2
+        caps.append((1., FingerCap(arc[top], rise / np.linalg.norm(rise), float(np.ptp(near_end)), "Skin outline")))
+
+    kept = []
+
+    for _, cap in sorted(caps, key=lambda scored: scored[0]):
+        if all(np.linalg.norm(cap.point - other.point) > .5 * max(cap.width, other.width) for other in kept):
+            kept.append(cap)
+
+    return kept
 
 
 def ridge_texture_patches(image: Image.Image) -> list[TexturePatch]:

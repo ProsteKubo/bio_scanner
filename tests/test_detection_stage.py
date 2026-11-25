@@ -286,6 +286,99 @@ class DetectionStageTests(unittest.TestCase):
         unavailable = analyze_image(image, FixedDetector(unusable_world))
         self.assertIsNone(unavailable["hands"][0]["scale_estimate"])
 
+    def test_fingers_cut_off_by_an_object_are_located_from_the_skin_outline(self):
+        image = Image.new("RGB", (400, 400), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        tips = ((112, 60), (192, 40), (272, 70))
+
+        for x, y in tips:
+            draw.rounded_rectangle((x - 22, y, x + 22, 300), radius=22, fill=(179, 125, 98))
+
+        draw.ellipse((50, 180, 350, 390), fill=(40, 60, 140))
+        result = analyze_image(image, FixedDetector(), previews=True)
+        candidates = sorted(result["partial_fingertips"], key=lambda region: region["tip_position"]["x"])
+
+        self.assertEqual(len(candidates), 3)
+
+        for region, (x, y) in zip(candidates, tips, strict=True):
+            self.assertEqual(region["location_source"], "Skin outline")
+            self.assertAlmostEqual(region["tip_position"]["x"], x, delta=6)
+            self.assertAlmostEqual(region["tip_position"]["y"], y, delta=6)
+            self.assertIn("partial_surface_unverified", region["reasons"])
+
+    def test_touching_fingertips_are_split_at_the_notches_between_them(self):
+        image = Image.new("RGB", (400, 400), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        tips = ((96, 170), (148, 150), (200, 120), (252, 150), (304, 170))
+
+        for x, y in tips:
+            draw.rounded_rectangle((x - 28, y, x + 28, 260), radius=28, fill=(179, 125, 98))
+
+        draw.rectangle((40, 190, 360, 330), fill=(40, 60, 140))
+        candidates = analyze_image(image, FixedDetector())["partial_fingertips"]
+
+        # Without ridge texture, a plain backdrop confirms only the fingertip with a free shoulder.
+        self.assertEqual([region["location_source"] for region in candidates], ["Skin outline"])
+        self.assertAlmostEqual(candidates[0]["tip_position"]["x"], tips[2][0], delta=6)
+        self.assertAlmostEqual(candidates[0]["tip_position"]["y"], tips[2][1], delta=6)
+
+    def test_outline_fingertip_on_a_busy_backdrop_needs_ridge_texture(self):
+        rng = np.random.default_rng(7)
+        backdrop = np.stack((rng.integers(20, 60, (640, 640)), rng.integers(80, 200, (640, 640)),
+                             rng.integers(80, 200, (640, 640))), axis=-1).astype(np.uint8)
+        shape = Image.new("L", (640, 640))
+        ImageDraw.Draw(shape).rounded_rectangle((250, 120, 380, 560), radius=65, fill=255)
+        finger = np.asarray(shape) > 0
+        ridges = 12 * np.cos(2 * np.pi * np.arange(640) / 6)[:, None, None]
+
+        for wave, expected in ((ridges, 1), (0, 0)):
+            pixels = np.where(finger[..., None], np.array((179, 125, 98)) + wave, backdrop)
+            image = Image.fromarray(pixels.astype(np.uint8))
+            ImageDraw.Draw(image).rectangle((200, 440, 430, 600), fill=(40, 60, 140))
+            candidates = analyze_image(image, FixedDetector())["partial_fingertips"]
+
+            self.assertEqual(len(candidates), expected)
+
+            for region in candidates:
+                self.assertEqual(region["location_source"], "Skin outline")
+                self.assertAlmostEqual(region["tip_position"]["x"], 315, delta=8)
+                self.assertAlmostEqual(region["tip_position"]["y"], 120, delta=8)
+
+    def test_outline_locator_ignores_shapes_without_a_finger_end(self):
+        for shape in ("ellipse", "chord", "rectangle"):
+            with self.subTest(shape=shape):
+                image = Image.new("RGB", (400, 400), (238, 239, 241))
+                draw = ImageDraw.Draw(image)
+
+                if shape == "ellipse":
+                    draw.ellipse((120, 120, 280, 280), fill=(179, 125, 98))
+                elif shape == "chord":
+                    draw.chord((100, 120, 300, 320), 180, 360, fill=(179, 125, 98))
+                else:
+                    draw.rectangle((170, 80, 230, 320), fill=(179, 125, 98))
+
+                self.assertEqual(analyze_image(image, FixedDetector())["partial_fingertips"], [])
+
+    def test_outline_locator_does_not_repeat_a_fingertip_traced_from_landmarks(self):
+        size = 850
+        joint, tip = np.asarray(POINTS)[[7, 8]] * size
+        along = (tip - joint) / np.linalg.norm(tip - joint)
+        image = Image.new("RGB", (size, size), (238, 239, 241))
+        draw = ImageDraw.Draw(image)
+        start, end = tip - 190 * along, tip - 25 * along
+        draw.line((*start, *end), fill=(179, 125, 98), width=50)
+        draw.ellipse((*(end - 25), *(end + 25)), fill=(179, 125, 98))
+        world = tuple((x, y, 0) for x, y in POINTS)
+
+        alone = analyze_image(image, FixedDetector())["partial_fingertips"]
+        self.assertEqual([region["location_source"] for region in alone], ["Skin outline"])
+        self.assertAlmostEqual(alone[0]["tip_position"]["x"], tip[0], delta=8)
+        self.assertAlmostEqual(alone[0]["tip_position"]["y"], tip[1], delta=8)
+
+        traced = analyze_image(image, FixedDetector(DetectedHand(POINTS, "Left", world_landmarks=world)))
+        self.assertEqual(traced["hands"][0]["regions"][2]["location"], "outlined")
+        self.assertEqual(traced["partial_fingertips"], [])
+
     def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
         crop = parse_crop("0.25,0.2,0.75,0.8")
         for retry_angle in (90, -90):

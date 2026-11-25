@@ -213,11 +213,13 @@ def analyze_image(
             attempts.append({"rotation_deg_ccw": angle, "hands": len(hands)})
             if hands:
                 break
-    has_outline = any(region.get("location") == "outlined" for hand in hands for region in hand["regions"])
-    needs_recovery = not has_outline and (crop is not None or not any(hand["usable_for_roi"] for hand in hands))
-    partial = partial_fingertips(
-        analysis_image, area, previews, selected_area=crop is not None, scale_calibration=scale_calibration,
-    ) if needs_recovery else []
+    outlined = [
+        (region["tip_position"]["x"], region["tip_position"]["y"])
+        for hand in hands for region in hand["regions"] if region.get("location") == "outlined"
+    ]
+    # Ridge texture without a finger outline stays a fallback for photos where the landmarks found no usable hand.
+    texture_fallback = not outlined and (crop is not None or not any(hand["usable_for_roi"] for hand in hands))
+    partial = partial_fingertips(analysis_image, area, previews, outlined, texture_fallback, scale_calibration)
     return {
         "image": {"width": image.width, "height": image.height, "pixel_count": image.width * image.height},
         "mode": "selected_area" if crop is not None else "whole_image",
@@ -233,15 +235,21 @@ def analyze_image(
 
 
 def partial_fingertips(
-    image: Image.Image, area: Box, previews: bool, *, selected_area: bool,
-    scale_calibration: ScaleEstimate | None = None,
+    image: Image.Image, area: Box, previews: bool, outlined: list[tuple[float, float]],
+    texture_fallback: bool = True, scale_calibration: ScaleEstimate | None = None,
 ) -> list[dict]:
     regions = []
     offset = np.array([area.x, area.y])
     pixels_per_mm = scale_calibration.pixels_per_mm if scale_calibration is not None else None
     scale_method = scale_calibration.method if scale_calibration is not None else None
-    for cap in finger_caps(image, selected_area=selected_area):
+
+    for cap in finger_caps(image):
         tip = cap.point + offset
+
+        # The hand landmarks already traced this fingertip.
+        if any(hypot(tip[0] - x, tip[1] - y) < .6 * cap.width for x, y in outlined):
+            continue
+
         width, height = .62 * cap.width, .68 * cap.width
         reasons = ["partial_surface_unverified"]
         if min(width, height) < MIN_PAD_SIDE_PX:
@@ -253,10 +261,10 @@ def partial_fingertips(
             pixels_per_mm=pixels_per_mm, scale_method=scale_method,
         )
         if "polygon" in region:
-            region.update(location="outlined", location_source="Finger silhouette",
+            region.update(location="outlined", location_source=cap.source,
                           tip_position={"x": round(float(tip[0]), 2), "y": round(float(tip[1]), 2)})
             regions.append(region)
-    if not regions:
+    if not regions and texture_fallback:
         for patch in ridge_texture_patches(image):
             texture_center = patch.center + offset
             center, axis, width, height = texture_crop_geometry(image, patch)
