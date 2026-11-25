@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 from .detection import DetectedHand, HandDetector
 from .fingertips import MIN_PAD_SIDE_PX, frontality, ridge_evidence
 from .hand_pose import HandPoseRefiner
-from .partial_fingers import finger_caps
+from .partial_fingers import finger_caps, ridge_texture_patches, texture_crop_geometry
 from .regions import (
     MIN_PALM_SPAN_PX, MIN_REGION_COVERAGE, MIN_SHARPNESS, REGION_CROP_SCALE, detail, encode_preview,
     extract_region, extract_regions, facing, sharpen_detail,
@@ -170,6 +170,24 @@ def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selecte
             region.update(location="outlined", location_source="Finger silhouette",
                           tip_position={"x": round(float(tip[0]), 2), "y": round(float(tip[1]), 2)})
             regions.append(region)
+    if not regions:
+        for patch in ridge_texture_patches(image):
+            texture_center = patch.center + offset
+            center, axis, width, height = texture_crop_geometry(image, patch)
+            center += offset
+            reasons = ["finger_shape_unverified", "partial_surface_unverified"]
+            region = extract_region(
+                image, area.bounds(), f"Ridge texture candidate {len(regions) + 1}",
+                center, axis, width, height, reasons, previews, None,
+                fingerprint=True, crop_scale=REGION_CROP_SCALE,
+            )
+            if "polygon" in region:
+                region.update(
+                    location="estimated", location_source="Ridge texture",
+                    tip_position={"x": round(float(texture_center[0]), 2),
+                                  "y": round(float(texture_center[1]), 2)},
+                )
+                regions.append(region)
     return regions
 
 

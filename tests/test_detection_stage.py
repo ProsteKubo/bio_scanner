@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fastapi import HTTPException, Request
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -14,6 +15,7 @@ from bio_scanner.detection import DetectedHand
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
 from bio_scanner.fingertips import ridge_evidence
 from bio_scanner.hand_pose import HandPose
+from bio_scanner.partial_fingers import TexturePatch, foreground, ridge_texture_patches, texture_crop_geometry
 from bio_scanner.pipeline import analyze_image, inspect_pad, load_image, parse_crop
 from bio_scanner.regions import extract_region
 from bio_scanner.texture import scan_texture
@@ -41,6 +43,75 @@ class FixedDetector:
 
 def textured_image() -> Image.Image:
     return Image.effect_noise((400, 300), 18).convert("RGB")
+
+
+def busy_background_fingers(*, ridges: bool) -> Image.Image:
+    width, height = 520, 470
+    image = Image.new("RGB", (width, height))
+    draw = ImageDraw.Draw(image)
+    colors = ((40, 80, 150), (80, 150, 210), (200, 200, 200), (20, 140, 40))
+    for (row, column), color in zip(((0, 0), (0, 1), (1, 0), (1, 1)), colors, strict=True):
+        draw.rectangle(
+            (column * width // 2, row * height // 2,
+             (column + 1) * width // 2 - 1, (row + 1) * height // 2 - 1),
+            fill=color,
+        )
+    skin = (179, 125, 98)
+    draw.rounded_rectangle((124, 64, 218, 492), radius=46, fill=skin)
+    draw.rounded_rectangle((246, 116, 346, 492), radius=50, fill=skin)
+    draw.rectangle((124, 300, 346, 490), fill=skin)
+    if ridges:
+        y, x = np.indices((height, width))
+        pad = (y >= 92) & (y < 136) & (x >= 148) & (x < 193)
+        pixels = np.asarray(image).copy()
+        variation = (20 * np.cos(y[pad] * 2 * np.pi / 6)).astype(np.int16)
+        pixels[pad] = np.clip(pixels[pad].astype(np.int16) + variation[:, None], 0, 255)
+        image = Image.fromarray(pixels)
+    return image
+
+
+def contained_finger_texture(*, ridges: bool, horizontal: bool = False) -> Image.Image:
+    width, height = 520, 470
+    image = Image.new("RGB", (width, height))
+    draw = ImageDraw.Draw(image)
+    colors = ((40, 80, 150), (80, 150, 210), (200, 200, 200), (20, 140, 40))
+    for (row, column), color in zip(((0, 0), (0, 1), (1, 0), (1, 1)), colors, strict=True):
+        draw.rectangle(
+            (column * width // 2, row * height // 2,
+             (column + 1) * width // 2 - 1, (row + 1) * height // 2 - 1),
+            fill=color,
+        )
+    finger = (60, 150, 460, 330) if horizontal else (170, 70, 350, 430)
+    draw.rounded_rectangle(finger, radius=90 if horizontal else 80, fill=(179, 125, 98))
+    # A textured red fabric control also passes the broad foreground-color mask.
+    draw.rectangle((20, 210, 120, 400), fill=(200, 123, 139))
+    y, x = np.indices((height, width))
+    pixels = np.asarray(image).copy()
+    fabric = (y >= 245) & (y < 345) & (x >= 25) & (x < 115)
+    fabric_variation = (20 * np.cos(y[fabric] * 2 * np.pi / 6)).astype(np.int16)
+    pixels[fabric] = np.clip(pixels[fabric].astype(np.int16) + fabric_variation[:, None], 0, 255)
+    if ridges:
+        pad = (y >= 195) & (y < 285) & (x >= 215) & (x < 305) if horizontal else (
+            (y >= 155) & (y < 245) & (x >= 220) & (x < 310)
+        )
+        variation = (20 * np.cos(y[pad] * 2 * np.pi / 6)).astype(np.int16)
+        pixels[pad] = np.clip(pixels[pad].astype(np.int16) + variation[:, None], 0, 255)
+    return Image.fromarray(pixels)
+
+
+def touching_finger_texture() -> Image.Image:
+    image = Image.new("RGB", (520, 470), (80, 120, 180))
+    draw = ImageDraw.Draw(image)
+    skin = (179, 125, 98)
+    draw.rounded_rectangle((170, 55, 280, 430), radius=55, fill=skin)
+    draw.rounded_rectangle((260, 100, 370, 430), radius=55, fill=skin)
+    draw.rectangle((170, 300, 370, 430), fill=skin)
+    y, x = np.indices((470, 520))
+    pad = (y >= 130) & (y < 220) & (x >= 180) & (x < 270)
+    pixels = np.asarray(image).copy()
+    variation = (20 * np.cos(y[pad] * 2 * np.pi / 6)).astype(np.int16)
+    pixels[pad] = np.clip(pixels[pad].astype(np.int16) + variation[:, None], 0, 255)
+    return Image.fromarray(pixels)
 
 
 class WebStartupTests(unittest.IsolatedAsyncioTestCase):
@@ -110,6 +181,60 @@ class DetectionStageTests(unittest.TestCase):
         ImageDraw.Draw(image).rectangle((70, 0, 118, 199), fill=(179, 125, 98))
         for frame in (image, Image.new("RGB", image.size, (179, 125, 98))):
             self.assertEqual(analyze_image(frame, FixedDetector(), previews=True)["partial_fingertips"], [])
+
+    def test_full_frame_partial_recovery_uses_ridges_when_background_is_not_uniform(self):
+        no_ridges = analyze_image(busy_background_fingers(ridges=False), FixedDetector())
+        self.assertEqual(no_ridges["partial_fingertips"], [])
+
+        result = analyze_image(busy_background_fingers(ridges=True), FixedDetector())
+        self.assertEqual(result["hands"], [])
+        self.assertEqual(len(result["partial_fingertips"]), 1)
+        self.assertAlmostEqual(result["partial_fingertips"][0]["tip_position"]["x"], 170.46, delta=2)
+        self.assertAlmostEqual(result["partial_fingertips"][0]["tip_position"]["y"], 69.32, delta=2)
+
+    def test_texture_recovery_finds_a_contained_pad_but_rejects_textured_fabric(self):
+        no_ridges = analyze_image(contained_finger_texture(ridges=False), FixedDetector())
+        self.assertEqual(no_ridges["partial_fingertips"], [])
+
+        image = contained_finger_texture(ridges=True)
+        patches = ridge_texture_patches(image)
+        result = analyze_image(image, FixedDetector())
+        self.assertEqual(result["hands"], [])
+        self.assertEqual(len(result["partial_fingertips"]), 1)
+        candidate = result["partial_fingertips"][0]
+        self.assertEqual(candidate["location_source"], "Ridge texture")
+        self.assertIn("finger_shape_unverified", candidate["reasons"])
+        self.assertNotIn("normalization", candidate)
+        self.assertGreater(candidate["height_px"], candidate["width_px"])
+        self.assertAlmostEqual(candidate["tip_position"]["x"], patches[0].center[0])
+        self.assertAlmostEqual(candidate["tip_position"]["y"], patches[0].center[1])
+
+    def test_texture_candidate_axis_follows_finger_shape_not_ridge_direction(self):
+        image = contained_finger_texture(ridges=True, horizontal=True)
+        patches = ridge_texture_patches(image)
+        self.assertTrue(patches)
+
+        result = analyze_image(image, FixedDetector())
+        self.assertEqual(len(result["partial_fingertips"]), 1)
+        candidate = result["partial_fingertips"][0]
+        start, end = candidate["polygon"][0], candidate["polygon"][3]
+        self.assertGreater(abs(end["x"] - start["x"]), abs(end["y"] - start["y"]))
+        self.assertGreater(candidate["height_px"], candidate["width_px"])
+
+    def test_texture_crop_width_stays_near_local_thickness_when_fingers_touch(self):
+        image = touching_finger_texture()
+        patches = ridge_texture_patches(image)
+        self.assertTrue(patches)
+
+        mask, _ = foreground(image)
+        center = np.rint(patches[0].center).astype(int)
+        distance = cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+        _, _, width, _ = texture_crop_geometry(image, patches[0])
+
+        self.assertLessEqual(width, 2 * distance[center[1], center[0]] + patches[0].size)
+        result = analyze_image(image, FixedDetector())
+        self.assertEqual(len(result["partial_fingertips"]), 1)
+        self.assertLess(result["partial_fingertips"][0]["width_px"], 150)
 
     def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
         crop = parse_crop("0.25,0.2,0.75,0.8")

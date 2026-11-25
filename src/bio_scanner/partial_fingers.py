@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
+from .fingertips import MIN_PAD_SIDE_PX
 from .texture import scan_texture
 
 
@@ -14,6 +15,13 @@ class FingerCap:
     point: np.ndarray
     axis: np.ndarray
     width: float
+
+
+@dataclass(frozen=True)
+class TexturePatch:
+    center: np.ndarray
+    axis: np.ndarray
+    size: float
 
 
 def foreground(image: Image.Image) -> tuple[np.ndarray, np.ndarray | None]:
@@ -58,8 +66,6 @@ def finger_caps(image: Image.Image, *, selected_area: bool = False) -> list[Fing
     if view.mode != "RGB":
         view = view.convert("RGB")
     mask, background = foreground(view)
-    if background is None and not selected_area:
-        return []
     mask = cv2.morphologyEx(cv2.medianBlur(mask, 3), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     height, width = mask.shape
@@ -83,12 +89,124 @@ def finger_caps(image: Image.Image, *, selected_area: bool = False) -> list[Fing
             across = np.array([-cap.axis[1], cap.axis[0]]) * scale
             native = FingerCap(cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across))
             if (background is not None and clear_boundary(background, cap)) or (
-                selected_area and pad_texture_supported(image, native)
+                (selected_area or background is None) and pad_texture_supported(image, native)
             ):
                 caps.append(native)
                 if len(caps) == 6:
                     return caps
     return caps
+
+
+def ridge_texture_patches(image: Image.Image) -> list[TexturePatch]:
+    if min(image.size) < 40:
+        return []
+    pixels = np.asarray(image.convert("RGB"))
+    mask, _ = foreground(image)
+    if not mask.any():
+        return []
+
+    color = cv2.cvtColor(pixels, cv2.COLOR_RGB2YCrCb)
+    chroma = color[:, :, 1].astype(np.int16) - color[:, :, 2]
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    components = sorted(
+        range(1, count),
+        key=lambda label: stats[label, cv2.CC_STAT_AREA],
+        reverse=True,
+    )
+    height, width = mask.shape
+    candidates = []
+    for label in components[:12]:
+        x, y, w, h, area = map(int, stats[label])
+        if area < 1200 or min(w, h) < 40:
+            continue
+        # Clipped silhouettes are handled by finger_caps; texture-only candidates need a
+        # contained foreground component so image-edge fabric is not mistaken for a finger.
+        if x == 0 or y == 0 or x + w >= width or y + h >= height:
+            continue
+
+        result = scan_texture(image.crop((x, y, x + w, y + h)), (x, y))
+        for window in result["windows"]:
+            size = window["width"]
+            if size < MIN_PAD_SIDE_PX or not window.get("cross_scale") or not window["neighbor_support"]:
+                continue
+            left, top = window["x"], window["y"]
+            region = np.s_[top:top + size, left:left + size]
+            component_coverage = np.mean(labels[region] == label)
+            # The broad foreground mask admits red fabric and metal; texture-only pads
+            # require a stronger skin-chroma signal as well as a fully contained window.
+            skin_chroma = np.mean(chroma[region] >= 45)
+            if component_coverage < .90 or skin_chroma < .65:
+                continue
+
+            angle = np.deg2rad(float(window["direction_deg"]))
+            center = np.array([left + size / 2, top + size / 2], dtype=np.float64)
+            axis = np.array([-np.sin(angle), np.cos(angle)])
+            candidates.append((skin_chroma, window["concentration"], size,
+                               TexturePatch(center, axis, float(size))))
+
+    candidates.sort(key=lambda item: (item[1], item[0], item[2]), reverse=True)
+    clusters: list[list[tuple[float, float, int, TexturePatch]]] = []
+    for candidate in candidates:
+        patch = candidate[3]
+        touching = [
+            cluster for cluster in clusters
+            if any(
+                np.linalg.norm(patch.center - other[3].center) <= 3 * max(patch.size, other[3].size)
+                for other in cluster
+            )
+        ]
+        if not touching:
+            clusters.append([candidate])
+            continue
+        touching[0].append(candidate)
+        for duplicate in touching[1:]:
+            touching[0].extend(duplicate)
+            clusters.remove(duplicate)
+
+    return [cluster[0][3] for cluster in clusters[:6]]
+
+
+def texture_crop_geometry(image: Image.Image, patch: TexturePatch) -> tuple[np.ndarray, np.ndarray, float, float]:
+    """Estimate a texture candidate's crop from foreground shape, not ridge direction."""
+    mask, _ = foreground(image)
+    x, y = np.rint(patch.center).astype(int)
+    if mask[y, x]:
+        seed = (x, y)
+    else:
+        radius = max(1, int(np.ceil(patch.size / 2)))
+        x0, x1 = max(0, x - radius), min(image.width, x + radius + 1)
+        y0, y1 = max(0, y - radius), min(image.height, y + radius + 1)
+        ys, xs = np.nonzero(mask[y0:y1, x0:x1])
+        if not len(xs):
+            raise ValueError("Ridge texture candidate is not inside a foreground component.")
+        nearest = np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2)
+        seed = (int(xs[nearest] + x0), int(ys[nearest] + y0))
+
+    distance = cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+    radius = int(np.ceil(distance[seed[1], seed[0]] + patch.size))
+    x0, x1 = max(0, x - radius), min(image.width, x + radius + 1)
+    y0, y1 = max(0, y - radius), min(image.height, y + radius + 1)
+    count, labels, _, _ = cv2.connectedComponentsWithStats(mask[y0:y1, x0:x1], connectivity=8)
+    label = int(labels[seed[1] - y0, seed[0] - x0])
+    if label == 0 or count <= label:
+        raise ValueError("Ridge texture candidate is not inside a foreground component.")
+
+    ys, xs = np.nonzero(labels == label)
+    points = np.column_stack((xs + x0, ys + y0)).astype(np.float64)
+    _, eigenvectors, _ = cv2.PCACompute2(points, mean=None)
+    axis = eigenvectors[0]
+    across = eigenvectors[1]
+    projections = (points - patch.center) @ np.column_stack((axis, across))
+    patch_half_extent = patch.size * .5 * np.array((np.abs(axis).sum(), np.abs(across).sum()))
+    lower = np.minimum(projections.min(axis=0), -patch_half_extent)
+    upper = np.maximum(projections.max(axis=0), patch_half_extent)
+    center = patch.center + axis * ((lower[0] + upper[0]) / 2) + across * ((lower[1] + upper[1]) / 2)
+    width, height = upper[1] - lower[1], upper[0] - lower[0]
+    patch_width = 2 * patch_half_extent[1]
+    local_thickness = 2 * distance[seed[1], seed[0]]
+    # Keep one ridge-window of context, but exclude width contributed only by a neighbor.
+    width = min(width, max(local_thickness + patch.size, patch_width))
+    return center, axis, float(width), float(height)
 
 
 def clear_boundary(background: np.ndarray, cap: FingerCap) -> bool:

@@ -41,6 +41,8 @@ const reasons = {
   other_hand_overlap: "Another hand overlaps this fingertip",
   pad_outline_unconfirmed: "Could not verify the fingertip outline in the source",
   no_ridge_evidence: "Source crop lacks sufficient repeated ridge-like detail",
+  finger_shape_unverified: "Finger outline could not be verified",
+  partial_surface_unverified: "Fingerprint surface and pad side are unverified",
 };
 const chains = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12],
   [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [17, 0]];
@@ -304,8 +306,11 @@ function renderPadResult() {
 
 function renderPartialFingertips(regions) {
   if (!regions?.length) return;
+  const textureOnly = regions.some(region => region.location_source === "Ridge texture");
   const section = stage("Fingertip recovery", [
-    ["Candidates come from the visible outline. Finger name and pad side are unverified.", "muted"],
+    [textureOnly
+      ? "Some candidates come from corroborated ridge texture, not a verified finger outline. Finger name and pad side are unverified."
+      : "Candidates come from the visible outline. Finger name and pad side are unverified.", "muted"],
   ], "full-stage");
   const choices = element("div", undefined, "button-group");
   const cropStages = element("section", undefined, "crop-stages");
