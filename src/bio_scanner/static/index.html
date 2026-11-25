@@ -53,9 +53,17 @@
             <button id="select-area" type="button" aria-pressed="false">Select area</button>
             <button id="analyze-area" type="button" disabled>Analyze area</button>
             <button id="inspect-pad" type="button" aria-pressed="false">Inspect texture</button>
+            <button id="calibrate-scale" type="button" aria-pressed="false">Calibrate scale</button>
             <button id="clear-area" type="button">Whole image</button>
             <button id="try-rotation" type="button" hidden>Retry rotated</button>
             <button id="zoom" type="button" aria-pressed="false">1:1</button>
+          </div>
+          <div id="scale-controls" class="scale-controls" hidden>
+            <p class="muted">Drag along a visible object with a known physical length, then enter its length.</p>
+            <label for="reference-length">Reference length (mm)</label>
+            <input id="reference-length" type="number" min="0.1" step="any" inputmode="decimal">
+            <button id="apply-scale" type="button" disabled>Apply scale</button>
+            <button id="cancel-scale" type="button">Cancel</button>
           </div>
         </div>
         <div class="viewport">

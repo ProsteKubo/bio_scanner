@@ -14,6 +14,11 @@ const sample = byId("sample");
 const selectArea = byId("select-area");
 const analyzeArea = byId("analyze-area");
 const inspectPadButton = byId("inspect-pad");
+const calibrateScaleButton = byId("calibrate-scale");
+const scaleControls = byId("scale-controls");
+const referenceLength = byId("reference-length");
+const applyScaleButton = byId("apply-scale");
+const cancelScaleButton = byId("cancel-scale");
 const zoom = byId("zoom");
 const tryRotation = byId("try-rotation");
 
@@ -72,6 +77,8 @@ let start;
 let crop;
 let analyzedCrop;
 let selectionMode;
+let scaleCalibration;
+let pendingScaleLine;
 
 function element(tag, contents, className) {
   const node = document.createElement(tag);
@@ -92,13 +99,30 @@ function checked(value) {
   return byId("overlay-controls").querySelector(`input[value="${value}"]`).checked;
 }
 
+function renderScaleLine(width, height) {
+  const line = pendingScaleLine || scaleCalibration?.line;
+  if (!line) return;
+  const [first, second] = line;
+  shape("line", {
+    x1: first[0] * width, y1: first[1] * height,
+    x2: second[0] * width, y2: second[1] * height,
+  }, "calibration-line");
+  const scale = width / Math.max(1, image.clientWidth);
+  for (const [x, y] of [first, second]) {
+    shape("circle", {cx: x * width, cy: y * height, r: 4 * scale}, "calibration-endpoint");
+  }
+}
+
 function renderOverlay() {
   overlay.replaceChildren();
-  if (!result && !padResult) return;
   const {width, height} = result?.image || {width: image.naturalWidth, height: image.naturalHeight};
+  if (!width || !height) return;
   overlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
   if (padResult) shape("rect", padResult.analysis_area, "line roi focus");
-  if (!result) return;
+  if (!result) {
+    renderScaleLine(width, height);
+    return;
+  }
   const {analysis_area: area} = result;
   const comparison = result.mode === "whole_image" && result.rotation_attempts.length === 0
     ? sampleRecord() : undefined;
@@ -170,6 +194,7 @@ function renderOverlay() {
             "tip-label").textContent = region.name;
         }
       });
+      renderScaleLine(width, height);
     }
   });
 }
@@ -189,6 +214,80 @@ function cropFigure(title, source, caption, alt = title) {
   img.alt = alt;
   figure.append(element("strong", title), img, element("figcaption", caption, "muted"));
   return figure;
+}
+
+function rotationPictogram(alignment, sourceCrop) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("class", "rotation-pictogram");
+  svg.setAttribute("viewBox", "0 0 80 32");
+  svg.setAttribute("role", "img");
+  svg.setAttribute(
+    "aria-label",
+    `Mapped source crop bounds to upright aligned crop; rotated ${number(alignment.rotation_deg_ccw)} degrees counterclockwise`,
+  );
+  const [a, b, c, d, e, f] = alignment.to_source;
+  const sourceScale = Math.min(26 / sourceCrop.width, 26 / sourceCrop.height);
+  const sourceWidth = sourceCrop.width * sourceScale;
+  const sourceHeight = sourceCrop.height * sourceScale;
+  const sourceX = 16 - sourceWidth / 2;
+  const sourceY = 16 - sourceHeight / 2;
+  const sourceBounds = document.createElementNS(namespace, "rect");
+  for (const [key, value] of Object.entries({
+    x: sourceX, y: sourceY, width: sourceWidth, height: sourceHeight, rx: 1,
+    fill: "none", stroke: "#8394a3", "stroke-width": 1, "stroke-dasharray": "2 2",
+  })) sourceBounds.setAttribute(key, value);
+
+  const mappedCorners = [
+    [c, f],
+    [a * alignment.width + c, d * alignment.width + f],
+    [a * alignment.width + b * alignment.height + c,
+      d * alignment.width + e * alignment.height + f],
+    [b * alignment.height + c, e * alignment.height + f],
+  ];
+  const mapped = mappedCorners.map(([x, y]) =>
+    `${sourceX + (x - sourceCrop.x) * sourceScale},${sourceY + (y - sourceCrop.y) * sourceScale}`,
+  ).join(" ");
+  const sourceRegion = document.createElementNS(namespace, "polygon");
+  for (const [key, value] of Object.entries({
+    points: mapped, fill: "#91d4ff22", stroke: "#91d4ff", "stroke-width": 1.5,
+  })) sourceRegion.setAttribute(key, value);
+
+  const arrow = document.createElementNS(namespace, "path");
+  for (const [key, value] of Object.entries({
+    d: "M32 16h12m-4-4 4 4-4 4", fill: "none", stroke: "#aebfcd",
+    "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round",
+  })) arrow.setAttribute(key, value);
+  const alignedScale = Math.min(22 / alignment.width, 22 / alignment.height);
+  const upright = document.createElementNS(namespace, "rect");
+  for (const [key, value] of Object.entries({
+    x: 64 - alignment.width * alignedScale / 2,
+    y: 16 - alignment.height * alignedScale / 2,
+    width: alignment.width * alignedScale, height: alignment.height * alignedScale, rx: 1,
+    fill: "#74e3bf18", stroke: "#74e3bf", "stroke-width": 1.5,
+  })) upright.setAttribute(key, value);
+  svg.append(sourceBounds, sourceRegion, arrow, upright);
+  return svg;
+}
+
+function rotationCaption(alignment, sourceCrop, margin) {
+  const caption = element("span", undefined, "rotation-caption");
+  caption.append(rotationPictogram(alignment, sourceCrop),
+    element("span", `${number(alignment.rotation_deg_ccw)}° counterclockwise · ${alignment.width} × ${alignment.height} px${margin}`));
+  return caption;
+}
+
+function regionMeasurement(region) {
+  const summary = element("span");
+  const parts = [`${number(region.source_pixel_area_px2)} source px²`,
+    `${number(region.alignment.pixel_count)} aligned raster px`];
+  const measured = region.quality_area?.physical_size_mm;
+  if (measured) {
+    const label = measured.method === "mediapipe_world_landmarks" ? "estimated area" : "calibrated area";
+    parts.push(`${label} ${number(measured.width_mm)} × ${number(measured.height_mm)} mm (${number(measured.area_mm2)} mm²)`);
+  }
+  summary.textContent = parts.join(" · ");
+  return summary;
 }
 
 function textureLabel(texture) {
@@ -247,11 +346,14 @@ function renderCropStages(container, region, allowDownload = true) {
   }
   const {source_crop: source, alignment: aligned, normalization: normalized} = region;
   container.append(element("h3", `${region.name} crop stages`));
+  container.append(element("p", regionMeasurement(region), "muted"));
   const panels = element("div", undefined, normalized ? "crop-panels" : "crop-panels surface-panels");
   const margin = region.crop_scale > 1 ? ` · +${Math.round((region.crop_scale - 1) * 100)}% width and height` : "";
   const diagnostics = [
     ["Source crop", source.preview, `${source.width} × ${source.height} px in the original image`],
-    ["Aligned crop", region.preview, `${number(aligned.rotation_deg_ccw)}° counterclockwise · ${aligned.width} × ${aligned.height} px${margin}`],
+    ["Aligned crop", region.preview, rotationCaption(
+      aligned, source, margin,
+    )],
   ];
   if (normalized?.preview) {
     const scale = normalized.scale >= 1 ? "upsampled" : "downsampled";
@@ -362,6 +464,25 @@ function renderStages() {
     [`${hands.length} detected · ${areaLabel} · ${area.width} × ${area.height} px`],
     [details, "muted"],
   ];
+  const estimate = hand?.scale_estimate;
+  if (result.scale_calibration) {
+    detected.push([
+      `Scale ${number(result.scale_calibration.pixels_per_mm)} px/mm · calibrated from a ${number(result.scale_calibration.reference_length_mm)} mm reference`,
+      "muted",
+    ]);
+  } else if (estimate) {
+    const spread = estimate.relative_spread_percent === undefined
+      ? "" : ` · ${number(estimate.relative_spread_percent)}% median bone-pair spread (consistency only)`;
+    detected.push([
+      `Scale estimate ${number(estimate.pixels_per_mm)} px/mm · MediaPipe world landmarks, uncalibrated${spread}`,
+      "review-text",
+    ]);
+  } else {
+    detected.push([
+      "Physical dimensions unavailable: draw a known-length reference line. Partial-only detections remain pixel-only.",
+      "muted",
+    ]);
+  }
   for (const attempt of result.rotation_attempts) {
     detected.push([`Retry ${attempt.rotation_deg_ccw}° counterclockwise · ${attempt.hands} detected`, "muted"]);
   }
@@ -450,6 +571,7 @@ function renderStages() {
     }
     if (region.width_px !== undefined) {
       card.append(element("span", `${number(region.width_px)} × ${number(region.height_px)} source px`));
+      card.append(element("span", regionMeasurement(region), "muted"));
     } else if (region.distal_length_px !== undefined) {
       card.append(element("span", `${number(region.distal_length_px)} px distal segment`, "muted"));
     }
@@ -504,12 +626,16 @@ function setSelecting(mode) {
   preview.classList.toggle("selecting", Boolean(mode));
   selectArea.setAttribute("aria-pressed", String(mode === "hand"));
   inspectPadButton.setAttribute("aria-pressed", String(mode === "texture"));
+  calibrateScaleButton.setAttribute("aria-pressed", String(mode === "scale"));
 }
 
 function clearSelection() {
   start = crop = undefined;
+  pendingScaleLine = undefined;
   selection.hidden = true;
   analyzeArea.disabled = true;
+  scaleControls.hidden = true;
+  applyScaleButton.disabled = true;
   setSelecting();
 }
 
@@ -538,6 +664,10 @@ async function analyze(rectangle, rotateOnMiss = false) {
   const query = new URLSearchParams({profile: profile.value, previews: "true"});
   if (rectangle) query.set("crop", rectangle.join(","));
   if (rotateOnMiss) query.set("rotate_on_miss", "true");
+  if (scaleCalibration) {
+    query.set("reference_length_px", scaleCalibration.referenceLengthPx);
+    query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
+  }
   try {
     const response = await fetch(`/api/analyze?${query}`, {method: "POST", body: file, signal: controller.signal});
     const payload = await response.json();
@@ -551,7 +681,7 @@ async function analyze(rectangle, rotateOnMiss = false) {
     activeHand = 0;
     focusedRegion = undefined;
     focusedPartial = 0;
-    byId("image-size").textContent = `${result.image.width} × ${result.image.height} source pixels`;
+    byId("image-size").textContent = `${result.image.width} × ${result.image.height} source pixels · ${number(result.image.pixel_count)} px total`;
     if (!padResult && !selectionMode) {
       const partialCount = result.partial_fingertips?.length || 0;
       const handStatus = result.hands.length
@@ -596,6 +726,7 @@ async function inspectSelectedPad(rectangle) {
 function showImage(source, name) {
   file = source;
   clearSelection();
+  scaleCalibration = undefined;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(source);
   image.src = previewUrl;
@@ -927,8 +1058,51 @@ function startSelection(mode) {
   }
 }
 
+function startScaleCalibration() {
+  const enabled = selectionMode !== "scale";
+  clearSelection();
+  if (!enabled) {
+    renderOverlay();
+    return;
+  }
+  scaleControls.hidden = false;
+  referenceLength.value = "";
+  setSelecting("scale");
+  status.textContent = "Drag along a visible object with a known physical length.";
+}
+
+function referenceLinePixels(line) {
+  const [first, second] = line;
+  return Math.hypot(
+    (second[0] - first[0]) * image.naturalWidth,
+    (second[1] - first[1]) * image.naturalHeight,
+  );
+}
+
+function updateScaleButton() {
+  const lengthMm = Number(referenceLength.value);
+  applyScaleButton.disabled = !pendingScaleLine || !Number.isFinite(lengthMm) || lengthMm <= 0
+    || referenceLinePixels(pendingScaleLine) < 1;
+}
+
+function applyScaleCalibration() {
+  if (applyScaleButton.disabled || !pendingScaleLine) return;
+  const referenceLengthPx = referenceLinePixels(pendingScaleLine);
+  const referenceLengthMm = Number(referenceLength.value);
+  scaleCalibration = {referenceLengthPx, referenceLengthMm, line: pendingScaleLine};
+  pendingScaleLine = undefined;
+  scaleControls.hidden = true;
+  setSelecting();
+  renderOverlay();
+  analyze(analyzedCrop);
+}
+
 selectArea.addEventListener("click", () => startSelection("hand"));
 inspectPadButton.addEventListener("click", () => startSelection("texture"));
+calibrateScaleButton.addEventListener("click", startScaleCalibration);
+referenceLength.addEventListener("input", updateScaleButton);
+applyScaleButton.addEventListener("click", applyScaleCalibration);
+cancelScaleButton.addEventListener("click", () => { clearSelection(); renderOverlay(); });
 analyzeArea.addEventListener("click", () => {
   if (!crop) return;
   selection.hidden = true;
@@ -948,6 +1122,11 @@ preview.addEventListener("pointerdown", event => {
   event.preventDefault();
   preview.setPointerCapture(event.pointerId);
   start = point(event);
+  if (selectionMode === "scale") {
+    pendingScaleLine = [start, start];
+    renderOverlay();
+    return;
+  }
   crop = undefined;
   selection.hidden = true;
   analyzeArea.disabled = true;
@@ -955,6 +1134,11 @@ preview.addEventListener("pointerdown", event => {
 preview.addEventListener("pointermove", event => {
   if (!start || !preview.hasPointerCapture(event.pointerId)) return;
   const [x, y] = point(event);
+  if (selectionMode === "scale") {
+    pendingScaleLine = [start, [x, y]];
+    renderOverlay();
+    return;
+  }
   crop = [Math.min(start[0], x), Math.min(start[1], y), Math.max(start[0], x), Math.max(start[1], y)];
   const [left, top, right, bottom] = crop;
   Object.assign(selection.style, {left: `${left * 100}%`, top: `${top * 100}%`,
@@ -964,6 +1148,19 @@ preview.addEventListener("pointermove", event => {
 preview.addEventListener("pointerup", event => {
   if (!start || !preview.hasPointerCapture(event.pointerId)) return;
   start = undefined;
+  if (selectionMode === "scale") {
+    if (!pendingScaleLine || referenceLinePixels(pendingScaleLine) < 1) {
+      pendingScaleLine = undefined;
+      setSelecting("scale");
+      status.textContent = "Draw a longer reference line.";
+    } else {
+      setSelecting();
+      status.textContent = "Enter the reference length in millimeters, then apply the scale.";
+      updateScaleButton();
+    }
+    renderOverlay();
+    return;
+  }
   if (!crop || crop[0] === crop[2] || crop[1] === crop[3]) { clearSelection(); return; }
   const mode = selectionMode;
   setSelecting();

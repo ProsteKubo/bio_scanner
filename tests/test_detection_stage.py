@@ -14,9 +14,9 @@ from PIL import Image, ImageDraw, ImageFilter
 from bio_scanner.detection import DetectedHand
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
 from bio_scanner.fingertips import ridge_evidence
-from bio_scanner.hand_pose import HandPose
-from bio_scanner.partial_fingers import TexturePatch, foreground, ridge_texture_patches, texture_crop_geometry
-from bio_scanner.pipeline import analyze_image, inspect_pad, load_image, parse_crop
+from bio_scanner.hand_pose import HandPose, HandPoseRefiner
+from bio_scanner.partial_fingers import foreground, ridge_texture_patches, texture_crop_geometry
+from bio_scanner.pipeline import ScaleEstimate, analyze_image, inspect_pad, load_image, parse_crop
 from bio_scanner.regions import extract_region
 from bio_scanner.texture import scan_texture
 from bio_scanner.web import create_app, uploaded_image
@@ -202,6 +202,8 @@ class DetectionStageTests(unittest.TestCase):
         self.assertEqual(result["hands"], [])
         self.assertEqual(len(result["partial_fingertips"]), 1)
         candidate = result["partial_fingertips"][0]
+        self.assertIsNone(result["scale_calibration"])
+        self.assertNotIn("physical_size_mm", candidate)
         self.assertEqual(candidate["location_source"], "Ridge texture")
         self.assertIn("finger_shape_unverified", candidate["reasons"])
         self.assertNotIn("normalization", candidate)
@@ -235,6 +237,54 @@ class DetectionStageTests(unittest.TestCase):
         result = analyze_image(image, FixedDetector())
         self.assertEqual(len(result["partial_fingertips"]), 1)
         self.assertLess(result["partial_fingertips"][0]["width_px"], 150)
+
+    def test_scale_calibration_reports_source_pixel_counts_and_physical_dimensions(self):
+        image = contained_finger_texture(ridges=True)
+        calibration = ScaleEstimate.from_reference_line(length_px=80, length_mm=10)
+        result = analyze_image(image, FixedDetector(), scale_calibration=calibration)
+
+        self.assertEqual(result["image"]["pixel_count"], image.width * image.height)
+        self.assertEqual(result["scale_calibration"]["pixels_per_mm"], 8)
+        region = result["partial_fingertips"][0]
+        self.assertEqual(region["source_pixel_area_px2"], round(region["width_px"] * region["height_px"]))
+        self.assertEqual(region["alignment"]["pixel_count"],
+                         region["alignment"]["width"] * region["alignment"]["height"])
+        physical = region["physical_size_mm"]
+        self.assertEqual(physical["method"], "reference_line")
+        self.assertAlmostEqual(physical["width_mm"], region["width_px"] / 8, places=2)
+        self.assertAlmostEqual(physical["height_mm"], region["height_px"] / 8, places=2)
+        measured = region["quality_area"]
+        self.assertEqual(measured["pixel_area_px2"], round(measured["width_px"] * measured["height_px"]))
+        self.assertAlmostEqual(measured["physical_size_mm"]["area_mm2"],
+                               measured["pixel_area_px2"] / 64, delta=0.02)
+
+    def test_scale_calibration_rejects_nonpositive_or_nonfinite_reference_lengths(self):
+        for pixels, millimeters in ((0, 10), (10, 0), (float("nan"), 10), (10, float("inf"))):
+            with self.subTest(pixels=pixels, millimeters=millimeters), self.assertRaises(ValueError):
+                ScaleEstimate.from_reference_line(pixels, millimeters)
+
+    def test_world_landmarks_provide_an_uncalibrated_scale_fallback_per_hand(self):
+        image = Image.effect_noise((400, 400), 18).convert("RGB")
+        world = tuple((x * 0.1, y * 0.1, 0) for x, y in POINTS)
+        hand = DetectedHand(POINTS, "Right", world_landmarks=world)
+
+        result = analyze_image(image, FixedDetector(hand))
+        estimated = result["hands"][0]["scale_estimate"]
+        self.assertIsNone(result["scale_calibration"])
+        self.assertEqual(estimated["method"], "mediapipe_world_landmarks")
+        self.assertAlmostEqual(estimated["pixels_per_mm"], 4, places=3)
+        self.assertGreaterEqual(estimated["landmark_pairs"], 3)
+        region = result["hands"][0]["regions"][0]
+        self.assertEqual(region["physical_size_mm"]["method"], "mediapipe_world_landmarks")
+
+        calibrated = ScaleEstimate.from_reference_line(80, 10)
+        override = analyze_image(image, FixedDetector(hand), scale_calibration=calibrated)
+        self.assertEqual(override["hands"][0]["scale_estimate"]["method"], "reference_line")
+        self.assertEqual(override["hands"][0]["scale_estimate"]["pixels_per_mm"], 8)
+
+        unusable_world = DetectedHand(POINTS, world_landmarks=tuple((0, 0, 0) for _ in POINTS))
+        unavailable = analyze_image(image, FixedDetector(unusable_world))
+        self.assertIsNone(unavailable["hands"][0]["scale_estimate"])
 
     def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
         crop = parse_crop("0.25,0.2,0.75,0.8")
@@ -322,8 +372,12 @@ class DetectionStageTests(unittest.TestCase):
         self.assertIn("preview", blurred["regions"][2]["source_crop"])
         self.assertEqual(overlapped["regions"][2]["location"], "estimated")
 
-        class Refiner:
-            def predict(self, image, starting_points):
+        class Refiner(HandPoseRefiner):
+            def __init__(self):
+                pass
+
+            def predict(self, image: Image.Image, starting_points: np.ndarray, *, upright: bool = True) -> HandPose:
+                _ = image, starting_points, upright
                 return HandPose(points * size, np.full(21, .9))
 
         shifted = list(POINTS)
@@ -384,6 +438,7 @@ class DetectionStageTests(unittest.TestCase):
         self.assertEqual(result["hands"][0]["landmarks"][0], {"x": 200.0, "y": 240.0})
         self.assertEqual(result["hands"][0]["handedness"], "Right")
         self.assertTrue(result["hands"][0]["usable_for_roi"])
+        self.assertIsNone(result["hands"][0]["scale_estimate"])
 
     def test_crop_maps_to_original_pixels_and_preserves_native_scale(self):
         detector = FixedDetector(DetectedHand(POINTS))

@@ -3,7 +3,7 @@ from dataclasses import asdict, dataclass, replace
 from io import BytesIO, SEEK_END
 from math import ceil, floor, hypot, isfinite
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -46,6 +46,78 @@ class Box:
 
     def bounds(self) -> tuple[int, int, int, int]:
         return self.x, self.y, self.right, self.bottom
+
+
+@dataclass(frozen=True)
+class ScaleEstimate:
+    pixels_per_mm: float
+    method: Literal["reference_line", "mediapipe_world_landmarks"]
+    reference_length_px: float | None = None
+    reference_length_mm: float | None = None
+    landmark_pairs: int | None = None
+    relative_spread: float | None = None
+
+    def __post_init__(self) -> None:
+        if not isfinite(self.pixels_per_mm) or self.pixels_per_mm <= 0:
+            raise ValueError("Pixels per millimeter must be a positive finite number.")
+        if (self.reference_length_px is None) != (self.reference_length_mm is None):
+            raise ValueError("Both reference line lengths must be provided together.")
+        if self.reference_length_px is not None and (
+            not isfinite(self.reference_length_px) or self.reference_length_px <= 0
+            or not isfinite(self.reference_length_mm) or self.reference_length_mm <= 0
+        ):
+            raise ValueError("Reference lengths must be positive finite numbers.")
+
+    @classmethod
+    def from_reference_line(cls, length_px: float, length_mm: float) -> "ScaleEstimate":
+        if not isfinite(length_px) or length_px < 1:
+            raise ValueError("Reference line must cover at least one source pixel.")
+        if not isfinite(length_mm) or length_mm <= 0:
+            raise ValueError("Reference length must be greater than zero millimeters.")
+        return cls(length_px / length_mm, "reference_line", length_px, length_mm)
+
+    def as_dict(self) -> dict:
+        result = {"method": self.method, "pixels_per_mm": round(self.pixels_per_mm, 4)}
+        if self.reference_length_px is not None and self.reference_length_mm is not None:
+            result.update(reference_length_px=round(self.reference_length_px, 2),
+                          reference_length_mm=round(self.reference_length_mm, 2))
+        if self.landmark_pairs is not None:
+            result.update(landmark_pairs=self.landmark_pairs,
+                          relative_spread_percent=round(100 * (self.relative_spread or 0), 1))
+        return result
+
+
+_WORLD_SCALE_CHAINS = ((0, 1, 2, 3, 4), (0, 5, 6, 7, 8), (5, 9, 10, 11, 12),
+                       (9, 13, 14, 15, 16), (13, 17, 18, 19, 20))
+_WORLD_SCALE_PAIRS = tuple(
+    (first, second) for chain in _WORLD_SCALE_CHAINS for first, second in zip(chain, chain[1:])
+)
+
+
+def estimate_world_scale(points: np.ndarray, world: np.ndarray) -> ScaleEstimate | None:
+    """Estimate local px/mm from projected hand bones and MediaPipe's metric landmarks."""
+    if (
+        points.shape != (21, 2) or world.shape != (21, 3)
+        or not np.isfinite(points).all() or not np.isfinite(world).all()
+    ):
+        return None
+    ratios = []
+    for first, second in _WORLD_SCALE_PAIRS:
+        image_length = float(np.linalg.norm(points[second] - points[first]))
+        world_length_m = float(np.linalg.norm(world[second, :2] - world[first, :2]))
+        if image_length >= 3 and world_length_m > 1e-6:
+            ratios.append(image_length / (1000 * world_length_m))
+    if len(ratios) < 3:
+        return None
+
+    values = np.asarray(ratios)
+    median = float(np.median(values))
+    if not isfinite(median) or median <= 0:
+        return None
+    spread = float(np.median(np.abs(values - median)) / median)
+    return ScaleEstimate(
+        median, "mediapipe_world_landmarks", landmark_pairs=len(ratios), relative_spread=spread,
+    )
 
 
 def load_image(source: bytes | Path | BinaryIO) -> Image.Image:
@@ -114,11 +186,14 @@ def analyze_image(
     rotation_retry: Callable[[Image.Image], list[DetectedHand]] | None = None,
     normalize_hand_surface: bool = False,
     pose_refiner: HandPoseRefiner | None = None,
+    scale_calibration: ScaleEstimate | None = None,
 ) -> dict:
     area = image_area(image, crop)
     analysis_image = image.crop(area.bounds()) if crop is not None else image
     candidates = detector.detect(analysis_image)
-    hands = screen_candidates(candidates, analysis_image, area, previews, normalize_hand_surface, pose_refiner)
+    hands = screen_candidates(
+        candidates, analysis_image, area, previews, normalize_hand_surface, pose_refiner, scale_calibration,
+    )
     attempts = []
     if not hands and rotation_retry is not None:
         for angle in (90, -90):
@@ -132,29 +207,39 @@ def analyze_image(
                     else tuple((v, 1 - u) for u, v in candidate.landmarks)
                 )
                 restored.append(replace(candidate, landmarks=points, source=f"Rotated view ({angle:+d}° CCW)"))
-            hands = screen_candidates(restored, analysis_image, area, previews, normalize_hand_surface, pose_refiner)
+            hands = screen_candidates(
+                restored, analysis_image, area, previews, normalize_hand_surface, pose_refiner, scale_calibration,
+            )
             attempts.append({"rotation_deg_ccw": angle, "hands": len(hands)})
             if hands:
                 break
     has_outline = any(region.get("location") == "outlined" for hand in hands for region in hand["regions"])
     needs_recovery = not has_outline and (crop is not None or not any(hand["usable_for_roi"] for hand in hands))
-    partial = partial_fingertips(analysis_image, area, previews, selected_area=crop is not None) if needs_recovery else []
+    partial = partial_fingertips(
+        analysis_image, area, previews, selected_area=crop is not None, scale_calibration=scale_calibration,
+    ) if needs_recovery else []
     return {
-        "image": {"width": image.width, "height": image.height},
+        "image": {"width": image.width, "height": image.height, "pixel_count": image.width * image.height},
         "mode": "selected_area" if crop is not None else "whole_image",
         "analysis_area": asdict(area),
         "status": "hands_detected" if hands else "no_hands_detected",
         "candidate_count": len(candidates),
         "rotation_attempts": attempts,
         "detection": asdict(detector.profile) if hasattr(detector, "profile") else None,
+        "scale_calibration": scale_calibration.as_dict() if scale_calibration is not None else None,
         "hands": hands,
         "partial_fingertips": partial,
     }
 
 
-def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selected_area: bool) -> list[dict]:
+def partial_fingertips(
+    image: Image.Image, area: Box, previews: bool, *, selected_area: bool,
+    scale_calibration: ScaleEstimate | None = None,
+) -> list[dict]:
     regions = []
     offset = np.array([area.x, area.y])
+    pixels_per_mm = scale_calibration.pixels_per_mm if scale_calibration is not None else None
+    scale_method = scale_calibration.method if scale_calibration is not None else None
     for cap in finger_caps(image, selected_area=selected_area):
         tip = cap.point + offset
         width, height = .62 * cap.width, .68 * cap.width
@@ -165,6 +250,7 @@ def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selecte
             image, area.bounds(), f"Fingertip candidate {len(regions) + 1}",
             tip - .47 * cap.width * cap.axis, cap.axis, width, height, reasons, previews, None,
             fingerprint=True, crop_scale=REGION_CROP_SCALE,
+            pixels_per_mm=pixels_per_mm, scale_method=scale_method,
         )
         if "polygon" in region:
             region.update(location="outlined", location_source="Finger silhouette",
@@ -180,6 +266,7 @@ def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selecte
                 image, area.bounds(), f"Ridge texture candidate {len(regions) + 1}",
                 center, axis, width, height, reasons, previews, None,
                 fingerprint=True, crop_scale=REGION_CROP_SCALE,
+                pixels_per_mm=pixels_per_mm, scale_method=scale_method,
             )
             if "polygon" in region:
                 region.update(
@@ -193,7 +280,7 @@ def partial_fingertips(image: Image.Image, area: Box, previews: bool, *, selecte
 
 def screen_candidates(
     candidates: list[DetectedHand], image: Image.Image, area: Box, previews: bool, normalize_hand_surface: bool,
-    pose_refiner: HandPoseRefiner | None,
+    pose_refiner: HandPoseRefiner | None, scale_calibration: ScaleEstimate | None = None,
 ) -> list[dict]:
     located = [
         (candidate, np.asarray(candidate.landmarks) * (area.width, area.height) + (area.x, area.y))
@@ -206,6 +293,7 @@ def screen_candidates(
         neighbors = tuple(other for i, (_, other) in enumerate(located) if i != index)
         hand = screen_hand(
             candidate, points, neighbors, image, area, previews, normalize_hand_surface, pose_refiner, pixels,
+            scale_calibration,
         )
         if hand is not None:
             hands.append(hand)
@@ -215,7 +303,7 @@ def screen_candidates(
 def screen_hand(
     hand: DetectedHand, points: np.ndarray, neighbors: tuple[np.ndarray, ...], image: Image.Image,
     area: Box, previews: bool, normalize_hand_surface: bool, pose_refiner: HandPoseRefiner | None,
-    pixels: np.ndarray | None,
+    pixels: np.ndarray | None, scale_calibration: ScaleEstimate | None,
 ) -> dict | None:
     xs, ys = zip(*points)
     padding = 0.08 * max(max(xs) - min(xs), max(ys) - min(ys))
@@ -226,6 +314,12 @@ def screen_hand(
     if right <= left or bottom <= top:
         return None
     bounds = Box(left, top, right - left, bottom - top)
+    touches_edge = (
+        min(xs) < area.x + 2
+        or min(ys) < area.y + 2
+        or max(xs) > area.right - 2
+        or max(ys) > area.bottom - 2
+    )
 
     wrist, index_knuckle, middle_knuckle, little_knuckle = (points[i] for i in (0, 5, 9, 17))
     palm_span = hypot(index_knuckle[0] - little_knuckle[0], index_knuckle[1] - little_knuckle[1])
@@ -235,18 +329,17 @@ def screen_hand(
     world = np.asarray(hand.world_landmarks) if hand.world_landmarks is not None else None
     if world is not None and (world.shape != (21, 3) or not np.isfinite(world).all()):
         world = None
+    scale_estimate = scale_calibration or (
+        estimate_world_scale(points, world) if world is not None else None
+    )
+    pixels_per_mm = scale_estimate.pixels_per_mm if scale_estimate is not None else None
+    scale_method = scale_estimate.method if scale_estimate is not None else None
     projected = frontality(world)
     surface["frontality"] = round(projected, 3) if projected is not None else None
     regions = extract_regions(image, area.bounds(), points, palm_span, surface["view"], previews, world,
                               normalize_hand_surface=normalize_hand_surface, neighbors=neighbors,
-                              pose_refiner=pose_refiner, image_pixels=pixels)
-    touches_edge = (
-        min(xs) < area.x + 2
-        or min(ys) < area.y + 2
-        or max(xs) > area.right - 2
-        or max(ys) > area.bottom - 2
-    )
-
+                              pose_refiner=pose_refiner, image_pixels=pixels, pixels_per_mm=pixels_per_mm,
+                              scale_method=scale_method)
     reasons = []
     if palm_span < MIN_PALM_SPAN_PX:
         reasons.append("small_palm_span")
@@ -272,6 +365,7 @@ def screen_hand(
         "handedness_score": hand.handedness_score,
         "detection_source": hand.source,
         "surface": surface,
+        "scale_estimate": scale_estimate.as_dict() if scale_estimate is not None else None,
         "usable_for_roi": not reasons,
         "reasons": reasons,
         "review_reasons": review,

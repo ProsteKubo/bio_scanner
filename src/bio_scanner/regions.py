@@ -107,6 +107,15 @@ def detail(pixels: np.ndarray) -> float:
     return float(np.var(laplacian))
 
 
+def physical_size(width: float, height: float, pixels_per_mm: float, scale_method: str) -> dict:
+    return {
+        "width_mm": round(width / pixels_per_mm, 2),
+        "height_mm": round(height / pixels_per_mm, 2),
+        "area_mm2": round(width * height / pixels_per_mm**2, 2),
+        "method": scale_method,
+    }
+
+
 def raster_geometry(area, center, axis_right, axis_down, width, height):
     horizontal, vertical = axis_right * width, axis_down * height
     origin = center - (horizontal + vertical) / 2
@@ -131,13 +140,19 @@ def extract_region(
     image: Image.Image, area: tuple[int, int, int, int], name: str, center: np.ndarray,
     axis_up: np.ndarray, width: float, height: float, reasons: list[str], previews: bool,
     canvas: int | None, *, fingerprint: bool = False, crop_scale: float = 1.0,
+    pixels_per_mm: float | None = None,
+    scale_method: str | None = None,
 ) -> dict:
     axis_right = np.array([-axis_up[1], axis_up[0]])
     axes = area, center, axis_right, -axis_up
     inner = raster_geometry(*axes, width, height)
     inner_points, inner_size, inner_coverage, inner_transform = inner
     quality_area = {"width_px": round(width, 2), "height_px": round(height, 2),
-                    "coverage": round(inner_coverage, 3)}
+                    "coverage": round(inner_coverage, 3), "pixel_area_px2": round(width * height)}
+    if pixels_per_mm is not None:
+        quality_area["physical_size_mm"] = physical_size(
+            width, height, pixels_per_mm, scale_method or "provided_scale",
+        )
     width, height = width * crop_scale, height * crop_scale
     points, output_size, coverage, transform = inner if crop_scale == 1 else raster_geometry(*axes, width, height)
     if inner_coverage < (0.99 if fingerprint else MIN_REGION_COVERAGE):
@@ -147,10 +162,15 @@ def extract_region(
         "kind": "fingertip" if fingerprint else "hand_surface",
         "polygon": [{"x": round(float(px), 2), "y": round(float(py), 2)} for px, py in points],
         "width_px": round(width, 2), "height_px": round(height, 2),
+        "source_pixel_area_px2": round(width * height),
         "coverage": round(coverage, 3), "crop_scale": crop_scale, "quality_area": quality_area,
         "sharpness": None, "contrast": None,
         "reasons": reasons,
     }
+    if pixels_per_mm is not None:
+        result["physical_size_mm"] = physical_size(
+            width, height, pixels_per_mm, scale_method or "provided_scale",
+        )
     if coverage == 0:
         result["status"] = "blocked" if fingerprint else "unavailable"
         result.pop("polygon")
@@ -176,6 +196,7 @@ def extract_region(
     result["source_crop"] = {"x": left, "y": top, "width": right - left, "height": bottom - top}
     result["alignment"] = {
         "width": output_size[0], "height": output_size[1],
+        "pixel_count": output_size[0] * output_size[1],
         "rotation_deg_ccw": round(degrees(atan2(axis_up[0], -axis_up[1])), 2),
         "to_source": transform,
     }
@@ -206,6 +227,8 @@ def extract_regions(
     neighbors: tuple[np.ndarray, ...] = (),
     pose_refiner: HandPoseRefiner | None = None,
     image_pixels: np.ndarray | None = None,
+    pixels_per_mm: float | None = None,
+    scale_method: str | None = None,
 ) -> list[dict]:
     wrist, middle = points[[0, 9]]
     palm_axis = middle - wrist
@@ -222,6 +245,7 @@ def extract_regions(
         wrist + 0.56 * palm_axis, palm_axis / palm_length, 0.74 * span, 0.68 * palm_length,
         palm_reasons, previews, PALM_CANVAS if normalize_hand_surface else None,
         crop_scale=1.0 if normalize_hand_surface else REGION_CROP_SCALE,
+        pixels_per_mm=pixels_per_mm, scale_method=scale_method,
     )]
     palm_frontal = frontality(world)
     offset = np.array(area[:2])
@@ -291,6 +315,7 @@ def extract_regions(
         region = extract_region(
             image, area, finger, center + offset, direction / length,
             width, height, reasons, previews, FINGER_CANVAS, fingerprint=True, crop_scale=REGION_CROP_SCALE,
+            pixels_per_mm=pixels_per_mm, scale_method=scale_method,
         )
         region["contour"] = contour
         region["distal_length_px"] = candidate["distal_length_px"]

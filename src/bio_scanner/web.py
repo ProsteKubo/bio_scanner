@@ -13,7 +13,9 @@ from starlette.concurrency import run_in_threadpool
 from .benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from .detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from .hand_pose import HandPoseRefiner, pose_model_path
-from .pipeline import IMAGE_SIZE_ERROR, MAX_IMAGE_BYTES, analyze_image, inspect_pad, load_image, parse_crop
+from .pipeline import (
+    IMAGE_SIZE_ERROR, MAX_IMAGE_BYTES, ScaleEstimate, analyze_image, inspect_pad, load_image, parse_crop,
+)
 
 
 STATIC = Path(__file__).with_name("static")
@@ -47,12 +49,19 @@ def inspect_uploaded_pad(data: bytes | BinaryIO, crop: str) -> dict:
 def analyze_upload(
     data: bytes | BinaryIO, detector: HandDetector, crop: str | None, *, previews: bool = False,
     rotate_on_miss: bool = False, pose_refiner: HandPoseRefiner | None = None,
+    reference_length_px: float | None = None, reference_length_mm: float | None = None,
 ) -> dict:
     selected_area = parse_crop(crop) if crop is not None else None
+    if (reference_length_px is None) != (reference_length_mm is None):
+        raise ValueError("Provide both the reference line's pixel and millimeter lengths.")
+    calibration = (
+        ScaleEstimate.from_reference_line(reference_length_px, reference_length_mm)
+        if reference_length_px is not None and reference_length_mm is not None else None
+    )
     retry = getattr(detector, "detect_view", detector.detect) if rotate_on_miss else None
     return analyze_image(
         load_image(data), detector, selected_area, previews=previews, rotation_retry=retry,
-        pose_refiner=pose_refiner,
+        pose_refiner=pose_refiner, scale_calibration=calibration,
     )
 
 
@@ -154,12 +163,15 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
         profile: Literal["baseline", "full-frame", "balanced"] = DEFAULT_PROFILE,
         previews: bool = False,
         rotate_on_miss: bool = False,
+        reference_length_px: float | None = None,
+        reference_length_mm: float | None = None,
     ) -> dict:
         try:
             async with uploaded_image(request) as data:
                 return await run_in_threadpool(
                     analyze_upload, data, app.state.detectors[profile], crop,
                     previews=previews, rotate_on_miss=rotate_on_miss, pose_refiner=app.state.pose_refiner,
+                    reference_length_px=reference_length_px, reference_length_mm=reference_length_mm,
                 )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc

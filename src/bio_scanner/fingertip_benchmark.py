@@ -108,15 +108,14 @@ def fingertip_counts(sample, hands):
 def evaluate(batch):
     root, dataset, sample = batch
     image = load_image(root / dataset / sample["file"])
-    kwargs = {"pose_refiner": refiner} if refiner is not None else {}
-    result = fingertip_counts(sample, analyze_image(image, detector, **kwargs)["hands"])
+    result = fingertip_counts(sample, analyze_image(image, detector, pose_refiner=refiner)["hands"])
     if dataset == "pad-audit" and result["counts"]["images_with_crop"]:
         transformed = {
             "gaussian_blur_4px": image.filter(ImageFilter.GaussianBlur(4)),
             "quarter_size": image.resize(tuple(max(1, side // 4) for side in image.size), Image.Resampling.LANCZOS),
         }
         result["degradation_checks"] = {
-            label: fingertip_counts(sample, analyze_image(frame, detector, **kwargs)["hands"])["counts"]
+            label: fingertip_counts(sample, analyze_image(frame, detector, pose_refiner=refiner)["hands"])["counts"]
             for label, frame in transformed.items()
         }
     return result
