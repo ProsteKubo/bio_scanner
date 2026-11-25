@@ -379,6 +379,42 @@ class DetectionStageTests(unittest.TestCase):
         self.assertEqual(traced["hands"][0]["regions"][2]["location"], "outlined")
         self.assertEqual(traced["partial_fingertips"], [])
 
+    def test_hand_pose_model_decides_which_outline_fingertips_are_kept(self):
+        rng = np.random.default_rng(11)
+        cap_center = np.array((240., 130.))
+        skin = (179, 125, 98)
+
+        class Refiner:
+            def __init__(self, fingertip, score):
+                self.fingertip, self.score = fingertip, score
+
+            def predict(self, image, starting_points):
+                points = np.zeros((21, 2))
+                points[8] = self.fingertip
+
+                return HandPose(points, np.full(21, self.score))
+
+        for backdrop in ("plain", "busy"):
+            if backdrop == "plain":
+                image = Image.new("RGB", (480, 400), (238, 239, 241))
+            else:
+                image = Image.fromarray(rng.integers(0, 256, (400, 480, 3), dtype=np.uint8) // 3)
+
+            draw = ImageDraw.Draw(image)
+            draw.rectangle((215, 130, 265, 300), fill=skin)
+            draw.ellipse((215, 105, 265, 155), fill=skin)
+            draw.ellipse((140, 270, 340, 390), fill=(40, 70, 160))
+
+            for name, refiner, expected in (
+                ("fingertip on the cap", Refiner(cap_center - (0, 25) + (4, 6), .6), 1),
+                ("fingertip elsewhere", Refiner(cap_center + (90, 60), .6), 0),
+                ("uncertain fingertip", Refiner(cap_center - (0, 25), .1), 0),
+            ):
+                with self.subTest(backdrop=backdrop, pose=name):
+                    candidates = analyze_image(image, FixedDetector(), pose_refiner=refiner)["partial_fingertips"]
+
+                    self.assertEqual(len(candidates), expected)
+
     def test_rotation_retry_inverts_both_transposes_and_crop_offset(self):
         crop = parse_crop("0.25,0.2,0.75,0.8")
         for retry_angle in (90, -90):

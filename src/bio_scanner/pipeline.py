@@ -219,7 +219,9 @@ def analyze_image(
     ]
     # Ridge texture without a finger outline stays a fallback for photos where the landmarks found no usable hand.
     texture_fallback = not outlined and (crop is not None or not any(hand["usable_for_roi"] for hand in hands))
-    partial = partial_fingertips(analysis_image, area, previews, outlined, texture_fallback, scale_calibration)
+    partial = partial_fingertips(
+        analysis_image, area, previews, outlined, pose_refiner, texture_fallback, scale_calibration,
+    )
     return {
         "image": {"width": image.width, "height": image.height, "pixel_count": image.width * image.height},
         "mode": "selected_area" if crop is not None else "whole_image",
@@ -236,14 +238,15 @@ def analyze_image(
 
 def partial_fingertips(
     image: Image.Image, area: Box, previews: bool, outlined: list[tuple[float, float]],
-    texture_fallback: bool = True, scale_calibration: ScaleEstimate | None = None,
+    pose_refiner: HandPoseRefiner | None = None, texture_fallback: bool = True,
+    scale_calibration: ScaleEstimate | None = None,
 ) -> list[dict]:
     regions = []
     offset = np.array([area.x, area.y])
     pixels_per_mm = scale_calibration.pixels_per_mm if scale_calibration is not None else None
     scale_method = scale_calibration.method if scale_calibration is not None else None
 
-    for cap in finger_caps(image):
+    for cap in finger_caps(image, pose_refiner):
         tip = cap.point + offset
 
         # The hand landmarks already traced this fingertip.

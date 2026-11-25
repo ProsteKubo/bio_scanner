@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .fingertips import MIN_PAD_SIDE_PX
+from .hand_pose import HandPoseRefiner
 from .texture import scan_texture
 
 
@@ -60,7 +61,7 @@ def uniform_background(color: np.ndarray) -> np.ndarray | None:
     return None
 
 
-def finger_caps(image: Image.Image) -> list[FingerCap]:
+def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list[FingerCap]:
     if min(image.size) < 20:
         return []
     view = ImageOps.contain(image, (640, 640), Image.Resampling.BILINEAR) if max(image.size) > 640 else image
@@ -104,7 +105,15 @@ def finger_caps(image: Image.Image) -> list[FingerCap]:
                 cap.point * scale, axis / np.linalg.norm(axis), cap.width * np.linalg.norm(across), cap.source,
             )
 
-            if (background is not None and clear_boundary(background, cap)) or pad_texture_supported(image, native):
+            # A rounded skin outline is common outside hands, so the pose model decides when it is available.
+            if pose is not None and cap.source == "Skin outline":
+                accepted = pose_confirms(pose, image, native)
+            else:
+                accepted = (
+                    (background is not None and clear_boundary(background, cap)) or pad_texture_supported(image, native)
+                )
+
+            if accepted:
                 caps.append(native)
 
                 if len(caps) == 10:
@@ -344,6 +353,31 @@ def clear_boundary(background: np.ndarray, cap: FingerCap) -> bool:
     shoulder = cap.point - cap.width * np.array([.24, .36, .48])[:, None] * cap.axis
     side = .78 * cap.width * across
     return agrees(front) and (agrees(shoulder + side) or agrees(shoulder - side))
+
+
+def pose_confirms(pose: HandPoseRefiner, image: Image.Image, cap: FingerCap) -> bool:
+    """Check that the hand pose model puts a fingertip on the cap in both a wide and a tight framing."""
+    across = np.array([-cap.axis[1], cap.axis[0]])
+
+    for side, back in ((9., 3.), (6., 2.)):
+        center = cap.point - back * cap.width * cap.axis
+        # The model pads its input by a quarter and turns it, so that the line from the first to the tenth point is up.
+        half = .4 * side * cap.width
+        frame = np.tile(center, (10, 1))
+        frame[0] -= half * cap.axis
+        frame[9] += half * cap.axis
+        frame[1] -= half * across
+        frame[2] += half * across
+
+        found = pose.predict(image, frame)
+        tips = np.array([4, 8, 12, 16, 20])
+        offsets = np.linalg.norm(found.points[tips] - cap.point, axis=1)
+        nearest = int(np.argmin(offsets))
+
+        if offsets[nearest] > .5 * cap.width or found.scores[tips[nearest]] < .2:
+            return False
+
+    return True
 
 
 def pad_texture_supported(image: Image.Image, cap: FingerCap) -> bool:
