@@ -40,6 +40,13 @@ main { margin: auto; padding: 1.25rem 1rem 3rem; max-width: 92rem; }
 #study-summary-sections ul { margin: 0; padding-left: 1.1rem; }
 #study-summary-sections li { margin-bottom: .3rem; font-size: .86rem; }
 #study-summary-credit { font-size: .78rem; }
+.enhancement-live-summary {
+  margin-top: .7rem; padding: .7rem; border: 1px solid var(--mint); border-radius: .5rem;
+  background: var(--inset);
+}
+.enhancement-live-summary h3 { margin-bottom: .3rem; }
+.enhancement-live-summary p { margin-top: .35rem; font-size: .82rem; }
+.enhancement-live-summary a { display: inline-block; margin-top: .4rem; font-weight: 650; }
 .inputs { padding: 1.15rem; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.35rem; margin-bottom: 1rem; }
@@ -78,6 +85,7 @@ select + label, #group-control + label { margin-top: .7rem; }
 }
 .viewer-head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .button-group { display: flex; flex-wrap: wrap; gap: .32rem; }
+#enhancement-hint { flex: 1 0 100%; margin-top: 0; }
 .scale-controls {
   flex: 1 0 100%; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem;
   padding-top: .55rem; border-top: 1px solid var(--line);
@@ -191,6 +199,23 @@ select + label, #group-control + label { margin-top: .7rem; }
 .rotation-pictogram { width: 4.5rem; height: 1.8rem; flex: none; vertical-align: middle; }
 .region-review { display: grid; gap: .65rem; margin-top: .8rem; }
 .stage .region-review h3 { margin: 0; }
+.enhancement-study { grid-column: 1 / -1; margin-top: .25rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.enhancement-study > summary { font-weight: 700; }
+.enhancement-study > p { margin-top: .45rem; }
+.enhancement-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .55rem; margin-top: .6rem;
+}
+.enhancement-card {
+  min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .45rem;
+  background: var(--inset); overflow-wrap: anywhere;
+}
+.enhancement-card > strong { display: block; min-height: 2.5rem; font-size: .84rem; }
+.enhancement-card > p { margin-top: .32rem; font-size: .75rem; }
+.enhancement-card > img {
+  display: block; width: 100%; height: 8rem; margin-top: .35rem; object-fit: contain;
+  background: #0b131b; border-radius: .3rem;
+}
 .spatial-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .image-comparison-card, .spectral-panels figure {
   min-width: 0; margin: 0; padding: .65rem; border: 1px solid var(--line);

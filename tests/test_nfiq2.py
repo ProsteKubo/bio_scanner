@@ -1,3 +1,4 @@
+from io import BytesIO
 import unittest
 from subprocess import CompletedProcess
 from threading import Event
@@ -8,6 +9,7 @@ from PIL import Image, ImageCms
 from bio_scanner.nfiq2 import score, score_photo
 from bio_scanner.nfiq_search import Crop, search
 from bio_scanner.pipeline import Box, inspect_pad, score_fingertip
+from bio_scanner.web import inspect_uploaded_candidate
 
 
 class Nfiq2Tests(unittest.TestCase):
@@ -104,8 +106,30 @@ class Nfiq2Tests(unittest.TestCase):
         self.assertEqual(result["best"]["score"], max(row["score"] for row in attempts))
         self.assertTrue(attempts[0]["edge_adjusted"])
         self.assertEqual({row["target_ridge_period_px"] for row in attempts}, {8, 10, 12})
+        self.assertEqual(
+            {row["rotation_delta_deg"] for row in attempts if row["crop"].startswith("Rotate")},
+            {-25, -12, 12, 25},
+        )
+        self.assertIn("angle_deg", result["best"]["source_crop"])
         for x, y in result["best"]["polygon"]:
             self.assertTrue(-1e-8 <= x <= image.width + 1e-8 and -1e-8 <= y <= image.height + 1e-8)
+
+    @patch("bio_scanner.web.inspect_pad", return_value={"nfiq2": {"status": "needs_scale"}})
+    def test_selected_search_crop_is_rotated_and_used_for_downstream_inspection(self, inspect):
+        image = Image.new("RGB", (200, 200), "white")
+        encoded = BytesIO()
+        image.save(encoded, format="PNG")
+
+        result = inspect_uploaded_candidate(encoded.getvalue(), "100,100,80,40,90")
+
+        args = inspect.call_args.args
+        inspected_image, crop = args[:2]
+        kwargs = inspect.call_args.kwargs
+        self.assertEqual(inspected_image.size, (80, 40))
+        self.assertEqual(crop, (0, 0, 1, 1))
+        self.assertFalse(kwargs["contact_scan"])
+        self.assertEqual(result["selected_source_crop"]["angle_deg"], 90)
+        self.assertEqual(len(result["selected_source_crop"]["polygon"]), 4)
 
     @patch("bio_scanner.nfiq_search.score")
     @patch("bio_scanner.nfiq_search.assess")

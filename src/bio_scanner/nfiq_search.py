@@ -80,13 +80,18 @@ class Crop:
         return resample(image, (width, height), transform, (0, 0, *image.size))
 
 
+def validate_crop(crop: Crop, size: tuple[int, int]) -> Crop:
+    if (not all(isfinite(value) for value in astuple(crop))
+            or not (0 <= crop.x <= size[0] and 0 <= crop.y <= size[1])
+            or not (8 <= crop.width <= 2 * size[0] and 8 <= crop.height <= 2 * size[1])
+            or abs(crop.angle) > 360):
+        raise ValueError("Select a crop at least 8 pixels wide and high with its center inside the image.")
+    return crop.fit(size)
+
+
 def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
            scale_method: str | None = None, *, capture: str = "photo", cancelled: Event | None = None) -> dict:
-    if (not all(isfinite(value) for value in astuple(seed))
-            or not (0 <= seed.x <= image.width and 0 <= seed.y <= image.height)
-            or not (8 <= seed.width <= 2 * image.width and 8 <= seed.height <= 2 * image.height)
-            or abs(seed.angle) > 360):
-        raise ValueError("Select a crop at least 8 pixels wide and high with its center inside the image.")
+    validate_crop(seed, image.size)
 
     # A clipped seed is translated inward and can also be reduced around its
     # original center. Every attempted corner stays inside the photograph.
@@ -139,7 +144,17 @@ def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
             if trial["status"] == "scored":
                 rank = (trial["score"], support, crop.width * crop.height)
                 if best_rank is None or rank > best_rank:
-                    best, best_rank = {**trial, "polygon": crop.polygon()}, rank
+                    best, best_rank = {
+                        **trial,
+                        "polygon": crop.polygon(),
+                        "source_crop": {
+                            "center_x_px": round(crop.x, 3),
+                            "center_y_px": round(crop.y, 3),
+                            "width_px": round(crop.width, 3),
+                            "height_px": round(crop.height, 3),
+                            "angle_deg": round(crop.angle, 3),
+                        },
+                    }, rank
                     best_raster = raster
     if best is not None:
         best["preview"] = encode_preview(scoring_raster(best_raster, tuple(best["input_size_px"])),

@@ -25,6 +25,7 @@ COPY src/ src/
 ENV PYTHONPATH=/app/src MPLCONFIGDIR=/tmp/matplotlib
 RUN python -m bio_scanner.download_model && chmod 0644 models/hand_landmarker.task
 RUN python -m bio_scanner.download_model --pose && chmod 0644 models/rtmpose-hand.onnx
+RUN python -m bio_scanner.download_model --enhancement && chmod 0644 models/fsrcnn_x2.onnx
 
 USER 10001
 RUN python -c 'from PIL import Image; from bio_scanner.detection import MediaPipeDetector, model_path; detector = MediaPipeDetector(model_path()); assert detector.detect(Image.new("RGB", (256, 256))) == []; detector.close()'

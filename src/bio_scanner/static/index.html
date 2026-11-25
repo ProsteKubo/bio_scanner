@@ -16,6 +16,7 @@
     <section class="panel study-summary" id="study-summary" aria-labelledby="study-summary-title" hidden>
       <h2 id="study-summary-title">Results summary</h2>
       <ul id="study-summary-highlights"></ul>
+      <section id="enhancement-live-summary" class="enhancement-live-summary" aria-live="polite" hidden></section>
       <details>
         <summary>Evidence and measurements</summary>
         <div id="study-summary-sections"></div>
@@ -61,13 +62,14 @@
           <div class="button-group" id="controls" hidden>
             <button id="select-area" type="button" aria-pressed="false">Select area</button>
             <button id="analyze-area" type="button" disabled>Analyze area</button>
-            <button id="inspect-pad" type="button" aria-pressed="false">Inspect texture</button>
+            <button id="inspect-pad" type="button" aria-pressed="false">Compare enhancements</button>
             <button id="inspect-sample" type="button" hidden>Inspect reference crop</button>
             <button id="calibrate-scale" type="button" aria-pressed="false">Calibrate scale</button>
             <button id="clear-area" type="button">Whole image</button>
             <button id="try-rotation" type="button" hidden>Retry rotated</button>
             <button id="zoom" type="button" aria-pressed="false">1:1</button>
           </div>
+          <p id="enhancement-hint" class="muted" hidden></p>
           <div id="scale-controls" class="scale-controls" hidden>
             <p class="muted">Drag along a visible object with a known physical length, then enter its length.</p>
             <label for="reference-length">Reference length (mm)</label>

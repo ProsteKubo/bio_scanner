@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ from .benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from .detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from .hand_pose import HandPoseRefiner, pose_model_path
 from .nfiq2 import scan_ppi
-from .nfiq_search import Crop, search
+from .nfiq_search import Crop, search, validate_crop
 from .pipeline import (
     IMAGE_SIZE_ERROR, MAX_IMAGE_BYTES, ScaleEstimate, analyze_image, inspect_pad, load_image, parse_crop,
 )
@@ -62,6 +63,44 @@ def inspect_uploaded_pad(
 ) -> dict:
     calibration = reference_scale(reference_length_px, reference_length_mm)
     return inspect_pad(load_image(data), parse_crop(crop), calibration, contact_scan=contact_scan)
+
+
+def inspect_uploaded_candidate(
+    data: bytes | BinaryIO, rectangle: str, reference_length_px: float | None = None,
+    reference_length_mm: float | None = None, contact_scan: bool = False,
+) -> dict:
+    try:
+        crop = Crop(*map(float, rectangle.split(",")))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Provide the crop center, width, height and rotation.") from exc
+    image = load_image(data)
+    crop = validate_crop(crop, image.size)
+    factor = min(1., 1200 / max(crop.width, crop.height))
+    raster = crop.raster(image)
+    raster.info.update(image.info)
+    ppi = scan_ppi(image)
+    if ppi is not None:
+        raster.info["dpi"] = (ppi * factor, ppi * factor)
+    calibration = reference_scale(reference_length_px, reference_length_mm)
+    if calibration is not None and factor != 1:
+        calibration = replace(
+            calibration,
+            pixels_per_mm=calibration.pixels_per_mm * factor,
+            reference_length_px=(
+                calibration.reference_length_px * factor
+                if calibration.reference_length_px is not None else None
+            ),
+        )
+    result = inspect_pad(raster, (0, 0, 1, 1), calibration, contact_scan=contact_scan)
+    result["selected_source_crop"] = {
+        "center_x_px": round(crop.x, 3),
+        "center_y_px": round(crop.y, 3),
+        "width_px": round(crop.width, 3),
+        "height_px": round(crop.height, 3),
+        "angle_deg": round(crop.angle, 3),
+        "polygon": [{"x": round(x, 2), "y": round(y, 2)} for x, y in crop.polygon()],
+    }
+    return result
 
 
 def search_uploaded_pad(
@@ -234,6 +273,13 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             raise HTTPException(404, "Lighting audit has not been run.")
         return FileResponse(path, media_type="application/json")
 
+    @app.get("/api/benchmark/enhancement")
+    def enhancement_benchmark() -> FileResponse:
+        path = report.with_name("enhancement-audit.json")
+        if not path.is_file():
+            raise HTTPException(404, "Enhancement audit has not been run.")
+        return FileResponse(path, media_type="application/json")
+
     @app.get("/api/benchmark/texture")
     def texture_benchmark() -> FileResponse:
         path = report.with_name("texture-audit.json")
@@ -269,6 +315,19 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             async with uploaded_image(request) as data:
                 return await run_in_threadpool(
                     inspect_uploaded_pad, data, crop, reference_length_px, reference_length_mm, contact_scan,
+                )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/inspect-candidate")
+    async def inspect_candidate(
+        request: Request, rectangle: str, reference_length_px: float | None = None,
+        reference_length_mm: float | None = None, contact_scan: bool = False,
+    ) -> dict:
+        try:
+            async with uploaded_image(request) as data:
+                return await run_in_threadpool(
+                    inspect_uploaded_candidate, data, rectangle, reference_length_px, reference_length_mm, contact_scan,
                 )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc

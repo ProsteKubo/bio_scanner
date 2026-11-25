@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .detection import DetectedHand, HandDetector
+from .enhancement_study import run_enhancement_study
 from .fingertips import MIN_PAD_SIDE_PX, frontality, ridge_evidence
 from .hand_pose import HandPoseRefiner
 from .nfiq2 import scan_ppi, score as score_nfiq2, score_photo
@@ -196,6 +197,7 @@ def inspect_pad(
         result["nfiq2"] = score_nfiq2(gray, ppi, method, capture="contact_scan")
     else:
         result["nfiq2"] = score_photo(gray, result["texture"]["spectral_quality"], ppi, method)
+    result["enhancement_study"] = run_enhancement_study(gray, result["nfiq2"], ppi, method)
     return result
 
 
