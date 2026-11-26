@@ -20,6 +20,9 @@ FAINT_CONTRAST = .8
 MIN_CONCENTRATION = .38
 MIN_REPEAT = .32
 MIN_FIT = .22
+# Spacing of adjacent friction ridges on adult fingers and palms, widened for scale error.
+RIDGE_PERIOD_MM = (.3, .8)
+TYPICAL_RIDGE_PERIOD_MM = .45
 
 
 @lru_cache(maxsize=len(SIZES))
@@ -97,6 +100,23 @@ def cross_section(patch, angle, peak, limits):
         central &= (error <= .65 * energy) & (energy >= MIN_CONTRAST ** 2 * np.count_nonzero(core))
     stable_center = np.count_nonzero(central) >= 4
     return frequency, votes, fit, stable_center, (xy, raw, trends + fitted, power, frequencies)
+
+
+def ridge_band(pixels_per_mm: float) -> dict:
+    """Convert the physical ridge spacing to source pixels and state what the pixel grid resolves."""
+    shortest, longest = (period * pixels_per_mm for period in RIDGE_PERIOD_MM)
+    searched = max(shortest, MIN_PERIOD), min(longest, MAX_PERIOD)
+    resolvable = searched[0] < searched[1]
+    return {
+        "period_mm": list(RIDGE_PERIOD_MM), "period_px": [round(shortest, 2), round(longest, 2)],
+        # A sampled pattern needs at least two pixels per period.
+        "sampling_limit_period_mm": round(2 / pixels_per_mm, 4),
+        "pixels_per_typical_ridge": round(TYPICAL_RIDGE_PERIOD_MM * pixels_per_mm, 2),
+        "searched_period_px": [round(value, 2) for value in searched] if resolvable else None,
+        # The share of the band, in octaves, that lies inside the searched periods.
+        "searched_fraction": round(float(np.log(searched[1] / searched[0]) / np.log(longest / shortest)), 3)
+        if resolvable else 0.,
+    }
 
 
 def measure(patch, *, charts=False):
@@ -253,6 +273,16 @@ def assess(
         ImageDraw.Draw(raster).polygon(local_polygon, fill=1)
         mask = np.asarray(raster)
 
+    scale = ridge_band(pixels_per_mm) if pixels_per_mm is not None else None
+    period_px = None
+
+    # A landmark estimate is too uncertain to exclude a pattern by its physical spacing.
+    if scale is not None:
+        scale["limits_support"] = scale_method == "reference_line"
+
+        if scale["limits_support"]:
+            period_px = [period * pixels_per_mm for period in RIDGE_PERIOD_MM]
+
     tested, candidates, faint_windows, diagnostics = [], [], [], []
     for size in SIZES:
         if size > min(height, width):
@@ -264,6 +294,12 @@ def assess(
                     continue
                 values = measure(pixels[y:y + size, x:x + size])
                 values.update(x=int(x), y=int(y), size=size)
+
+                # The measurement is unchanged, so the physical band can remove support and never add it.
+                if period_px is not None and values["frequency"] is not None:
+                    if not period_px[0] <= 1 / values["frequency"] <= period_px[1]:
+                        values.update(passed=False, faint=False)
+
                 tested.append((x, y, size))
                 if values["passed"]:
                     candidates.append(values)
@@ -288,6 +324,10 @@ def assess(
         "sampled_area_fraction": sampled, "supported_area_fraction": supported,
         "pixels_per_mm": pixels_per_mm, "scale_method": scale_method,
     }
+
+    if scale is not None:
+        quality["ridge_band"] = scale
+
     if corroborated:
         periods = [1 / item["frequency"] for item in candidates if item.get("supported")]
         low, median, high = np.percentile(periods, (25, 50, 75))

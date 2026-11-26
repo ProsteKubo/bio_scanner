@@ -234,6 +234,46 @@ class DetectionStageTests(unittest.TestCase):
         self.assertGreater(spectrum["ridge_band_power_fraction"], .9)
         self.assertAlmostEqual(quality["supported_spacing_px"]["median"], 6, delta=.1)
 
+    def test_spectral_support_follows_the_scale_and_states_the_sampling_limit(self):
+        y, _ = np.indices((102, 116))
+        image = Image.fromarray((135 + 24 * np.cos(2 * np.pi * y / 6)).astype(np.uint8))
+
+        def quality(pixels_per_mm: float, scale_method: str = "reference_line") -> dict:
+            texture = scan_texture(
+                image, include_spectrum=True, pixels_per_mm=pixels_per_mm, scale_method=scale_method,
+                spectral_details=False,
+            )
+            return texture["spectral_quality"]
+
+        ridges = quality(12)
+
+        self.assertEqual(ridges["status"], "supported")
+        self.assertEqual(ridges["ridge_band"]["period_px"], [3.6, 9.6])
+        self.assertEqual(ridges["ridge_band"]["searched_fraction"], 1)
+        self.assertAlmostEqual(ridges["ridge_band"]["sampling_limit_period_mm"], 1 / 6, places=3)
+
+        # The same 6 px repeat is 0.15 mm or 1.5 mm at these scales, neither of which is a ridge spacing.
+        for pixels_per_mm in (40, 4):
+            other = quality(pixels_per_mm)
+
+            self.assertEqual(other["status"], "unconfirmed")
+            self.assertNotIn("ridge", other)
+
+        self.assertLess(quality(4)["ridge_band"]["searched_fraction"], 1)
+
+        # A landmark estimate reports the band and rejects nothing.
+        estimated = quality(40, "mediapipe_world_landmarks")
+
+        self.assertEqual(estimated["status"], "supported")
+        self.assertFalse(estimated["ridge_band"]["limits_support"])
+        self.assertEqual(estimated["ridge_band"]["period_px"], [12, 32])
+
+        coarse = quality(3)
+
+        self.assertEqual(coarse["status"], "unconfirmed")
+        self.assertIsNone(coarse["ridge_band"]["searched_period_px"])
+        self.assertEqual(coarse["ridge_band"]["pixels_per_typical_ridge"], 1.35)
+
     def test_faint_native_repetition_remains_reviewable_without_full_support(self):
         y, _ = np.indices((90, 95))
         pixels = np.rint(110 + 1.8 * np.cos(2 * np.pi * y / 6)).astype(np.uint8)
