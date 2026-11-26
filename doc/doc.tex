@@ -1,0 +1,416 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcommand{\fail}[1]{\textcolor{red!70!black}{#1}}
+
+\title{\vspace{-1.2cm}\textbf{What Can Be Extracted from a Hand in the Wild}\\[2pt]
+\large Palm and finger biometrics from ordinary photographs\\[2pt]
+\normalsize BIO project documentation, FIT VUT Brno}
+\author{Jakub Kapitulcin \and Prokop Schield}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section{Task and approach}
+
+The project asks how much biometric information survives when a hand
+is small, blurred and randomly posed in an ordinary photograph. We built a
+pipeline (\texttt{bio\_scanner}, Python 3.12) that takes any photo, finds the hands,
+determines the side, aligns the hand by landmarks and extracts the palm and
+fingertip regions. It then measures how usable each region is. We evaluated each
+stage separately on controlled data under simulated degradations, then on real
+scene photographs. The same analysis function is shared by the CLI, a FastAPI web
+inspector and every benchmark script.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=3.5mm,
+  box/.style={draw,rounded corners=2pt,fill=blue!6,align=center,font=\scriptsize,
+              minimum height=10mm,text width=19mm,inner sep=2pt},
+  arr/.style={-{Stealth[length=4pt]},thick}]
+\node[box,fill=gray!10,text width=13mm] (in) {Photo\\(EXIF-oriented,\\opt.\ crop)};
+\node[box,right=of in] (det) {Hand detection\\MediaPipe +\\tiles/retries};
+\node[box,right=of det] (side) {Side\\left/right,\\palm/back};
+\node[box,right=of side] (al) {Alignment\\landmarks +\\RTMPose refine};
+\node[box,right=of al] (roi) {ROI extraction\\palm, 5 tips,\\recovered tips};
+\node[box,right=of roi] (q) {Quality\\px, px/mm,\\ridge spectrum,\\NFIQ\,2};
+\node[box,fill=green!8,right=of q,text width=15mm] (out) {Verdict\\ready /\\review +\\reasons};
+\foreach \a/\b in {in/det,det/side,side/al,al/roi,roi/q,q/out} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Processing chain. Each stage writes its own measurements and the reasons
+it stopped, so a failure can be attributed to a specific stage.}
+\label{fig:pipeline}
+\end{figure}
+
+The input photo is first rotated according to its EXIF tag. The user can optionally
+select a rectangle; detection then runs on the crop and the results are mapped back to
+the original coordinates. Hands are detected by the MediaPipe Hand
+Landmarker~\cite{mediapipe}, which gives 21 landmarks and a left/right label for each
+hand. Small hands are often missed on the full frame, so our default \emph{Balanced}
+profile also runs a $3{\times}3$ grid of overlapping tiles (each 45\,\% of the image
+width and height) and four half-frame views, and merges duplicate hands. When nothing is
+found, it tries central crops with a lower confidence threshold and, optionally,
+the image rotated by $\pm90^\circ$.
+
+Left/right is taken directly from MediaPipe. For palm vs.\ back we use the landmark
+geometry: the cross product of the wrist$\rightarrow$knuckles vector and the
+index$\rightarrow$little-finger knuckle vector changes sign when the hand is turned over,
+so together with the left/right label it tells which side faces the camera. When the
+hand is seen too much from the side (normalised cross product below 0.3), we report the
+side as unknown.
+
+The palm crop is rotated so that the wrist$\rightarrow$middle-knuckle axis points up,
+and each fingertip is rotated along the axis from its last joint to the tip. Fingertip
+landmarks are refined with RTMPose-Hand5~\cite{rtmpose} on a rotated crop of the hand and
+checked against edges in the image. Fingertips that MediaPipe misses (e.g.\ cut off by
+the frame or by an object) are searched for along the skin outline. A fingertip is
+exported as a $96{\times}96$ grayscale fingerprint crop only when it faces the camera, is
+not covered by another finger, has at least $24{\times}24$ source pixels and shows
+repeated ridge-like texture.
+
+For each region we report its size in pixels and, where possible, its scale in px/mm,
+either from a reference line drawn by the user or estimated (without calibration) from
+MediaPipe's 3D landmarks. Palm sharpness is measured as the variance of the Laplacian.
+Ridges are looked for in the frequency spectrum of the original pixels: we take
+Hann-windowed patches of 24--112\,px, search for a directional peak with a period of
+3.1--24\,px, require at least 3 of 5 lines across the ridges to agree, and require the
+same pattern at more than one window size, following the cross-ridge approach described
+by NIST~\cite{nfiq2}. Finally the fingertip is scored by NFIQ\,2.3~\cite{nfiq2}. Because
+the physical scale is usually unknown, the crop is resized so that the measured ridge
+period is 10\,px, which corresponds to 500\,PPI.
+
+The program writes a JSON file with the hand boxes, side, aligned crops and their
+transforms, all quality measurements, and a verdict for each region (\emph{ready} or
+\emph{review}, with the reasons). A palm is marked \emph{ready} when its span between the
+index and little-finger knuckles is at least 24\,px, at least 85\,\% of it is inside the
+image, and its Laplacian variance is at least 12.
+
+\section{Methods and sources}
+
+\begin{table}[H]
+\centering\small
+\caption{Methods used per stage. All models are pretrained; no model was trained.}
+\label{tab:methods}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Stage & Method (source) \\
+\midrule
+Detection, handedness & MediaPipe Hand Landmarker~\cite{mediapipe}; tiling and retries are our own \\
+Landmark refinement & RTMPose-Hand5 via OpenMMLab~\cite{rtmpose}, ONNX \\
+Geometry, warping, filters & OpenCV~\cite{opencv}, NumPy, Pillow \\
+Ridge evidence & Hann-windowed 2-D DFT with cross-ridge transects~\cite{nfiq2} \\
+Fingerprint quality & NIST NFIQ\,2.3 CLI with FingerJet minutiae~\cite{nfiq2} \\
+Enhancement & CLAHE~\cite{clahe}, oriented Gabor filters~\cite{hong}, bilateral~\cite{bilateral},
+  non-local means~\cite{nlm}, median, Haar wavelet, top/black-hat, FFT low/band-pass,
+  RAT thresholding, unsharp mask, ridge-scale local contrast (ours), Lanczos and
+  FSRCNN\,$\times2$~\cite{fsrcnn} super-resolution \\
+Web / CLI & FastAPI, Uvicorn; Podman/Docker image with NFIQ\,2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data and experimental protocol}
+
+\begin{table}[H]
+\centering\small
+\caption{Datasets and partitioning. Every split is disjoint by subject (11k Hands, Hu\&Zhou)
+or by publisher split (HaGRID). Seed 41 throughout.}
+\label{tab:data}
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+Dataset & Size used & Role and split \\
+\midrule
+11k Hands~\cite{afifi} & 11{,}076 img, 190 subj. & Side labels. Subjects shuffled and split
+  into 95 \emph{development} (5{,}422 img) and 95 \emph{held-out} (5{,}654 img); zero overlap. \\
+11k degradations & 60 subj., 1{,}260 img & One original per held-out subject plus
+  5 degradations $\times$ 4 levels (Tab.~\ref{tab:degrade}). \\
+Open Images V7~\cite{openimages} & 232 img & External scene check; stratified by largest hand,
+  116 dev / 116 held-out (249 labelled hands). \\
+HaGRID v1 / v2~\cite{hagrid} & 1{,}152 / 256 img & Held-out detection (v1); v2 originals: 128 largest-hand and 128 representative held-out photos. \\
+Hu\&Zhou 2D/3D FP~\cite{huzhou} & 50 subj. & Contactless + optical references; 38 dev / 12 held-out subjects. \\
+COCO-WholeBody~\cite{cocowb}, IITD palm~\cite{iitd} & 240 / 2{,}601 img & Fingertip localisation; controlled palm reference. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Development vs.\ test.} Because all networks are pretrained, there is no training
+set. The development (validation) subjects were used for every design decision:
+the detector profile (Balanced was chosen on Open Images dev F1, 66.5\,\% versus
+58.9\,\% for the single-frame profile), the palm gate thresholds (the sharpness cutoff of 12 passed
+108/114 clean and 9/118 blurred dev photos), and the enhancement strength (local-contrast target
+RMS 40 was selected from \{24, 40, 56\} on 38 dev subjects). All of these were frozen
+before the held-out subjects were evaluated. \textbf{Degradations} (all applied before
+detection, canvas size fixed): downscaling to $\times$0.5/0.25/0.125/0.0625 pasted on the
+original background (distance simulation), Gaussian blur $\sigma$\,=\,0.5/1/2/4\,px,
+JPEG quality 90/70/45/20, and two social-media filters: skin smoothing (box filter,
+radius 1/2/4/8) and sharpening (unsharp mask, radius 2, 50/100/150/200\,\%).
+\textbf{Threshold rule:} a stage still \emph{works} at a level if it succeeds on
+$\geq$50\,\% of the inputs. The ridge stage counts a window as matched when it passes the
+repeat test and agrees with the clean source in spacing, direction and band-pass
+correlation ($\geq0.6$).
+
+\section{Results}
+
+\subsection{Detection and side}
+
+\begin{table}[H]
+\centering\small
+\caption{Held-out detection (box IoU\,$\geq$\,0.5) and side classification.}
+\label{tab:detect}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Data (held-out) & Profile & Precision & Recall & Side acc. & Palm/back acc. \\
+\midrule
+\multirow{3}{*}{Open Images, 116 img / 249 hands} & Original (0.5) & 97.2\,\% & 28.1\,\% & -- & -- \\
+ & Sensitive frame & 89.6\,\% & 34.5\,\% & -- & -- \\
+ & Balanced & 76.8\,\% & 46.6\,\% & -- & -- \\
+\midrule
+HaGRID v1, 1{,}152 img / 1{,}396 hands & Balanced & 84.1\,\% & 96.1\,\% & -- & -- \\
+11k Hands, 5{,}654 img, 95 subj. & Balanced & \multicolumn{2}{c}{98.8\,\% images detected} & 97.2\,\% & 97.2\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Side accuracy on 11k Hands counts missed hands as errors (development: 96.0\,\% and 96.3\,\%).
+On 11k Hands, 85.3\,\% of the held-out images had a palm ROI marked \emph{ready}. In
+wild photos, recall is limited by small, partly occluded hands: Balanced
+tiling raises recall from 28\,\% to 47\,\% at the cost of precision. Landmark refinement
+reduced the median fingertip position error on 106 visible COCO tips from 6.30 to
+3.94\,px.
+
+\subsection{Usability limits under degradation}
+
+\begin{table}[H]
+\centering\small
+\caption{11k Hands held-out degradation study (60 subjects, one image each). Palm span =
+median distance between the index and little-finger MCP landmarks in px. Values are counts out of 60.}
+\label{tab:degrade}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Degradation & Level & Palm span & Detected & Side OK & Palm/back OK & Palm ROI ready & Tip outlines \\
+\midrule
+None & -- & 330 & 58 & 58 & 58 & 48 & 161 \\
+\midrule
+\multirow{4}{*}{Downscale} & $\times$0.5 & 166 & 58 & 57 & 58 & 58 & 156 \\
+ & $\times$0.25 & 82 & 60 & 58 & 58 & 60 & 145 \\
+ & $\times$0.125 & 41 & 58 & 55 & 56 & 58 & 145 \\
+ & $\times$0.0625 & 21 & 53 & 48 & 48 & \fail{7} & \fail{0} \\
+\midrule
+\multirow{4}{*}{Gaussian blur $\sigma$} & 0.5 & 330 & 58 & 58 & 58 & 48 & 158 \\
+ & 1 & 328 & 60 & 59 & 59 & \fail{5} & 159 \\
+ & 2 & 328 & 60 & 59 & 59 & \fail{0} & 157 \\
+ & 4 & 331 & 59 & 59 & 59 & \fail{0} & 158 \\
+\midrule
+\multirow{4}{*}{JPEG quality} & 90 & 330 & 58 & 58 & 58 & 48 & 159 \\
+ & 70 & 326 & 59 & 58 & 58 & 53 & 154 \\
+ & 45 & 330 & 59 & 59 & 59 & 43 & 155 \\
+ & 20 & 326 & 60 & 58 & 58 & 42 & 156 \\
+\midrule
+\multirow{4}{*}{Skin smoothing (box r)} & 1 & 329 & 60 & 59 & 59 & \fail{8} & 169 \\
+ & 2 & 328 & 60 & 59 & 59 & \fail{0} & 160 \\
+ & 4 & 328 & 60 & 59 & 59 & \fail{0} & 164 \\
+ & 8 & 329 & 60 & 59 & 59 & \fail{0} & 165 \\
+\midrule
+\multirow{4}{*}{Sharpening (unsharp)} & 50\,\% & 327 & 57 & 57 & 57 & 54 & 157 \\
+ & 100\,\% & 326 & 53 & 52 & 52 & 53 & 150 \\
+ & 150\,\% & 324 & 48 & 48 & 48 & 48 & 144 \\
+ & 200\,\% & 325 & 44 & 44 & 44 & 44 & 144 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 11k Hands originals ($1600{\times}1200$) are too coarse for fingerprints. Over 238
+sampled photos, the pipeline outlined 1{,}148 fingertips, but none passed the ridge check,
+so no normalised fingerprint crop was produced. The fingerprint stage was therefore
+measured on the 6-subject (18 fixed source windows) Hu\&Zhou contactless set, where the
+clean median ridge period is about 12\,px (Tab.~\ref{tab:ridge}). NFIQ\,2 was measured on
+24 optical 500\,PPI scans (Tab.~\ref{tab:nfiq}).
+
+\begin{table}[H]
+\centering\small
+\caption{Ridge-pattern survival on contactless fingerprints without enhancement: number of
+the 18 fixed source windows that still match the clean image at each tested level.}
+\label{tab:ridge}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Degradation & Tested levels & Matched windows (of 18) & Works up to \\
+\midrule
+Gaussian blur $\sigma$ (px) & 1, 2, 3, 4, 5, 6 & 18, 18, 14, 1, 0, 0 & $\sigma = 3$ \\
+Downscaling & 0.75, 0.5, 0.25, 0.125, 0.0625 & 18, 18, 18, 0, 0 & $\times 0.25$ \\
+JPEG quality & 70, 50, 30, 20, 10 & 18, 18, 18, 18, 18 & all tested \\
+Skin smoothing (bilateral $\sigma$) & 4, 8, 16, 32 & 18, 18, 18, 18 & all tested \\
+Sharpening (unsharp \%) & 50, 100, 200, 400 & 18, 18, 18, 18 & all tested \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{NFIQ\,2 on 24 optical 500\,PPI scans.}
+\label{tab:nfiq}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & Scored & Median score \\
+\midrule
+Original & 24/24 & 70.5 \\
+Gaussian blur $\sigma = 2$\,px & 24/24 & 62.5 \\
+Gaussian blur $\sigma = 4$\,px & 0/24 & -- \\
+Half resolution & 24/24 & 73.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Usability thresholds: strongest tested level at which each stage still works
+($\geq$50\,\%). ``$>$'' = never failed in the tested range. The stage that fails first is in red.}
+\label{tab:thr}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}lccccX@{}}
+\toprule
+Degradation & Detection & Side & Palm/back & Palm ROI ready & Fingerprint ridges / NFIQ\,2 \\
+\midrule
+Hand size & $>$\,21\,px palm & $>$\,21\,px & $>$\,21\,px & 41\,px palm & \fail{fails at 330\,px palm (11k)};
+  needs $\geq$3\,px per ridge period \\
+Gaussian blur & $>$\,$\sigma$\,4 & $>$\,$\sigma$\,4 & $>$\,$\sigma$\,4 & \fail{$\sigma$\,0.5} & $\sigma$\,3 (period 12\,px); NFIQ $\sigma$\,2 \\
+JPEG & $>$\,q\,20 & $>$\,q\,20 & $>$\,q\,20 & $>$\,q\,20 (70\,\%) & $>$\,q\,10 \\
+Skin smoothing & $>$\,r\,8 & $>$\,r\,8 & $>$\,r\,8 & \fail{$<$\,r\,1} & $>$\,bilateral $\sigma$\,32 \\
+Sharpening & $>$\,200\,\% (73\,\%) & $>$\,200\,\% & $>$\,200\,\% & $>$\,200\,\% & $>$\,400\,\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Which stage fails first.} The fingerprint stage fails first. Even undegraded, a whole-hand
+photo with a 330\,px palm span gives no fingertip with resolvable ridges.
+Ridges survive down to about 3\,px per ridge period (scale 0.25 of a 12\,px period), and
+fail at 1.5\,px, which is below the Nyquist limit. With a typical adult ridge period of
+about 0.5\,mm, this means roughly $\geq$6\,px/mm ($\approx$150\,PPI) at the pad. Among the
+hand-level stages, the palm-sharpness gate fails next: it drops to 8\,\% already at blur
+$\sigma$\,=\,1 or the mildest skin smoothing. Detection and side classification are far more robust. They
+still work with a 21\,px palm span (88\,\% detected, 80\,\% side) and under every tested blur,
+JPEG level and smoothing level. Strong sharpening is the only degradation that hurts detection (73\,\% at
+200\,\%). JPEG down to q\,20 never broke any stage. Downscaling \emph{raised} palm readiness
+(48$\rightarrow$58), because a smaller image has a higher Laplacian variance, so this gate measures
+detail relative to the palm size, not absolute ridge detail.
+
+\subsection{Real scenes}
+
+On HaGRID\,v2 originals, the 128 held-out photos with the largest hands (median box short side
+479\,px) gave corroborated ridge spacing on 5 photos and an NFIQ\,2 score on 2. The 128
+representative photos (median 206\,px) gave 0 scores. A screen of 60{,}081 indexed images and
+controls across 16 local datasets kept 129 candidates for review. Only one real scene photo passed
+the strict check: an exposed fingertip pad next to a medal (a $102{\times}98$\,px pad in a $2000{\times}1328$
+photo, ridge period 7.3\,px, 66.5\,\% of the pad with supported texture). It scored NFIQ\,2 = 44 after lighting correction. In the
+same photo, engraved metal and fabric also show cross-scale periodic texture, and NFIQ\,2 scored
+2 of 3 non-finger controls (median 17). A score alone is therefore not evidence of a
+fingerprint, and the anatomical region has to be checked.
+
+\subsection{Enhancement: recovery or invented structure?}
+
+\begin{table}[H]
+\centering\small
+\caption{NFIQ\,2 on 12 held-out contactless subjects (parameters fixed on 38 dev subjects).}
+\label{tab:enh}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Processing & Scored (1/subj.) & Median & Scored (all captures) & Windows kept \\
+\midrule
+Unenhanced & 2/12 & 30 & 78/243 & 60/60 \\
+Lighting stack (shading + bilateral + CLAHE) & 9/12 & 30 & 220/243 & 60/60 \\
+Ridge-scale local contrast (RMS 40) & 12/12 & 32 & 243/243 & 1{,}214/1{,}215 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Enhancement mainly increases NFIQ\,2 \emph{coverage}, meaning how many crops the engine accepts at all
+(Tab.~\ref{tab:enh}). The scores themselves change little (median paired change +1 over 220 pairs). Across 24 filters on the
+degradation set (Tab.~\ref{tab:ridge} setup), no method moved the resolution threshold (0.25) or the
+JPEG threshold. Only the lighting stack and strong CLAHE moved the blur threshold from
+$\sigma$\,3 to 4\,px (9/18 and 13/18 windows). Non-local means made it worse
+($\sigma$\,2), and strong CLAHE collapsed under deep shadow (1/18). Sharpening before
+local contrast lowered the median NFIQ by 6 points on clean crops. Lanczos and FSRCNN
+super-resolution produce a new pixel grid without new capture detail, so we report them as
+visual previews and do not count them as recovery. For every method we re-check the fixed source windows, and a method that makes
+an unverified window periodic is flagged as \emph{possible new structure}. Lost
+ridges were never recovered. What enhancement does is make faint but present ridges
+measurable.
+
+Scale is a further limit. The nominal 10\,px ridge-period normalisation, checked on 15
+optical scans with known $\approx$500\,PPI, implied 312--438\,PPI (median error 22.8\,\%).
+Physical px/mm therefore needs a reference object in the plane of the hand.
+
+\section{Conclusion: what is realistically extractable}
+
+\begin{itemize}
+\item \textbf{Presence, position and side} of a hand can be obtained from almost any photo
+  where the palm spans $\gtrsim$20\,px, regardless of JPEG compression, blur or smoothing (97\,\% side
+  accuracy on clean 11k Hands, 80\,\% at a 21\,px palm). In cluttered scenes, detection itself is
+  the bottleneck (47\,\% recall on Open Images).
+\item \textbf{A palm ROI suitable for crop review} needs a palm span of $\geq$\,24--41\,px and an image
+  that has not been blurred or skin-smoothed. A single $\sigma$\,=\,1 blur, or the mildest beauty filter,
+  removes it.
+\item \textbf{Fingerprint ridge detail} needs about $\geq$3\,px per ridge period ($\approx$6\,px/mm),
+  blur below roughly a quarter of the ridge period, and a frontal, unoccluded pad. Ordinary photos
+  almost never meet these conditions (2 of 128 large-hand HaGRID photos, 1 curated scene). JPEG and sharpening are
+  harmless to ridges. Blur and downscaling are what destroy them.
+\item \textbf{Limitations.} The program returns crops, quality measures and a usability verdict.
+  Reference matching (palm Competitive Code, fingerprint SourceAFIS) is not implemented, so the
+  verdict is a quality decision and not a measured identification rate. NFIQ\,2 scores on photos are
+  experimental, because the engine is calibrated for 500\,PPI contact prints.
+\end{itemize}
+
+\textbf{Reproduction.} \texttt{README.md} lists the commands. The command
+\texttt{python -m bio\_scanner <photo> -{}-nfiq2} runs the pipeline on one photo. The modules
+\texttt{benchmark}, \texttt{full\_11k}, \texttt{enhancement\_audit}, \texttt{nfiq2\_audit} and
+\texttt{contrast\_calibration} regenerate every table above into \texttt{results/*.json}.
+
+\textbf{Use of LLMs.} We used OpenAI Codex (GPT-6) for help with implementation, calibration
+experiments and tests, Gemma\,4 (e-INFRA CZ) to order the text-only facts in the web summary, and
+Claude Opus\,5.5 (Anthropic) to draft this document from saved numeric results, without sending
+any biometric images or personal data to any of them.
+
+{\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{mediapipe} F.~Zhang et al. MediaPipe Hands: On-device real-time hand tracking. arXiv:2006.10214, 2020. Model: Google MediaPipe Hand Landmarker.
+\bibitem{rtmpose} T.~Jiang et al. RTMPose: Real-time multi-person pose estimation based on MMPose. arXiv:2303.07399, 2023.
+\bibitem{opencv} G.~Bradski. The OpenCV library. Dr.\ Dobb's Journal of Software Tools, 2000.
+\bibitem{nfiq2} E.~Tabassi et al. NFIQ 2 -- NIST Fingerprint Image Quality. NIST IR 8382, 2021; software v2.3.0, \url{https://github.com/usnistgov/NFIQ2}.
+\bibitem{clahe} K.~Zuiderveld. Contrast limited adaptive histogram equalization. Graphics Gems IV, 1994.
+\bibitem{hong} L.~Hong, Y.~Wan, A.~Jain. Fingerprint image enhancement: algorithm and performance evaluation. IEEE TPAMI 20(8), 1998.
+\bibitem{bilateral} C.~Tomasi, R.~Manduchi. Bilateral filtering for gray and color images. ICCV, 1998.
+\bibitem{nlm} A.~Buades, B.~Coll, J.-M.~Morel. A non-local algorithm for image denoising. CVPR, 2005.
+\bibitem{fsrcnn} C.~Dong, C.\,C.~Loy, X.~Tang. Accelerating the super-resolution convolutional neural network. ECCV, 2016.
+\bibitem{afifi} M.~Afifi. 11K Hands: gender recognition and biometric identification using a large dataset of hand images. Multimedia Tools and Applications 78, 2019.
+\bibitem{openimages} A.~Kuznetsova et al. The Open Images Dataset V4. IJCV 128, 2020.
+\bibitem{hagrid} A.~Kapitanov et al. HaGRID -- HAnd Gesture Recognition Image Dataset. WACV, 2024.
+\bibitem{huzhou} W.~Zhou, J.~Hu et al. 2D and 3D fingerprint dataset. Dryad, doi:10.5061/dryad.612jm649q; Performance evaluation of large 3D fingerprint databases, Electronics Letters 50(15), 2014.
+\bibitem{cocowb} S.~Jin et al. Whole-body human pose estimation in the wild. ECCV, 2020.
+\bibitem{iitd} A.~Kumar. Incorporating cohort information for reliable palmprint authentication. ICVGIP, 2008 (IIT Delhi Touchless Palmprint DB v1.0).
+\end{thebibliography}}
+
+\end{document}
