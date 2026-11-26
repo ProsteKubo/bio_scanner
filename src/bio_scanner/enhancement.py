@@ -64,6 +64,20 @@ def histogram_stretch(pixels: np.ndarray) -> np.ndarray:
     return as_gray((pixels.astype(np.float32) - low) * (255 / (high - low)))
 
 
+CALIBRATED_RMS = 40
+
+
+def ridge_local_contrast(pixels: np.ndarray, period: float, target_rms: float = CALIBRATED_RMS) -> np.ndarray:
+    """Remove slow shading and scale existing detail over a few ridge periods."""
+    source = pixels.astype(np.float32)
+    sigma = max(1., 1.5 * period)
+    mean = cv2.GaussianBlur(source, (0, 0), sigma)
+    residual = source - mean
+    variance = cv2.GaussianBlur(residual * residual, (0, 0), sigma)
+    gain = np.minimum(target_rms / np.sqrt(variance + 4.), 10.)
+    return as_gray(128 + gain * residual)
+
+
 def global_equalization(pixels: np.ndarray) -> np.ndarray:
     return cv2.equalizeHist(pixels)
 

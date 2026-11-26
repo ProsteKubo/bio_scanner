@@ -10,7 +10,7 @@ from .enhancement import (
     bilateral_denoise, clahe, enhancement_model_path, fourier_lowpass, fsrcnn_upscale,
     gabor_orientation_bank, global_equalization, histogram_stretch, hong_phase_mask,
     lanczos_upscale, lighting_stages, median_denoise, morphological_contrast,
-    nonlocal_means_denoise, rat_threshold, ridge_frequency_bandpass, ridge_guided_preview,
+    nonlocal_means_denoise, rat_threshold, ridge_frequency_bandpass, ridge_guided_preview, ridge_local_contrast,
     unsharp_mask, wavelet_denoise,
 )
 from .nfiq2 import score as score_nfiq2
@@ -21,6 +21,7 @@ from .spectral import assess, axial_delta, measure
 MAX_ANALYSIS_SIDE = 768
 _METHOD_DETAILS = {
     "lighting-stack": ("Existing lighting correction", "Current pipeline"),
+    "ridge-local-contrast": ("Ridge-scale local contrast", "Local luminance normalization with bounded gain"),
     "histogram-stretch": ("Histogram stretch", "BIO_03 · slide 36"),
     "global-equalization": ("Global histogram equalization", "BIO_02 · slide 48"),
     "clahe-gentle": ("CLAHE · gentle", "BIO_02 · slide 50"),
@@ -53,8 +54,12 @@ def _candidate_ridge(quality: dict) -> tuple[float, float] | None:
     return None
 
 
-def _iter_variants(pixels: np.ndarray, ridge: tuple[float, float] | None):
+def _iter_variants(pixels: np.ndarray, ridge: tuple[float, float] | None, median_period: float | None = None):
     yield "lighting-stack", lighting_stages(pixels)["lighting_stack"], "same-scale"
+    if ridge:
+        yield "ridge-local-contrast", ridge_local_contrast(pixels, median_period or ridge[1]), "same-scale"
+    else:
+        yield "ridge-local-contrast", None, "needs-source-ridge"
     yield "histogram-stretch", histogram_stretch(pixels), "same-scale"
     yield "global-equalization", global_equalization(pixels), "same-scale"
     yield "clahe-gentle", clahe(pixels, 1.0, 4), "same-scale"
@@ -133,7 +138,7 @@ def _compare_variant(pixels: np.ndarray, reference: dict) -> dict:
             references += 1
             supported += patch["status"] == "supported"
             matched += preserves
-        if patch.get("status") != "supported" and changed["passed"]:
+        if not known_pattern and changed["passed"]:
             newly_periodic += 1
         metrics.append({
             "source_status": patch["status"],
@@ -181,11 +186,14 @@ def run_enhancement_study(
     enhancement_ppi, enhancement_scale_method = _nfiq_scale(
         baseline_nfiq, source_ppi, scale_method,
     )
-    if enhancement_ppi is not None:
-        enhancement_ppi *= scale
+    capture = baseline_nfiq.get("capture", "photo")
+    comparison_baseline = baseline_nfiq
+    if scale < 1 and enhancement_ppi is not None:
+        comparison_baseline = score_nfiq2(analysis_image, enhancement_ppi, enhancement_scale_method,
+                                          capture=capture, native_size=native_size)
 
     methods = []
-    for name, pixels, scale_kind in _iter_variants(gray, ridge):
+    for name, pixels, scale_kind in _iter_variants(gray, ridge, source_quality.get("supported_spacing_px", {}).get("median")):
         title, citation = _METHOD_DETAILS[name]
         if pixels is None:
             state = "unavailable" if scale_kind == "model-unavailable" else "not-applicable"
@@ -213,8 +221,9 @@ def run_enhancement_study(
                 "reason": "The output pixel grid differs; interpolated or generated samples are not source-scale evidence.",
             }
         if scale_kind == "same-scale":
-            if name == "lighting-stack" and scale == 1 and baseline_nfiq.get("lighting_corrected"):
-                record["nfiq2"] = baseline_nfiq["lighting_corrected"]
+            cached = {"lighting-stack": "lighting_corrected", "ridge-local-contrast": "local_contrast"}.get(name)
+            if scale == 1 and cached and baseline_nfiq.get(cached):
+                record["nfiq2"] = baseline_nfiq[cached]
             elif ridge is None:
                 record["nfiq2"] = {
                     "status": "not-scored", "reason": "No corroborated ridge spacing in the source crop.",
@@ -223,7 +232,7 @@ def run_enhancement_study(
                 record["nfiq2"] = {"status": "not-scored", "reason": "No valid source scale was available."}
             else:
                 record["nfiq2"] = score_nfiq2(
-                    Image.fromarray(pixels), enhancement_ppi, enhancement_scale_method,
+                    Image.fromarray(pixels), enhancement_ppi, enhancement_scale_method, capture=capture, native_size=native_size,
                 )
         elif scale_kind in ("resampled", "super-resolution"):
             record["nfiq2"] = {
@@ -239,7 +248,7 @@ def run_enhancement_study(
         "native_size_px": list(native_size),
         "analysis_scale": round(scale, 5),
         "source_quality": source_quality,
-        "source_nfiq2": baseline_nfiq,
+        "source_nfiq2": comparison_baseline,
         "method_count": len(methods),
         "methods": methods,
         "warning": (

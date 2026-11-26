@@ -721,13 +721,15 @@ function updateEnhancementSummary(study) {
   const sourceScore = nfiqScoreValue(study.source_nfiq2);
   const sameScale = study.methods.filter(method => method.status === "ready" && method.scale_kind === "same-scale");
   const scoredCount = sameScale.filter(method => nfiqScoreValue(method.nfiq2) !== null).length;
-  const rows = [["Unenhanced source", nfiqScoreText(study.source_nfiq2), "—"]];
+  const rows = [[study.analysis_scale < 1 ? "Unenhanced analysis raster" : "Unenhanced source", nfiqScoreText(study.source_nfiq2), "—", "—"]];
   for (const method of study.methods) {
     const score = nfiqScoreValue(method.nfiq2);
     const delta = sourceScore !== null && score !== null
       ? `${score - sourceScore > 0 ? "+" : ""}${number(score - sourceScore)}`
       : sourceScore === null && score !== null ? "Source unscored" : "—";
-    rows.push([method.label, nfiqScoreText(method.nfiq2, method.reason || method.status), delta]);
+    const check = method.comparison;
+    const retained = check?.source_reference_windows ? `${check.matched_source_windows}/${check.source_reference_windows}` : "—";
+    rows.push([method.label, nfiqScoreText(method.nfiq2, method.reason || method.status), delta, retained]);
   }
 
   const note = sourceScore === null
@@ -736,16 +738,22 @@ function updateEnhancementSummary(study) {
   const scoreDetails = element("details", undefined, "enhancement-score-details");
   scoreDetails.append(
     element("summary", `NFIQ 2 outcomes · ${scoredCount}/${sameScale.length} same-scale methods scored`),
-    table(["Processing", "NFIQ 2", "Δ vs source"], rows),
+    table(["Processing", "NFIQ 2", "Δ vs source", "Source windows retained"], rows),
   );
-  const link = element("a", "View all 21 methods and ridge-preservation checks");
+  const link = element("a", `View all ${study.method_count} methods and ridge-preservation checks`);
   link.href = "#enhancement-study-results";
   link.addEventListener("click", () => {
     const details = byId("enhancement-study-results");
     if (details) details.open = true;
   });
+  summary.append(element("h3", "Enhancement results for this crop"));
+  const calibrated = sameScale.find(method => method.id === "ridge-local-contrast");
+  if (calibrated) {
+    const check = calibrated.comparison;
+    summary.append(element("p", `Raw: ${nfiqScoreText(study.source_nfiq2)} · Ridge-scale local contrast: ${nfiqScoreText(calibrated.nfiq2)}. ` +
+      `${check.matched_source_windows}/${check.source_reference_windows} sampled source patterns retained.`));
+  }
   summary.append(
-    element("h3", "Enhancement results for this crop"),
     element("p", `${study.method_count} methods ran automatically and sequentially. NFIQ 2 is applied to every source-scale method when supported ridges and a valid scale are available; upscaling is not comparable.`),
     scoreDetails,
     element("p", note, "muted"),
@@ -771,6 +779,7 @@ function nfiqQuality(quality) {
   const readings = quality.lighting_corrected
     ? [["Unenhanced", quality], ["Lighting corrected", quality.lighting_corrected]]
     : [[null, quality]];
+  if (quality.local_contrast) readings.push(["Ridge-scale local contrast", quality.local_contrast]);
   for (const [label, reading] of readings) {
     const insufficientArea = reading.detail?.includes("FRFXLL_ERR_FB_TOO_SMALL_AREA");
     const value = reading.status === "scored" ? `${reading.score} / 100`
@@ -791,7 +800,7 @@ function nfiqQuality(quality) {
     panel.append(element("p", sizes.join(" · "), "muted"));
   }
   if (quality.scale_method === "ridge_spacing") {
-    panel.append(element("p", `Observed median spacing ${number(quality.ridge_spacing_px.median)} source px between ridges. Normalized to ${quality.nominal_ridge_period_px} px between ridges for scoring. Physical scale is unknown.`, "muted"));
+    panel.append(element("p", `Observed median spacing ${number(quality.ridge_spacing_px.median)} source px (middle 50%: ${number(quality.ridge_spacing_px.p25)}–${number(quality.ridge_spacing_px.p75)} px). Normalized to ${quality.nominal_ridge_period_px} px between ridges for scoring. Physical scale is unknown.`, "muted"));
   } else if (quality.source_ppi != null) {
     const method = {reference_line: "reference-line calibration", scan_metadata: "scan metadata",
       mediapipe_world_landmarks: "uncalibrated landmark estimate"}[quality.scale_method] || quality.scale_method;
@@ -1220,7 +1229,7 @@ function renderFingertipCrops(hand, recovered) {
   addGroup("Recovered candidates · review only", recovered, true);
   if (focusedRegion === undefined && focusedPartial === undefined) {
     const initial = choices.find(item => item.fingerprintName) ??
-      choices.find(({region}) => region.nfiq2?.status === "scored" || region.nfiq2?.lighting_corrected?.status === "scored") ??
+      choices.find(({region}) => region.nfiq2?.status === "scored" || region.nfiq2?.lighting_corrected?.status === "scored" || region.nfiq2?.local_contrast?.status === "scored") ??
       choices.find(item => !item.partial && item.region.preview) ??
       choices.find(item => item.partial) ?? choices[0];
     if (initial.partial) focusedPartial = initial.index;
@@ -1524,7 +1533,7 @@ function showImage(source, name) {
   enhancementHint.hidden = false;
   enhancementHint.textContent = featuredPhoto
     ? "This featured fingertip is analyzed automatically. NFIQ 2 score changes appear above; open the comparison below for all methods and ridge checks."
-    : "Choose Compare enhancements, then drag around one fingerprint area. The score summary appears above; expand the 21-method comparison below for previews and ridge checks.";
+    : "Choose Compare enhancements, then drag around one fingerprint area. The score summary appears above; expand the method comparison below for previews and ridge checks.";
   preview.hidden = byId("controls").hidden = byId("overlay-controls").hidden = false;
   byId("empty").hidden = true;
   analyze(undefined, false, Boolean(featuredPhoto));
@@ -1711,14 +1720,42 @@ function enhancementBenchmark() {
   const names = Object.keys(blur).sort((first, second) =>
     first === "raw" ? -1 : second === "raw" ? 1 : first.localeCompare(second));
   all.append(element("summary", `Thresholds for all ${names.length} methods`),
-    table(["Method", "Gaussian blur σ", "Smallest scale", "JPEG quality"],
+    table(["Method", "Gaussian blur σ", "Smallest scale", "JPEG quality", "Smoothing σ (intensity)", "Sharpening (%)"],
       names.map(name => [
         name.replaceAll("-", " "),
         blur[name].level == null ? "—" : `${number(blur[name].level)} px`,
         resolution[name]?.level == null ? "—" : `×${number(resolution[name].level)}`,
         jpeg[name]?.level == null ? "—" : `Q${jpeg[name].level}`,
+        audit.thresholds.skin_smoothing_sigma?.[name]?.level ?? "—",
+        audit.thresholds.unsharp_percent?.[name]?.level ?? "—",
       ])));
   section.append(lighting, all, element("p", audit.interpretation, "muted"));
+  for (const [methods, title] of [
+    [enhancementAuditReport.contrast_holdout, "Held-out subjects · first capture per subject"],
+    [enhancementAuditReport.contrast_all_captures, "Same held-out subjects · all available captures"],
+  ]) {
+    if (!methods) continue;
+    const rows = Object.entries(methods).map(([method, r]) => [
+      {raw: "Raw", lighting: "Lighting stack"}[method] || `Ridge-scale contrast (RMS ${method})`,
+      `${r.scored}/${r.crops}`, r.median_score ?? "—", `${r.matched}/${r.windows}`,
+    ]);
+    section.append(element("h4", title),
+      table(["Method", "Crops scored", "Median among scored", "Source windows retained"], rows));
+  }
+  const scale = enhancementAuditReport.optical_scale_check;
+  if (scale) section.append(element("p",
+    `On ${scale.comparable} held-out optical scans, the 10-pixel pitch assumption had a median absolute error of ${percent(scale.median_absolute_relative_error)} against scan DPI. Use a measured reference line for physical scale on photos.`, "muted"));
+  const sceneCases = enhancementAuditReport.contrast_scenes || [];
+  if (sceneCases.length) {
+    const details = element("details");
+    const outcome = reading => reading?.score ?? reading?.status ?? "No source support";
+    details.append(element("summary", "Registered scene crops and material controls"),
+      table(["Crop", "Raw", "Lighting stack", "Ridge-scale contrast"], sceneCases.map(row => [
+        row.sample || row.scene, outcome(row.methods.raw), outcome(row.methods.lighting),
+        outcome(Object.entries(row.methods).find(([key]) => Number.isFinite(Number(key)))?.[1]),
+      ])));
+    section.append(details);
+  }
   if (enhancementAuditReport.medal_controls) {
     const controls = enhancementAuditReport.medal_controls;
     section.append(element("p",

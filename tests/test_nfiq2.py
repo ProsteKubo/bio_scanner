@@ -72,7 +72,7 @@ class Nfiq2Tests(unittest.TestCase):
         rejection = "Filename,QualityScore,OptionalError\ninput,NA,Insufficient fingerprint area\n"
         success = "Filename,QualityScore,OptionalError\ninput,41,NA\n"
         bad = CompletedProcess([], 0, stdout=rejection)
-        run.side_effect = [bad, CompletedProcess([], 0, stdout=success), bad, bad]
+        run.side_effect = [bad, CompletedProcess([], 0, stdout=success), bad, bad, bad, bad]
         image = Image.new("L", (150, 150))
         spectral = {"supported_spacing_px": {"median": 5, "p25": 4.9, "p75": 5.1}, "supported_area_fraction": .2}
         result = score_photo(image, spectral)
@@ -82,11 +82,12 @@ class Nfiq2Tests(unittest.TestCase):
         self.assertEqual(result["lighting_corrected"]["input_size_px"], [300, 300])
         self.assertIsNone(result["source_ppi"])
         self.assertEqual(result["implied_source_ppi"], 250)
+        self.assertEqual(result["local_contrast"]["input_size_px"], [300, 300])
         measured = score_photo(image, spectral, 500, "reference_line")
         self.assertEqual(measured["status"], "rejected")
         self.assertEqual(measured["input_size_px"], [150, 150])
         self.assertEqual(measured["source_ppi"], 500)
-        self.assertEqual(run.call_count, 4)
+        self.assertEqual(run.call_count, 6)
 
     @patch("bio_scanner.nfiq_search.score")
     @patch("bio_scanner.nfiq_search.assess")

@@ -10,12 +10,19 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image
 
-from .enhancement import lighting_stages
+from .enhancement import lighting_stages, ridge_local_contrast
 
 TARGET_PPI = 500
 NOMINAL_RIDGE_PERIOD_PX = 10
 MAX_WIDTH_PX = 799
 MAX_HEIGHT_PX = 999
+
+
+def best_score(readings) -> int | None:
+    scores = (variant["score"] for row in readings
+              for variant in (row, row.get("lighting_corrected", {}), row.get("local_contrast", {}))
+              if variant.get("status") == "scored")
+    return max(scores, default=None)
 
 
 def score_photo(
@@ -36,6 +43,10 @@ def score_photo(
         luminance = np.asarray(image.convert("L"))
         corrected = Image.fromarray(lighting_stages(luminance)["lighting_stack"])
         raw["lighting_corrected"] = score(corrected, source_ppi, scale_method, native_size=native_size)
+        if spacing:
+            raster_period = spacing["median"] * image.width / (native_size or image.size)[0]
+            enhanced = Image.fromarray(ridge_local_contrast(luminance, raster_period))
+            raw["local_contrast"] = score(enhanced, source_ppi, scale_method, native_size=native_size)
     return raw
 
 

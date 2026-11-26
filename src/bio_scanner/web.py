@@ -175,6 +175,13 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 for dataset in SAMPLE_DATASETS
             }
             apply_dataset_showcase(app.state.samples, report.with_name("dataset-showcase.json"))
+            scene_report = report.with_name("contrast-scenes.json")
+            app.state.contrast_scenes = json.loads(scene_report.read_text()) if scene_report.is_file() else []
+            for case in app.state.contrast_scenes:
+                if case["scene"] == "HaGRID":
+                    sample = app.state.samples.get("hagrid-v2", {}).get(case["sample"])
+                    if sample is not None:
+                        sample.setdefault("texture_crop", case["rectangle"])
             yield
         finally:
             if detector is None:
@@ -274,11 +281,24 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
         return FileResponse(path, media_type="application/json")
 
     @app.get("/api/benchmark/enhancement")
-    def enhancement_benchmark() -> FileResponse:
+    def enhancement_benchmark() -> dict:
         path = report.with_name("enhancement-audit.json")
         if not path.is_file():
             raise HTTPException(404, "Enhancement audit has not been run.")
-        return FileResponse(path, media_type="application/json")
+        payload = json.loads(path.read_text())
+        payload["contrast_scenes"] = app.state.contrast_scenes
+        holdout = report.with_name("contrast-holdout.json")
+        if holdout.is_file():
+            payload["contrast_holdout"] = json.loads(holdout.read_text())["methods"]
+        repeated = report.with_name("contrast-holdout-all.json")
+        if repeated.is_file():
+            captures = json.loads(repeated.read_text())
+            payload["contrast_all_captures"] = captures["methods"]
+        scale_check = report.with_name("contrast-scale-check.json")
+        if scale_check.is_file():
+            scale = json.loads(scale_check.read_text())
+            payload["optical_scale_check"] = {k: scale[k] for k in ("comparable", "median_absolute_relative_error")}
+        return payload
 
     @app.get("/api/benchmark/texture")
     def texture_benchmark() -> FileResponse:

@@ -44,6 +44,8 @@ def audit(root: Path) -> dict:
         record(f"{group} · unenhanced", sample, result, **fields)
         if corrected := result.get("lighting_corrected"):
             record(f"{group} · lighting corrected", sample, corrected, **fields)
+        if enhanced := result.get("local_contrast"):
+            record(f"{group} · ridge-scale local contrast", sample, enhanced, **fields)
 
     for sample in references:
         image = load_image(root / REFERENCE / sample["file"]).convert("L")

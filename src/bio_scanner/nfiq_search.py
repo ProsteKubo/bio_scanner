@@ -7,7 +7,7 @@ from threading import Event
 import numpy as np
 from PIL import Image
 
-from .enhancement import lighting_stages
+from .enhancement import lighting_stages, ridge_local_contrast
 from .nfiq2 import NOMINAL_RIDGE_PERIOD_PX, TARGET_PPI, score, scoring_raster
 from .regions import encode_preview, resample
 from .spectral import assess
@@ -127,6 +127,9 @@ def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
         trials = [("Unenhanced", raw, NOMINAL_RIDGE_PERIOD_PX)]
         if corrected is not None:
             trials.append(("Lighting corrected", corrected, NOMINAL_RIDGE_PERIOD_PX))
+            if reading:
+                enhanced = Image.fromarray(ridge_local_contrast(np.asarray(raw), reading["median"]))
+                trials.append(("Ridge-scale local contrast", enhanced, NOMINAL_RIDGE_PERIOD_PX))
             if not measured and name in PITCH_CROPS:
                 trials.extend(("Lighting corrected", corrected, pitch) for pitch in (8, 12))
         for processing, raster, pitch in trials:

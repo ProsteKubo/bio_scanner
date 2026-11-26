@@ -6,6 +6,7 @@ from collections import defaultdict
 from io import BytesIO
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -23,6 +24,8 @@ DEGRADATIONS = {
     "blur_sigma_px": (1., 2., 3., 4., 5., 6.),
     "resolution_scale": (.75, .5, .25, .125, .0625),
     "jpeg_quality": (70, 50, 30, 20, 10),
+    "skin_smoothing_sigma": (4, 8, 16, 32),
+    "unsharp_percent": (50, 100, 200, 400),
     "illumination": ("shadow", "warm", "deep_shadow", "glare"),
 }
 MATCH_THRESHOLD = .5
@@ -45,6 +48,11 @@ def _degraded_crops(image: Image.Image, sample_index: int):
         encoded.seek(0)
         with Image.open(encoded) as compressed:
             yield "jpeg_quality", quality, gray(compressed)
+    source = gray(image)
+    for sigma in DEGRADATIONS["skin_smoothing_sigma"]:
+        yield "skin_smoothing_sigma", sigma, cv2.bilateralFilter(source, 9, sigma, 4.)
+    for amount in DEGRADATIONS["unsharp_percent"]:
+        yield "unsharp_percent", amount, gray(image.filter(ImageFilter.UnsharpMask(2, amount, 0)))
     rgb = np.asarray(image.convert("RGB"))
     for condition in DEGRADATIONS["illumination"]:
         changed = simulate_light(rgb, condition, 41 + sample_index)

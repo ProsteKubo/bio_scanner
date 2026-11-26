@@ -14,6 +14,7 @@ from .benchmark import samples_in
 from .detection import DEFAULT_PROFILE, MediaPipeDetector, model_path
 from .evaluate_hagrid import compare_boxes
 from .hand_pose import HandPoseRefiner, pose_model_path
+from .nfiq2 import best_score
 from .pipeline import analyze_image, load_image
 
 
@@ -40,8 +41,7 @@ def review(job: tuple[Path, dict]) -> dict:
         "matched": len(sample["boxes"]) - len(missed), "missed": len(missed), "unmatched": len(extra),
         "images_with_fingerprint_export": int(any(hand["fingerprint_inputs"] for hand in hands)),
         "images_with_ridge_spacing": int(any("ridge_spacing_px" in row for row in quality)),
-        "images_with_nfiq_score": int(any(row["status"] == "scored" or
-                                         row.get("lighting_corrected", {}).get("status") == "scored" for row in quality)),
+        "images_with_nfiq_score": int(best_score(quality) is not None),
     }
 
 

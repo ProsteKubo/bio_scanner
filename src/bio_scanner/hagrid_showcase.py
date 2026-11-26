@@ -14,7 +14,7 @@ import numpy as np
 
 from .hagrid_native_audit import init_worker
 from . import hagrid_native_audit as scanner
-from .nfiq2 import score_photo
+from .nfiq2 import best_score, score_photo
 from .pipeline import analyze_image, image_area, load_image
 from .spectral import SIZES, assess, measure
 
@@ -27,7 +27,7 @@ GESTURE_FINGERS = {
 }
 
 
-def write_report(path: Path, report: dict) -> None:
+def write_report(path: Path, report: dict | list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(report, separators=(",", ":")) + "\n")
@@ -114,11 +114,6 @@ def shortlist(screened: list[dict], per_gesture: int, audit_path: Path) -> dict:
             if row["images_with_nfiq_score"] or row["images_with_fingerprint_export"]:
                 selected.setdefault(row["sample"], None)
     return selected
-
-
-def best_score(readings) -> int | None:
-    return max((row["score"] for reading in readings for row in (reading, reading.get("lighting_corrected", {}))
-                if row.get("status") == "scored"), default=None)
 
 
 def verify(job) -> dict:

@@ -14,8 +14,8 @@ from PIL import Image
 
 from . import hagrid_native_audit as scanner
 from .benchmark import samples_in
-from .hagrid_showcase import best_score, jobs as hagrid_jobs, window_specs, write_report
-from .nfiq2 import scan_ppi, score, score_photo
+from .hagrid_showcase import jobs as hagrid_jobs, window_specs, write_report
+from .nfiq2 import best_score, scan_ppi, score, score_photo
 from .partial_fingers import foreground
 from .pipeline import analyze_image, image_area, load_image
 from .spectral import assess, measure
