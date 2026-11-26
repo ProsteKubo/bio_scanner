@@ -3,7 +3,7 @@
   "model": "gemma4",
   "highlights": [
     "Open Images hand recall · 46.6% (116/249 annotated hands)",
-    "1 scene photo passed the showcase screen · Medal fingertip 44/100 (experimental NFIQ 2)",
+    "Medal fingertip 44/100 (experimental NFIQ 2)",
     "Controlled contactless crops scored by NFIQ 2 · 5/24 before lighting correction, 22/24 after"
   ],
   "sections": [
@@ -18,7 +18,6 @@
     {
       "title": "Fingertip ridge detail",
       "facts": [
-        "The showcase screen covered 60,081 indexed images and controls across 16 local datasets, then reviewed 129 candidates. The strict showcase retained 1 scene photo.",
         "The selected scene fingertip on the medal photo returned an experimental NFIQ 2 score of 44/100 after lighting correction.",
         "On HaGRID, experimental scores were returned for 2 of 128 held-out photos with the largest annotated hands and 0 of 128 representative photos. The median hand box short sides were 478.5 and 206 source pixels, respectively."
       ]

@@ -10,9 +10,18 @@
 <body>
   <header class="top">
     <div><span class="brand">BIO Scanner</span><span class="subtitle">Hand image analysis</span></div>
-    <a href="#benchmark" id="benchmark-link">Benchmark ↓</a>
+    <nav class="pages" aria-label="Sample sets">
+      <a href="/" id="page-wild">Photos in the wild</a>
+      <a href="/controlled" id="page-controlled">Controlled captures</a>
+      <a href="#benchmark" id="benchmark-link">Benchmark ↓</a>
+    </nav>
   </header>
   <main>
+    <p class="panel section-note" id="controlled-note" hidden>
+      <strong>Controlled captures.</strong> Contactless fingerprint references and lighting comparisons were taken
+      for fingerprint work, so they are not representative of photos in the wild. Use them to check whether the
+      scanner finds fingerprints at all when the photo is good.
+    </p>
     <section class="panel study-summary" id="study-summary" aria-labelledby="study-summary-title" hidden>
       <h2 id="study-summary-title">Results summary</h2>
       <ul id="study-summary-highlights"></ul>

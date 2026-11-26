@@ -69,6 +69,10 @@ let nfiqReport;
 let hagridNativeReport;
 let localHandReport;
 let currentSample;
+let currentDataset;
+const section = location.pathname.replace(/\/+$/, "") === "/controlled" ? "controlled" : "wild";
+byId(section === "controlled" ? "page-controlled" : "page-wild").setAttribute("aria-current", "page");
+byId("controlled-note").hidden = section !== "controlled";
 let file;
 let previewUrl;
 let photoRequest;
@@ -824,8 +828,7 @@ function nfiqQuality(quality) {
 }
 
 function opticalReference() {
-  return currentSample?.showcase?.kind === "optical" ||
-    (dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan");
+  return dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan";
 }
 
 function searchResults(panel, result, job) {
@@ -1435,7 +1438,7 @@ function profileHint() {
   byId("profile-info").textContent = settings[profile.value];
 }
 
-async function analyze(rectangle, rotateOnMiss = false, inspectFeaturedPhoto = false) {
+async function analyze(rectangle, rotateOnMiss = false) {
   if (!file) return;
   resetCropSearches();
   padRequest?.abort();
@@ -1484,10 +1487,12 @@ async function analyze(rectangle, rotateOnMiss = false, inspectFeaturedPhoto = f
     analysis.hidden = false;
     renderStages();
     renderOverlay();
-    const featuredCrop = inspectFeaturedPhoto && currentSample?.showcase?.kind === "photo"
-      ? currentSample.texture_crop : undefined;
-    if (featuredCrop && !cropSearchJobs.get(selectedCandidateRecord)) await inspectSelectedPad(featuredCrop);
     if (scanRequest !== controller) return;
+    if (currentSample && catalog?.[currentDataset]?.fingerprints === false) {
+      // No photo in this dataset shows a fingerprint, so skip the NFIQ 2 crop search.
+      status.textContent += " · hand detection only, fingertip analysis skipped";
+      return;
+    }
     queueFingertipSearches();
   } catch (error) {
     if (error.name !== "AbortError" && scanRequest === controller) status.textContent = "Could not analyze the image.";
@@ -1548,9 +1553,6 @@ async function inspectSelectedPad(rectangle, fallbackPpi) {
     status.textContent = payload.enhancement_study
       ? `Enhancement comparison complete · ${payload.enhancement_study.method_count} methods · scores above, previews below`
       : result && !result.hands.length ? "No hands detected · selected texture inspected" : "Selected texture inspected";
-    if (currentSample?.showcase?.kind === "photo") {
-      byId("inspect-sample").textContent = "Re-run featured comparison";
-    }
     analysis.hidden = false;
     renderStages();
     renderOverlay();
@@ -1577,18 +1579,13 @@ function showImage(source, name) {
   tipToggle.querySelector("span").textContent = currentSample?.projected_keypoints ? "Projected tips" : "Reference tips";
   const inspectSample = byId("inspect-sample");
   inspectSample.hidden = !currentSample?.texture_crop && !opticalReference();
-  inspectSample.textContent = opticalReference() ? "Score optical reference"
-    : currentSample?.showcase?.kind === "photo" ? "Compare featured fingertip"
-      : currentSample?.showcase ? "Inspect showcase fingertip" : "Inspect reference crop";
-  const featuredPhoto = currentSample?.showcase?.kind === "photo" && currentSample?.texture_crop;
+  inspectSample.textContent = opticalReference() ? "Score optical reference" : "Inspect reference crop";
   const enhancementHint = byId("enhancement-hint");
   enhancementHint.hidden = false;
-  enhancementHint.textContent = featuredPhoto
-    ? "This featured fingertip is analyzed automatically. NFIQ 2 score changes appear above; open the comparison below for all methods and ridge checks."
-    : "Choose Analyze texture, then drag around one fingerprint area. The score summary appears above; expand the method comparison below for previews and ridge checks.";
+  enhancementHint.textContent = "Choose Analyze texture, then drag around one fingerprint area. The score summary appears above; expand the method comparison below for previews and ridge checks.";
   preview.hidden = byId("controls").hidden = byId("overlay-controls").hidden = false;
   byId("empty").hidden = true;
-  analyze(undefined, false, Boolean(featuredPhoto));
+  analyze();
 }
 
 function sampleLabel(item) {
@@ -1609,10 +1606,8 @@ function options(select, entries) {
 function updateSamples(id) {
   const items = catalog[dataset.value].samples;
   const [split, category, selection] = group.value.split(":");
-  const filtered = group.value === "showcase"
-    ? items.filter(item => item.showcase).sort((a, b) => a.showcase.rank - b.showcase.rank)
-    : items.filter(item => (!split || item.split === split) &&
-      (!category || item.group === category || item.view === category) && (!selection || item.selection === selection));
+  const filtered = items.filter(item => (!split || item.split === split) &&
+    (!category || item.group === category || item.view === category) && (!selection || item.selection === selection));
   options(sample, filtered.map(item => [item.id, sampleLabel(item)]));
   if (id && filtered.some(item => item.id === id)) sample.value = id;
   byId("previous").disabled = byId("next").disabled = filtered.length < 2;
@@ -1621,13 +1616,7 @@ function updateSamples(id) {
 function selectDataset(id, requestedFilter) {
   const items = catalog[dataset.value].samples;
   const filters = new Map([["", "All samples"]]);
-  const showcaseCount = items.filter(item => item.showcase).length;
-  if (showcaseCount && dataset.value !== "showcase") filters.set("showcase", `Showcase · ${showcaseCount} selected`);
   for (const item of items) {
-    if (dataset.value === "showcase") {
-      filters.set(`:${item.group}`, item.group);
-      continue;
-    }
     const split = item.split || "";
     if (split) filters.set(split, split === "holdout" ? "Held-out" : "Development");
     const category = item.group || item.view;
@@ -1639,7 +1628,7 @@ function selectDataset(id, requestedFilter) {
   options(group, [...filters]);
   byId("group-control").hidden = filters.size === 1;
   if (filters.has(requestedFilter)) group.value = requestedFilter;
-  else if (!id && dataset.value !== "showcase" && filters.has("holdout")) group.value = "holdout";
+  else if (!id && filters.has("holdout")) group.value = "holdout";
   updateSamples(id);
   loadSample();
 }
@@ -1664,10 +1653,11 @@ async function loadSample() {
     const source = await response.blob();
     if (controller.signal.aborted) return;
     currentSample = item;
+    currentDataset = datasetName;
     photo.value = "";
-    const evidence = item.showcase && (item.showcase.kind === "optical" ? `Optical reference · NFIQ 2 ${number(item.showcase.nfiq)}/100`
-      : `Showcase · ${percent(item.showcase.ridge_support)} ridge support in the selected area`);
-    const info = [evidence, item.split === "holdout" ? "Held-out" : item.split,
+    const handsOnly = catalog[datasetName].fingerprints === false
+      ? "Hand detection showcase · no visible fingerprints, so fingertip analysis is skipped" : null;
+    const info = [handsOnly, item.split === "holdout" ? "Held-out" : item.split,
       item.boxes ? `${item.boxes.length} annotated hands` : null, item.view && displayView(item.view)]
       .filter(Boolean).join(" · ");
     byId("sample-info").textContent = info;
@@ -1681,7 +1671,7 @@ async function loadSample() {
     version.hidden = !paired;
     if (paired) {
       const link = version.querySelector("a");
-      link.href = `/?${new URLSearchParams({dataset: alternate, sample: pairedId})}`;
+      link.href = `${location.pathname}?${new URLSearchParams({dataset: alternate, sample: pairedId})}`;
       link.textContent = item.paired_id
         ? (item.texture_crop ? "Open native camera frame" : "Open paired normalized palm")
         : (datasetName.endsWith("-native") ? "Open benchmark-size copy" : "Open higher-resolution copy");
@@ -1689,8 +1679,7 @@ async function loadSample() {
     const url = new URL(location.href);
     url.searchParams.set("dataset", datasetName);
     url.searchParams.set("sample", item.id);
-    if (group.value === "showcase") url.searchParams.set("filter", "showcase");
-    else url.searchParams.delete("filter");
+    url.searchParams.delete("filter");
     history.replaceState(null, "", url);
     showImage(source, sampleLabel(item));
   } catch (error) {
@@ -1848,22 +1837,19 @@ function renderBenchmark() {
   );
   if (localHandReport) {
     const iitd = localHandReport.summary["iitd-palmprint"];
-    const onehand = localHandReport.summary.onehand10k;
     const part = element("section", undefined, "benchmark-section");
     const count = (value, total) => `${value}/${total} (${percent(total ? value / total : null)})`;
-    part.append(element("h3", "IITD Palmprint and OneHand10K"));
-    if (iitd.decode_errors || onehand.decode_errors) {
-      part.append(element("p", `Scored decodable images. Decode errors · IITD ${iitd.decode_errors} · OneHand10K ${onehand.decode_errors}.`, "muted"));
+    part.append(element("h3", "IITD Touchless Palmprint"));
+    if (iitd.decode_errors) {
+      part.append(element("p", `Scored decodable images. Decode errors · ${iitd.decode_errors}.`, "muted"));
     }
     part.append(table(["Dataset and measure", "Result"], [
         ["IITD · Camera frames with a detected hand", count(iitd.hand_detected, iitd.images)],
         ["IITD · Camera frames with a ready palm crop", count(iitd.palm_ready, iitd.images)],
         ["IITD · Handedness agrees with the archive label", count(iitd.side_correct, iitd.hand_detected)],
         ["IITD · Camera frames with a fingerprint PNG", count(iitd.images_with_fingerprint_pngs, iitd.images)],
-        ["OneHand10K · Test boxes matched at IoU ≥ 0.5", count(onehand.matched, onehand.mask_boxes)],
-        ["OneHand10K · Labeled tips localized within 12 px", count(onehand.landmarks_within_12px, onehand.visible_tips)],
       ]),
-      element("p", `IITD texture uses one paired capture per labeled palm (${iitd.paired_images} camera frames). Its normalized crops cover the center of the palm. OneHand10K fingertip accuracy includes misses.`, "muted"),
+      element("p", `IITD texture uses one paired capture per labeled palm (${iitd.paired_images} camera frames). Its normalized crops cover the center of the palm.`, "muted"),
       table(["IITD region", "Regions tested", "Tentative signal", "Cross-scale signal", "Mapped support"],
         [["Detected palm on camera frame", iitd.native_palm],
           ["Dataset-provided normalized palm", iitd.normalized_palm],
@@ -2294,12 +2280,18 @@ async function startPage() {
     if (report) renderBenchmark();
   }).catch(() => {});
   try {
-    const response = await fetch("/api/samples");
+    const response = await fetch(`/api/samples?section=${section}`);
     if (!response.ok) return;
     catalog = await response.json();
     const entries = Object.entries(catalog).map(([key, value]) => [key, `${value.name} · ${value.samples.length}`]);
     if (!entries.length) return;
-    options(dataset, entries);
+    const categories = new Map();
+    for (const [key, label] of entries) {
+      const name = catalog[key].category;
+      if (!categories.has(name)) categories.set(name, Object.assign(document.createElement("optgroup"), {label: name}));
+      categories.get(name).append(new Option(label, key));
+    }
+    dataset.replaceChildren(...categories.values());
     byId("sample-picker").hidden = false;
     const query = new URLSearchParams(location.search);
     const requested = query.get("dataset");

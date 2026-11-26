@@ -1,4 +1,4 @@
-"""Index the local IITD and OneHand10K releases and audit the scanner on their labels."""
+"""Index the local IITD Touchless Palmprint release and audit the scanner on its labels."""
 
 import argparse
 import json
@@ -15,7 +15,6 @@ from PIL import Image
 from .benchmark import samples_in
 from .detection import DEFAULT_PROFILE, MediaPipeDetector, model_path
 from .enhancement import lighting_readout
-from .evaluate_hagrid import iou
 from .hand_pose import HandPoseRefiner, pose_model_path
 from .pipeline import InvalidImage, image_area, load_image, screen_candidates
 from .regions import detail
@@ -23,8 +22,6 @@ from .spectral import assess
 
 
 IITD = "iitd-palmprint"
-ONEHAND = "onehand10k"
-TIP_INDICES = (4, 8, 12, 16, 20)
 SEED = 41
 
 
@@ -65,40 +62,12 @@ def iitd_manifest(folder: Path) -> list[dict]:
     return originals + normalized
 
 
-def onehand_manifest(folder: Path) -> list[dict]:
-    samples = []
-    for source_split, split in (("test", "holdout"), ("train", "development")):
-        partition = folder / "256" / source_split
-        images = sorted((partition / "imgs").glob("*.jpg"), key=lambda path: int(path.stem))
-        if not images:
-            raise ValueError(f"OneHand10K has no images under {partition / 'imgs'}.")
-        for photo in images:
-            with Image.open(partition / "masks" / f"{photo.stem}.png") as mask:
-                binary = mask.convert("L").point(lambda value: 255 if value >= 128 else 0)
-                bounds = binary.getbbox()
-            points = json.loads((partition / "json" / f"{photo.stem}.json").read_text())
-            if len(points) != 21 or binary.size != (256, 256):
-                raise ValueError(f"Unexpected OneHand10K annotation format for {photo}.")
-            boxes = []
-            if bounds:
-                x0, y0, x1, y1 = bounds
-                boxes = [[x0 / 256, y0 / 256, (x1 - x0) / 256, (y1 - y0) / 256]]
-            samples.append({
-                "id": f"{source_split}-{photo.stem}", "file": str(photo.relative_to(folder)),
-                "label": f"{source_split.title()} · {photo.stem}", "split": split, "boxes": boxes,
-                "keypoints": [{"points": [[round(x, 3), round(y, 3), int(0 <= x < 256 and 0 <= y < 256) * 2]
-                                          for x, y in points]}],
-            })
-    return samples
-
-
 def index_datasets(root: Path) -> None:
-    for dataset, title, build in ((IITD, "IIT Delhi Palmprint Image Database V1.0", iitd_manifest),
-                                  (ONEHAND, "OneHand10K 256 × 256 copy", onehand_manifest)):
-        folder = root / dataset
-        samples = build(folder)
-        write_json(folder / "manifest.json", {"source": title, "seed": SEED, "samples": samples})
-        print(f"{dataset}: indexed {len(samples)} images", flush=True)
+    folder = root / IITD
+    samples = iitd_manifest(folder)
+    write_json(folder / "manifest.json", {"source": "IIT Delhi Palmprint Image Database V1.0", "seed": SEED,
+                                          "samples": samples})
+    print(f"{IITD}: indexed {len(samples)} images", flush=True)
 
 
 def worker_init() -> None:
@@ -106,36 +75,6 @@ def worker_init() -> None:
     detector = MediaPipeDetector.for_profile(model_path(), DEFAULT_PROFILE)
     pose = HandPoseRefiner(pose_model_path())
     cv2.setNumThreads(1)
-
-
-def matched_hand(hands: list[dict], image: Image.Image, expected: list[float]):
-    compared = []
-    for hand in hands:
-        box = hand["box"]
-        predicted = (box["x"] / image.width, box["y"] / image.height,
-                     box["width"] / image.width, box["height"] / image.height)
-        compared.append((iou(expected, predicted), hand))
-    overlap, hand = max(compared, key=lambda item: item[0], default=(0., None))
-    return round(overlap, 4), hand if overlap >= .5 else None
-
-
-def score_onehand(image: Image.Image, entry: dict, hands: list[dict]) -> dict:
-    overlap, hand = matched_hand(hands, image, entry["boxes"][0]) if entry["boxes"] else (0., None)
-    fingertips = entry["keypoints"][0]["points"]
-    expected = [i for i in TIP_INDICES if fingertips[i][2]]
-    errors, outlined = [], []
-    if hand:
-        tips = [region for region in hand["regions"] if region["kind"] == "fingertip"]
-        for index in expected:
-            target = np.array(fingertips[index][:2])
-            point = hand["landmarks"][index]
-            errors.append(round(float(np.linalg.norm(target - [point["x"], point["y"]])), 3))
-            finger = (index - 4) // 4
-            if finger < len(tips) and tips[finger]["location"] == "outlined":
-                pos = tips[finger]["tip_position"]
-                outlined.append(round(float(np.linalg.norm(target - [pos["x"], pos["y"]])), 3))
-    return {"mask_available": bool(entry["boxes"]), "box_iou": overlap, "matched": hand is not None,
-            "visible_tips": len(expected), "landmark_tip_errors_px": errors, "outlined_tip_errors_px": outlined}
 
 
 def region_readout(image: Image.Image, region: dict | None) -> dict | None:
@@ -199,7 +138,7 @@ def evaluate_batch(batch):
             rows.append((dataset, entry["id"], {"decode_error": str(exc.__cause__ or exc)}))
             continue
         hands = screen_candidates(detector.detect(image), image, image_area(image, None), False, False, pose)
-        sample = score_iitd(image, entry, hands, pair_path) if dataset == IITD else score_onehand(image, entry, hands)
+        sample = score_iitd(image, entry, hands, pair_path)
         rows.append((dataset, entry["id"], {"size": image.size, "detections": len(hands), **sample}))
     return rows
 
@@ -218,14 +157,10 @@ def spectral_summary(samples: list[dict]) -> dict:
 
 def summarize(data: dict) -> dict:
     iitd = [sample for sample in data[IITD].values() if "decode_error" not in sample]
-    onehand = [sample for sample in data[ONEHAND].values() if "decode_error" not in sample]
     iitd_errors = len(data[IITD]) - len(iitd)
-    onehand_errors = len(data[ONEHAND]) - len(onehand)
     paired = [sample["texture"] for sample in iitd if "texture" in sample]
     hand_fields = ("hand_detected", "side_correct", "palmar", "palm_ready", "outlines", "large_outlines")
     hand_counts = {field: sum(sample[field] for sample in iitd) for field in hand_fields}
-    tip_errors = [error for sample in onehand for error in sample["landmark_tip_errors_px"]]
-    outline_errors = [error for sample in onehand for error in sample["outlined_tip_errors_px"]]
     return {
         IITD: {"images": len(iitd), "decode_errors": iitd_errors, "sizes": size_histogram(iitd), **hand_counts,
                "images_with_fingerprint_pngs": sum(bool(sample["fingerprint_pngs"]) for sample in iitd),
@@ -234,15 +169,6 @@ def summarize(data: dict) -> dict:
                "native_palm": spectral_summary([sample["native_palm"] for sample in paired if sample["native_palm"]]),
                "normalized_palm": spectral_summary([sample["normalized_palm"] for sample in paired if sample["normalized_palm"]]),
                "fingertips": spectral_summary([tip for sample in paired for tip in sample["fingertips"].values() if tip])},
-        ONEHAND: {"images": len(onehand), "decode_errors": onehand_errors, "sizes": size_histogram(onehand),
-                  "mask_boxes": sum(sample["mask_available"] for sample in onehand),
-                  "matched": sum(sample["matched"] for sample in onehand),
-                  "visible_tips": sum(sample["visible_tips"] for sample in onehand),
-                  "landmark_tips_compared": len(tip_errors), "outline_tips_compared": len(outline_errors),
-                  "landmarks_within_12px": sum(error <= 12 for error in tip_errors),
-                  "outlines_within_12px": sum(error <= 12 for error in outline_errors),
-                  "median_landmark_error_px": round(median(tip_errors), 2) if tip_errors else None,
-                  "median_outline_error_px": round(median(outline_errors), 2) if outline_errors else None},
     }
 
 
@@ -252,10 +178,8 @@ def size_histogram(records: list[dict]) -> dict:
 
 def audit(root: Path, workers: int, output: Path) -> None:
     iitd = samples_in(root, IITD)
-    all_onehand = samples_in(root, ONEHAND)
-    onehand = [entry for entry in all_onehand if entry["split"] == "holdout"]
-    if not iitd or not onehand:
-        raise ValueError("Index both releases before auditing.")
+    if not iitd:
+        raise ValueError("Index the IITD release before auditing.")
     indexes = {entry["id"]: entry for entry in iitd}
     originals = [entry for entry in iitd if entry["group"] == "Native camera frames"]
     # Select one capture per subject and side before scoring the detector or texture.
@@ -270,9 +194,8 @@ def audit(root: Path, workers: int, output: Path) -> None:
     paths = [(IITD, root / IITD / entry["file"], entry,
               root / IITD / indexes[entry["paired_id"]]["file"] if entry["id"] in paired_ids else None)
              for entry in originals]
-    paths.extend((ONEHAND, root / ONEHAND / entry["file"], entry, None) for entry in onehand)
     batches = [paths[index:index + 24] for index in range(0, len(paths), 24)]
-    data = {IITD: {}, ONEHAND: {}}
+    data = {IITD: {}}
     with ProcessPoolExecutor(max_workers=workers, initializer=worker_init) as pool:
         for index, results in enumerate(pool.map(evaluate_batch, batches), 1):
             for dataset, sample_id, result in results:
@@ -282,7 +205,6 @@ def audit(root: Path, workers: int, output: Path) -> None:
     summary = summarize(data)
     summary[IITD]["subjects"] = len({entry["subject"] for entry in originals})
     summary[IITD]["normalized_crops_in_archive"] = len(iitd) - len(originals)
-    summary[ONEHAND]["archive_images"] = len(all_onehand)
     write_json(output, {"profile": DEFAULT_PROFILE, "seed": SEED, "summary": summary, "images": data})
     print(json.dumps(summary, indent=2), flush=True)
 

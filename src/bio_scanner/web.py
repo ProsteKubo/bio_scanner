@@ -11,6 +11,7 @@ from typing import BinaryIO, Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from starlette.concurrency import run_in_threadpool
 
 from .benchmark import DATASETS, EXTRA_DATASETS, samples_in
@@ -24,14 +25,29 @@ from .pipeline import (
 
 
 STATIC = Path(__file__).with_name("static")
+WILD, HANDS_ONLY, DEGRADATION, CONTROLLED = (
+    "Photos in the wild", "Hand detection only · no fingerprints", "Assignment degradation tests",
+    "Controlled captures",
+)
+# Datasets in the sample picker. The main page shows photos taken in uncontrolled conditions;
+# /controlled holds captures made for fingerprint work, which only show what is possible on good
+# photos. COCO-WholeBody demonstrates hand finding but has no photo with a visible fingerprint,
+# so the automatic fingertip analysis is skipped there. FreiHAND (224 × 224) and OneHand10K
+# (256 × 256) are too small for fingerprints and are not offered.
 SAMPLE_DATASETS = {
-    "showcase": "Fingerprint showcase",
-    **DATASETS, **EXTRA_DATASETS,
-    "coco-hand": "COCO-WholeBody fingertips", "pad-audit": "Close-up hands",
-    "fingerprint-reference": "Controlled fingerprint references",
-    "lighting": "Lighting comparisons",
-    "iitd-palmprint": "IITD Touchless Palmprint",
-    "onehand10k": "OneHand10K (256 × 256)",
+    "smoke": (DATASETS["smoke"], WILD),
+    "pad-audit": ("Close-up hands", WILD),
+    "open-images": (DATASETS["open-images"], WILD),
+    "open-images-native": (EXTRA_DATASETS["open-images-native"], WILD),
+    "hagrid": (DATASETS["hagrid"], WILD),
+    "hagrid-native": (EXTRA_DATASETS["hagrid-native"], WILD),
+    "hagrid-v2": (EXTRA_DATASETS["hagrid-v2"], WILD),
+    "11k-hands": (DATASETS["11k-hands"], WILD),
+    "iitd-palmprint": ("IITD Touchless Palmprint", WILD),
+    "coco-hand": ("COCO-WholeBody hands", HANDS_ONLY),
+    "variants": (DATASETS["variants"], DEGRADATION),
+    "fingerprint-reference": ("Controlled fingerprint references", CONTROLLED),
+    "lighting": ("Lighting comparisons", CONTROLLED),
 }
 
 
@@ -80,7 +96,14 @@ def inspect_uploaded_candidate(
         crop = Crop(*map(float, rectangle.split(",")))
     except (TypeError, ValueError) as exc:
         raise ValueError("Provide the crop center, width, height and rotation.") from exc
-    image = load_image(data)
+    calibration = candidate_scale(reference_length_px, reference_length_mm, landmark_ppi, contact_scan)
+    return inspect_candidate(load_image(data), crop, calibration, contact_scan)
+
+
+def inspect_candidate(
+    image: Image.Image, crop: Crop, calibration: ScaleEstimate | None, contact_scan: bool = False,
+) -> dict:
+    """Run the selected-crop analysis and enhancement study on rotated source pixels."""
     crop = validate_crop(crop, image.size)
     factor = min(1., 1200 / max(crop.width, crop.height))
     raster = crop.raster(image)
@@ -88,7 +111,6 @@ def inspect_uploaded_candidate(
     ppi = scan_ppi(image)
     if ppi is not None:
         raster.info["dpi"] = (ppi * factor, ppi * factor)
-    calibration = candidate_scale(reference_length_px, reference_length_mm, landmark_ppi, contact_scan)
     if calibration is not None and factor != 1:
         calibration = replace(
             calibration,
@@ -142,28 +164,6 @@ def analyze_upload(
     )
 
 
-def apply_dataset_showcase(catalog: dict, report: Path) -> None:
-    if not report.is_file():
-        return
-    showcase = json.loads(report.read_text())
-    for rank, reading in enumerate(showcase["selected"], 1):
-        source = reading["dataset"]
-        record = reading["record"]
-        evidence = {"rank": rank, "kind": reading["kind"], "nfiq": reading["nfiq"],
-                    "ridge_support": reading["ridge_support"], "finger": reading.get("finger")}
-        sample = catalog.get(source, {}).get(reading["sample"])
-        if sample is not None:
-            sample.update(showcase=evidence, texture_crop=reading["texture_crop"])
-        key = f"{source}:{reading['sample']}"
-        label = record.get("label") or record["id"]
-        source_name = SAMPLE_DATASETS.get(source, source)
-        group = {"photo": "Scene photos", "reference": "Contactless references", "optical": "Optical references"}[
-            reading["kind"]]
-        catalog["showcase"][key] = {**record, "id": key, "source_dataset": source, "source_id": reading["sample"],
-                                    "group": group, "label": f"{source_name} · {label}", "showcase": evidence,
-                                    "texture_crop": reading["texture_crop"]}
-
-
 def create_app(detector: HandDetector | None = None) -> FastAPI:
     data_dir = Path(os.environ.get("BIO_SCANNER_DATA", "data"))
     report = Path(os.environ.get("BIO_SCANNER_REPORT", "results/benchmark.json"))
@@ -181,7 +181,6 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 dataset: {sample["id"]: sample for sample in samples_in(data_dir, dataset)}
                 for dataset in SAMPLE_DATASETS
             }
-            apply_dataset_showcase(app.state.samples, report.with_name("dataset-showcase.json"))
             scene_report = report.with_name("contrast-scenes.json")
             app.state.contrast_scenes = json.loads(scene_report.read_text()) if scene_report.is_file() else []
             for case in app.state.contrast_scenes:
@@ -202,12 +201,18 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     def index() -> FileResponse:
         return FileResponse(STATIC / "index.html")
 
+    @app.get("/controlled", include_in_schema=False)
+    def controlled() -> FileResponse:
+        # The same scanner, offering only the controlled captures (see SAMPLE_DATASETS).
+        return FileResponse(STATIC / "index.html")
+
     @app.get("/api/samples")
-    def samples(request: Request) -> dict:
+    def samples(request: Request, section: Literal["wild", "controlled"] = "wild") -> dict:
         return {
-            dataset: {"name": name, "samples": list(request.app.state.samples[dataset].values())}
-            for dataset, name in SAMPLE_DATASETS.items()
-            if request.app.state.samples[dataset]
+            dataset: {"name": name, "category": category, "fingerprints": category != HANDS_ONLY,
+                      "samples": list(request.app.state.samples[dataset].values())}
+            for dataset, (name, category) in SAMPLE_DATASETS.items()
+            if request.app.state.samples[dataset] and (category == CONTROLLED) == (section == "controlled")
         }
 
     @app.get("/api/samples/{dataset}/{image_id}")

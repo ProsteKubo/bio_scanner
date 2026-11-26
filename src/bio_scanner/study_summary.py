@@ -1,7 +1,6 @@
 """Use e-INFRA CZ to organize a conclusion from aggregate scanner measurements."""
 
 import argparse
-from collections import Counter
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
@@ -35,8 +34,6 @@ def facts_from_reports(root: Path) -> list[Fact]:
     ordinary = datasets["open-images"]["balanced"]["holdout"]["summary"]
     controlled = report("11k-hands-full")["summary"]["holdout"]
     variants = datasets["variants"]["balanced"]["holdout"]["groups"]
-    showcase = report("dataset-showcase")
-    selected = Counter(row["kind"] for row in showcase["selected"])
     nfiq = report("nfiq2-audit")["groups"]
     medal = nfiq["Medal · selected fingertip · lighting corrected"]
     optical = nfiq["Optical scans · original"]
@@ -63,13 +60,9 @@ def facts_from_reports(root: Path) -> list[Fact]:
         Fact("tip-localization", "hands", f"On {landmarks['localized_tip_references']} paired COCO fingertip references, "
              f"median position error fell from {landmarks['median_paired_raw_tip_error_px']:.2f} to "
              f"{landmarks['median_localized_tip_error_px']:.2f} source pixels after contour refinement."),
-        Fact("showcase", "ridges", f"The showcase screen covered {showcase['screened']:,} indexed images and controls "
-             f"across {len(showcase['datasets'])} local datasets, then reviewed {showcase['reviewed']} candidates. "
-             f"The strict showcase retained {selected['photo']} scene photo{'s' if selected['photo'] != 1 else ''}.", True),
         Fact("medal", "ridges", f"The selected scene fingertip on the medal photo returned an experimental "
              f"NFIQ 2 score of {medal['median']:g}/100 after lighting correction.", required=True,
-             highlight=f"{selected['photo']} scene photo{'s' if selected['photo'] != 1 else ''} passed the showcase "
-             f"screen · Medal fingertip {medal['median']:g}/100 (experimental NFIQ 2)"),
+             highlight=f"Medal fingertip {medal['median']:g}/100 (experimental NFIQ 2)"),
         Fact("hagrid", "ridges", f"On HaGRID, experimental scores were returned for "
              f"{hagrid['large hand']['images_with_nfiq_score']} of {hagrid['large hand']['images']} held-out photos "
              f"with the largest annotated hands and {hagrid['representative']['images_with_nfiq_score']} of "

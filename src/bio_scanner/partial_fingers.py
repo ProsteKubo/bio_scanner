@@ -46,7 +46,11 @@ def foreground(image: Image.Image) -> tuple[np.ndarray, np.ndarray | None]:
         return np.zeros_like(light), None
     separation = np.abs(light.astype(np.int16) - tone[0]).astype(np.uint8)
     cutoff, _ = cv2.threshold(separation, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
-    return (separation > max(22, cutoff)).astype(np.uint8), background
+    # Otsu can split a hand with dark creases and light pads instead of hand from backdrop,
+    # which cut the lit fingertip pads out of a monochrome palm. Above what the backdrop's own
+    # noise justifies, the cutoff only removes skin.
+    noise = float(np.percentile(separation[background != 0], 99)) if np.any(background) else cutoff
+    return (separation > max(22, min(cutoff, 5 * noise))).astype(np.uint8), background
 
 
 def uniform_background(color: np.ndarray) -> np.ndarray | None:
@@ -99,6 +103,9 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
                 found.append(cap)
 
         found.extend(outline_caps(contour, (width, height)))
+        # Holes inside the skin mask (speckle, spoof material) are not gaps between fingers.
+        filled = np.zeros_like(mask)
+        cv2.drawContours(filled, [contour], -1, 1, cv2.FILLED)
 
         for cap in found:
             # A confirmed tip can end in a smaller visible pad when an object covers the base.
@@ -107,6 +114,8 @@ def finger_caps(image: Image.Image, pose: HandPoseRefiner | None = None) -> list
                 pad_scale = .50
                 if not pad_has_foreground(mask, replace(cap, width=cap.width * pad_scale), minimum=.80):
                     continue
+            if cap.source == "Finger silhouette" and not single_finger(filled, cap):
+                continue
 
             axis = cap.axis * scale
             across = np.array([-cap.axis[1], cap.axis[0]]) * scale
@@ -368,6 +377,35 @@ def pad_has_foreground(mask: np.ndarray, cap: FingerCap, *, minimum: float = .64
     covered = np.zeros(inside.shape, dtype=bool)
     covered[inside] = mask[y[inside], x[inside]] != 0
     return covered.mean() >= minimum and np.all(covered.mean(axis=1)[1:4] >= minimum - .14)
+
+
+def single_finger(mask: np.ndarray, cap: FingerCap, *, minimum: float = .55) -> bool:
+    """Check that the skin just behind the tip is one finger as wide as the cap.
+
+    An arm and hand clipped by the frame can be fitted as one long silhouette whose cap
+    spans several separated fingers; a line across it then crosses only one finger.
+    """
+    across = np.array([-cap.axis[1], cap.axis[0]])
+    offsets = np.linspace(-.6, .6, 49)
+    height, width = mask.shape
+    runs = []
+    for depth in (.20, .30, .40):
+        line = cap.point - depth * cap.width * cap.axis + cap.width * offsets[:, None] * across
+        x, y = np.rint(line).astype(int).T
+        inside = (0 <= x) & (x < width) & (0 <= y) & (y < height)
+        covered = np.zeros(len(offsets), dtype=bool)
+        covered[inside] = mask[y[inside], x[inside]] != 0
+        middle = len(offsets) // 2
+        if not covered[middle]:
+            runs.append(0.)
+            continue
+        left = right = middle
+        while left > 0 and covered[left - 1]:
+            left -= 1
+        while right < len(offsets) - 1 and covered[right + 1]:
+            right += 1
+        runs.append((right - left + 1) * (offsets[1] - offsets[0]))
+    return float(np.median(runs)) >= minimum
 
 
 def clear_boundary(background: np.ndarray, cap: FingerCap) -> bool:

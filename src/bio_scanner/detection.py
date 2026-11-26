@@ -160,6 +160,7 @@ class MediaPipeDetector:
             hands.extend(
                 replace(hand, source="Relaxed full frame")
                 for hand in self.detect_view_fallback(image)
+                if not collapsed_fingers(hand, image.size)
             )
         return hands
 
@@ -182,6 +183,8 @@ class MediaPipeDetector:
                 )
                 source = f"Relaxed {label}" if relaxed else label
                 candidate = replace(hand, landmarks=points, source=source)
+                if relaxed and collapsed_fingers(candidate, image.size):
+                    continue
                 if not any(same_hand(candidate, existing) for existing in hands):
                     hands.append(candidate)
                     if len(hands) >= self._max_hands:
@@ -192,6 +195,29 @@ class MediaPipeDetector:
             self._landmarker.close()
             if self._fallback_landmarker is not None:
                 self._fallback_landmarker.close()
+
+
+FINGER_JOINTS = ((5, 9, 13, 17), (6, 10, 14, 18), (7, 11, 15, 19), (8, 12, 16, 20))
+MIN_FINGER_SPREAD = 0.25
+
+
+def collapsed_fingers(hand: DetectedHand, size: tuple[int, int]) -> bool:
+    """Flag a skeleton whose four finger chains lie on top of each other.
+
+    The 0.10-confidence fallback can return every finger stacked on one digit. A real hand
+    spreads the same joint of neighboring fingers over most of the palm length; a hand seen
+    edge-on can also collapse, but then no fingertip pad faces the camera either.
+    """
+    width, height = size
+    points = [(x * width, y * height) for x, y in hand.landmarks]
+    palm = hypot(points[9][0] - points[0][0], points[9][1] - points[0][1])
+    if palm <= 0:
+        return True
+    spreads = sorted(
+        max(hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) for a in level for b in level)
+        for level in FINGER_JOINTS
+    )
+    return (spreads[1] + spreads[2]) / 2 < MIN_FINGER_SPREAD * palm
 
 
 def same_hand(first: DetectedHand, second: DetectedHand) -> bool:

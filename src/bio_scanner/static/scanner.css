@@ -20,6 +20,9 @@ body { margin: 0; }
   gap: 1rem; border-bottom: 1px solid var(--line); padding: .8rem max(1rem, calc((100% - 90rem) / 2));
 }
 .brand { font-size: 1.18rem; font-weight: 750; }
+.pages { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.pages a[aria-current="page"] { color: inherit; font-weight: 700; text-decoration: none; }
+.section-note { margin: 0 0 1rem; }
 .subtitle { color: var(--muted); border-left: 1px solid var(--line); margin-left: .85rem; padding-left: .85rem; }
 a { color: var(--mint); text-underline-offset: .2em; }
 main { margin: auto; padding: 1.25rem 1rem 3rem; max-width: 92rem; }

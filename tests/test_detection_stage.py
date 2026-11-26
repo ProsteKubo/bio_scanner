@@ -194,6 +194,27 @@ class DetectionStageTests(unittest.TestCase):
         self.assertAlmostEqual(found[0].landmarks[0][0], 0.44)
         self.assertAlmostEqual(found[0].landmarks[0][1], 0.732)
 
+    def test_relaxed_detection_drops_a_skeleton_with_all_fingers_on_one_digit(self):
+        # The 0.10-confidence model can stack every finger chain on one digit (seen on a monochrome palm).
+        collapsed = list(POINTS)
+        for level in ((5, 9, 13, 17), (6, 10, 14, 18), (7, 11, 15, 19), (8, 12, 16, 20)):
+            for index in level:
+                collapsed[index] = (POINTS[level[0]][0] + .004 * (index % 4), POINTS[level[0]][1])
+        image = Image.new("RGB", (200, 200))
+        detector = object.__new__(MediaPipeDetector)
+        detector.profile = DetectionProfile(0.2, 0.5, tiled=True)
+        detector._max_hands = 4
+        detector.detect_view = Mock(return_value=[])
+        detector.detect_view_fallback = Mock(return_value=[DetectedHand(tuple(collapsed))])
+
+        self.assertEqual(detector.detect(image), [])
+
+        # A normal hand from the same relaxed pass is kept.
+        detector.detect_view_fallback = Mock(return_value=[DetectedHand(POINTS)])
+        kept = detector.detect(image)
+        self.assertTrue(kept)
+        self.assertTrue(all(hand.source.startswith("Relaxed") for hand in kept))
+
     def test_balanced_detection_does_not_run_relaxed_fallback_after_a_match(self):
         image = Image.new("RGB", (200, 200))
         hand = DetectedHand(POINTS)
