@@ -1,0 +1,163 @@
+% Flyer (letacek) -- build with: xelatex letacek.tex
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=17mm,top=15mm,bottom=13mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Open Sans}[BoldFont={Open Sans SemiBold}]
+\newfontfamily\light{Open Sans Light}
+\newfontfamily\heavy{Open Sans ExtraBold}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,decorations.pathreplacing}
+\usepackage{ragged2e}
+
+% royal blue theme (same hue as #5D78DA, darker), warm gold for the key numbers
+\definecolor{bg}{HTML}{314281}
+\definecolor{ink}{HTML}{F0F2FA}
+\definecolor{soft}{HTML}{BEC7E8}
+\definecolor{faint}{HTML}{5566A6}
+\definecolor{accent}{HTML}{A9BCFF}
+\definecolor{warm}{HTML}{FFB4A6}
+\definecolor{num}{HTML}{FFFFFF}
+\definecolor{good}{HTML}{A8E6C4}
+
+\pagecolor{bg}
+\color{ink}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.1}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\RaggedRight
+
+\newcommand{\kicker}[1]{{\fontsize{7.5}{9}\selectfont\color{accent}\addfontfeatures{LetterSpace=12}\MakeUppercase{#1}}\par\vspace{5pt}}
+\newcommand{\heading}[1]{{\fontsize{14}{17}\selectfont\bfseries #1}\par\vspace{4pt}}
+\newfontfamily\numface{Open Sans}[UprightFont={* Bold}]
+\newcommand{\numfont}{\numface\fontsize{30}{32}\selectfont}
+\newcommand{\bignum}[1]{{\numfont\color{num}#1}}
+
+\begin{document}
+
+% ---- decorative fingerprint whorl, bleeding off the top right corner ----
+\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={($(current page.north east)+(-0.6cm,-0.9cm)$)},rotate=-18]
+    \foreach \r in {0.35,0.62,...,4.4}{
+      \draw[accent,opacity=0.11,line width=1.5pt,line cap=round]
+        (-\r*0.80,0.5*\r) arc[start angle=160,end angle=-150,x radius=\r*0.82,y radius=\r];
+    }
+  \end{scope}
+\end{tikzpicture}
+
+\kicker{Biometrics project \quad·\quad FIT VUT Brno \quad·\quad 2026}
+
+\vspace{3pt}
+{\heavy\fontsize{27}{31}\selectfont How much of your hand\\does a photo give away?\par}
+
+\vspace{10pt}
+\begin{minipage}{0.84\linewidth}\RaggedRight
+{\light\fontsize{11.5}{15.5}\selectfont
+Hands show up in countless everyday photos, from holiday snapshots to social media posts,
+and in forensic work such an image is sometimes the only trace there is. We built a program
+that finds the hands in any photo and measures how much identifying detail is really left.\par}
+\end{minipage}
+
+\vspace{9pt}
+\kicker{How it works}
+
+\begin{tikzpicture}[
+    stp/.style={circle,fill=accent,text=bg,inner sep=0pt,minimum size=18pt,font=\bfseries\small},
+    ttl/.style={anchor=north west,font=\bfseries,text width=3.95cm,inner sep=0pt,align=left},
+    bdy/.style={anchor=north west,text width=3.95cm,inner sep=0pt,font=\small\color{soft},align=left}]
+  \draw[faint,line width=0.8pt] (0.31,0) -- (13.75,0);
+  \foreach \i/\t/\b [count=\n from 0] in {
+      1/Find the hand/{Even when it is small, rotated or partly hidden. The photo is searched piece by piece.},
+      2/Tell which hand/{Left or right, and whether we see the palm or the back of the hand.},
+      3/Straighten and cut out/{The palm and each fingertip are turned upright and cut out.},
+      4/Judge the detail/{Are the fine skin ridges visible and sharp? The verdict: usable or not.}}{
+    \node[stp] at (\n*4.48+0.31,0) {\i};
+    \node[ttl] (t\n) at (\n*4.48,-0.52) {\t};
+    \node[bdy] at ($(t\n.south west)+(0,-0.1)$) {\b};
+  }
+\end{tikzpicture}
+
+\vspace{9pt}
+\kicker{The main finding}
+\heading{Pixels find the hand. Light reveals the fingerprint.}
+
+\begin{minipage}{0.92\linewidth}\RaggedRight
+The bigger the hand in the photo, the more can be read from it, up to about 600\,×\,500 pixels.
+From there on, light matters more than size: fingerprint ridges only show when light falls
+across them and casts tiny shadows.
+\end{minipage}
+
+\vspace{10pt}
+% ---- one connected track: three stages, then what decides each part ----
+\begin{tikzpicture}[
+    sz/.style={anchor=south west,inner sep=0pt,font=\footnotesize\color{soft}},
+    cpt/.style={anchor=north west,text width=5.0cm,inner sep=0pt,align=left,font=\small},
+    br/.style={decorate,decoration={brace,mirror,amplitude=5pt,raise=0pt},draw=faint,line width=0.9pt},
+    dot/.style={circle,inner sep=0pt}]
+  % the track gets brighter as more can be read
+  \draw[line width=2.2pt,accent!35!bg,line cap=round] (0.2,0) -- (5.95,0);
+  \draw[line width=2.2pt,accent!65!bg] (5.95,0) -- (11.7,0);
+  \draw[line width=2.2pt,accent,-{Stealth[length=8pt,width=8pt]}] (11.7,0) -- (17,0);
+  \node[dot,fill=accent!45!bg,minimum size=10pt] at (0.2,0) {};
+  \node[dot,fill=accent!72!bg,minimum size=13pt] at (5.95,0) {};
+  \node[dot,fill=accent,minimum size=16pt] at (11.7,0) {};
+  \foreach \x/\s/\t/\b in {
+      0/{hand about 60\,px}/{Hand found}/{Left or right, palm or back, even at the smallest size we tested.},
+      5.75/{hand about 110\,px}/{Palm usable}/{The palm can be cut out and checked.},
+      11.5/{hand about 600\,×\,500\,px}/{\textcolor{accent}{Fingerprints possible}}/{But only with light across the ridges. Flat light shows none.}}{
+    \node[sz] at (\x,0.4) {\s};
+    \node[cpt] at (\x,-0.5) {\textbf{\t}\\[2pt]{\color{soft}\b}};
+  }
+  % bring it together
+  \draw[br] (0,-1.82) -- (11.0,-1.82)
+    node[midway,below=6pt,font=\small\bfseries,text=soft] {size decides};
+  \draw[br] (11.5,-1.82) -- (17,-1.82)
+    node[midway,below=6pt,font=\small\bfseries,text=accent] {light decides};
+\end{tikzpicture}
+
+\vspace{14pt}
+\kicker{What else matters}
+\begin{minipage}[t]{0.30\linewidth}\RaggedRight
+{\bfseries\color{warm}What harms it}\par\vspace{4pt}
+Blur and beauty filters erase the palm's texture even at their mildest, and flat light hides
+fingerprint ridges even on a large, sharp hand.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\linewidth}\RaggedRight
+{\bfseries\color{good}What surprisingly does not}\par\vspace{4pt}
+Compression, even as heavy as messaging apps apply, broke none of the steps, and sharpening
+left the ridges intact.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\linewidth}\RaggedRight
+{\bfseries\color{ink}Can software bring it back?}\par\vspace{4pt}
+Only partly. Enhancement can make faint ridges readable, but it cannot restore detail the
+camera never captured.
+\end{minipage}
+
+\vspace{22pt}
+\begin{tikzpicture}[num/.style={anchor=north west,inner sep=0pt},
+                    txt/.style={anchor=north west,inner sep=0pt,text width=4.8cm,font=\small\color{soft},align=left}]
+  \node[num] (n1) at (0,0) {\bignum{97\,\%}};
+  \draw[accent,line width=2pt,line cap=round] ($(n1.south west)+(0.06,-0.27)$) -- ++(0.8,0);
+  \node[txt] at ($(n1.south west)+(0,-0.47)$) {left or right told correctly on 5{,}654 test photos};
+  \node[num] (n2) at (6.16,0) {\bignum{47\,\%}};
+  \draw[accent,line width=2pt,line cap=round] ($(n2.south west)+(0.06,-0.27)$) -- ++(0.8,0);
+  \node[txt] at ($(n2.south west)+(0,-0.47)$) {of hands found in cluttered everyday scenes};
+  \node[num] (n3) at (12.32,0) {\bignum{1}};
+  \draw[accent,line width=2pt,line cap=round] ($(n3.south west)+(0.06,-0.27)$) -- ++(0.8,0);
+  \node[txt] at ($(n3.south west)+(0,-0.47)$) {scene photo in 60{,}000+ with a fingerprint clear enough to rate};
+\end{tikzpicture}
+
+\vfill
+{\light\fontsize{13.5}{18}\selectfont In an ordinary photo, your hand reveals that it is a hand,
+and which one.\\ \textcolor{accent}{Your fingerprints are revealed only by a sharp, well-lit close-up.}\par}
+
+\vspace{12pt}
+{\fontsize{7.5}{10}\selectfont\color{soft}
+Jakub Kapitulcin, Prokop Schield \quad·\quad supervised by Tomáš Goldmann \quad·\quad
+Biometric Systems (BIO), FIT, Brno University of Technology\\
+Data: 11k Hands, Open Images, HaGRID and reference fingerprint sets.
+
+\end{document}
