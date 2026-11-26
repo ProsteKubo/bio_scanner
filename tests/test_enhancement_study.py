@@ -86,7 +86,7 @@ class EnhancementMethodTests(unittest.TestCase):
                 patch("bio_scanner.enhancement_study.score_nfiq2") as score,
             ):
                 study = run_enhancement_study(Image.fromarray(source), baseline, 500., "reference_line")
-        self.assertEqual(study["method_count"], 22)
+        self.assertEqual(study["method_count"], 24)
         self.assertEqual(study["source_quality"]["status"], "unconfirmed")
         self.assertEqual(study["source_quality"]["supported_area_fraction"], 0)
         self.assertEqual(study["methods"][0]["id"], "lighting-stack")

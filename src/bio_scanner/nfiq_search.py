@@ -7,7 +7,7 @@ from threading import Event
 import numpy as np
 from PIL import Image
 
-from .enhancement import lighting_stages, ridge_local_contrast
+from .enhancement import histogram_stretch, lighting_stages, ridge_local_contrast
 from .nfiq2 import NOMINAL_RIDGE_PERIOD_PX, TARGET_PPI, score, scoring_raster
 from .regions import encode_preview, resample
 from .spectral import assess
@@ -21,6 +21,7 @@ CROPS = (
     ("50% larger", 1.5, 1.5, 0., 0., 0.),
     ("Wider", 1.5, 1., 0., 0., 0.),
     ("Longer", 1., 1.5, 0., 0., 0.),
+    ("Extended along axis", 1.25, 1.6, 0., .14, 0.),
     ("Across −", 1., 1., -.14, 0., 0.),
     ("Across +", 1., 1., .14, 0., 0.),
     ("Along −", 1., 1., 0., -.14, 0.),
@@ -122,7 +123,8 @@ def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
         support = spectral["supported_area_fraction"]
         # Compare scales against the same anchor measurement where available.
         anchor_period = seed_period or period
-        measured = source_ppi is not None
+        landmark_scale = scale_method == "mediapipe_world_landmarks"
+        measured = source_ppi is not None and not landmark_scale
         corrected = Image.fromarray(lighting_stages(np.asarray(raw))["lighting_stack"]) if capture == "photo" else None
         trials = [("Unenhanced", raw, NOMINAL_RIDGE_PERIOD_PX)]
         if corrected is not None:
@@ -130,7 +132,9 @@ def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
             if reading:
                 enhanced = Image.fromarray(ridge_local_contrast(np.asarray(raw), reading["median"]))
                 trials.append(("Ridge-scale local contrast", enhanced, NOMINAL_RIDGE_PERIOD_PX))
-            if not measured and name in PITCH_CROPS:
+            if landmark_scale and not reading:
+                trials.append(("Histogram stretch", Image.fromarray(histogram_stretch(np.asarray(raw))), NOMINAL_RIDGE_PERIOD_PX))
+            if not measured and name in PITCH_CROPS and (period or not landmark_scale):
                 trials.extend(("Lighting corrected", corrected, pitch) for pitch in (8, 12))
         for processing, raster, pitch in trials:
             if cancelled is not None and cancelled.is_set():
@@ -145,7 +149,7 @@ def search(image: Image.Image, seed: Crop, source_ppi: float | None = None,
                      "target_ridge_period_px": pitch if method == "ridge_spacing" else None, **result}
             attempts.append(trial)
             if trial["status"] == "scored":
-                rank = (trial["score"], support, crop.width * crop.height)
+                rank = (method != "mediapipe_world_landmarks", trial["score"], support, crop.width * crop.height)
                 if best_rank is None or rank > best_rank:
                     best, best_rank = {
                         **trial,

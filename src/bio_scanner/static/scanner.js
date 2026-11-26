@@ -84,6 +84,7 @@ let padRequest;
 let selectedCropMode;
 let selectedCandidateRecord;
 let applyingCropSearch;
+const appliedSearches = new WeakMap();
 let activeHand = 0;
 let focusedRegion;
 let focusedPartial;
@@ -747,6 +748,15 @@ function updateEnhancementSummary(study) {
     if (details) details.open = true;
   });
   summary.append(element("h3", "Enhancement results for this crop"));
+  const methodById = new Map(study.methods.map(method => [method.id, method]));
+  const qualityFor = id => id === "raw" ? study.source_nfiq2 : methodById.get(id)?.nfiq2;
+  const sharpening = element("details");
+  sharpening.append(element("summary", "Does sharpening help this crop?"),
+    table(["Processing", "Without sharpening", "With sharpening"], [
+      ["Grayscale", "raw", "unsharp-mask"],
+      ["Lighting correction, sharpen last", "lighting-before-sharpen", "lighting-stack"],
+      ["Ridge-scale contrast, sharpen first", "ridge-local-contrast", "sharpen-then-ridge"],
+    ].map(([label, before, after]) => [label, nfiqScoreText(qualityFor(before)), nfiqScoreText(qualityFor(after))])));
   const calibrated = sameScale.find(method => method.id === "ridge-local-contrast");
   if (calibrated) {
     const check = calibrated.comparison;
@@ -755,7 +765,7 @@ function updateEnhancementSummary(study) {
   }
   summary.append(
     element("p", `${study.method_count} methods ran automatically and sequentially. NFIQ 2 is applied to every source-scale method when supported ridges and a valid scale are available; upscaling is not comparable.`),
-    scoreDetails,
+    sharpening, scoreDetails,
     element("p", note, "muted"),
     link,
   );
@@ -833,7 +843,10 @@ function searchResults(panel, result, job) {
       renderOverlay();
       image.scrollIntoView({block: "center", inline: "center"});
     });
-    const applied = job?.appliedBestId === best.id;
+    if (best.scale_method === "mediapipe_world_landmarks") {
+      panel.append(element("p", "Experimental score using hand-landmark scale. The source crop lacks corroborated ridge spacing.", "review-text"));
+    }
+    const applied = appliedSearches.get(padResult) === job;
     const orientation = job?.fingerUp
       ? best.rotation_delta_deg === 0 ? "Finger-up alignment" : `${number(best.rotation_delta_deg)}° from finger-up alignment`
       : `${number(best.rotation_delta_deg)}° from seed angle`;
@@ -874,6 +887,11 @@ function enqueueCropSearch(record, rectangle, contactScan = false, fingerUp = fa
     query.set("reference_length_px", scaleCalibration.referenceLengthPx);
     query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
   }
+  const fallbackPpi = record.nfiq2?.fallback_landmark_ppi
+    ?? (record.nfiq2?.scale_method === "mediapipe_world_landmarks" ? record.nfiq2.source_ppi : undefined);
+  if (!scaleCalibration && !contactScan && fallbackPpi) {
+    query.set("landmark_ppi", fallbackPpi);
+  }
   const job = {
     record, query, source: file, seed_crop: {
       center_x_px: rectangle[0], center_y_px: rectangle[1], width_px: rectangle[2],
@@ -909,8 +927,7 @@ async function applyBestCrop(job) {
   const best = job.record.nfiq_search?.best;
   const sourceCrop = best?.source_crop ?? (mode === "candidate" ? job.seed_crop : undefined);
   if (!sourceCrop) return;
-  const identity = best?.id ?? "seed";
-  if (job.appliedBestId === identity || applyingCropSearch === job) return;
+  if (appliedSearches.get(padResult) === job || applyingCropSearch === job) return;
 
   const controller = new AbortController();
   padRequest?.abort();
@@ -924,6 +941,7 @@ async function applyBestCrop(job) {
     ].join(","),
   });
   if (job.contactScan) query.set("contact_scan", "true");
+  if (job.query.has("landmark_ppi")) query.set("landmark_ppi", job.query.get("landmark_ppi"));
   if (scaleCalibration) {
     query.set("reference_length_px", scaleCalibration.referenceLengthPx);
     query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
@@ -944,13 +962,14 @@ async function applyBestCrop(job) {
       crop_variant: best?.crop ?? "Original candidate crop",
       processing: best?.processing,
       search_score: best?.score,
+      search_scale_method: best?.scale_method,
       rotation_delta_deg: best?.rotation_delta_deg ?? 0,
       finger_up: job.fingerUp,
       search_applied: Boolean(best),
     };
     padResult = payload;
     inspectedCrop = undefined;
-    job.appliedBestId = identity;
+    appliedSearches.set(payload, job);
     status.textContent = best
       ? `Best tested crop applied to NFIQ 2 and all enhancement methods · ${best.score} / 100 search score`
       : "No crop variant scored; the original fingertip crop is used for analysis and enhancements.";
@@ -978,7 +997,7 @@ async function runNextCropSearch() {
     if (controller.signal.aborted) return;
     if (response.ok) {
       job.record.nfiq_search = payload;
-      await applyBestCrop(job);
+      if (activeCropSearchMode(job) === "candidate") await applyBestCrop(job);
     } else {
       job.status = typeof payload.detail === "string" ? payload.detail : "Crop search failed.";
     }
@@ -1040,13 +1059,26 @@ function resetCropSearches() {
   searchOutline = undefined;
 }
 
-function renderCropStages(container, region, fingerprintName) {
+function renderCropStages(container, region, fingerprintName, landmarkPpi) {
   container.replaceChildren();
   if (!region) return;
   if (!region.source_crop?.preview || !region.preview) {
     if (region.kind === "fingertip") {
       container.append(element("h3", `${region.name} · landmark estimate`),
         element("p", "A dashed point marks the estimate. The source outline could not be verified.", "muted"));
+    }
+    const area = region.landmark_review_area;
+    if (area) {
+      const inspect = element("button", `Analyze texture at estimated ${region.name.toLowerCase()}`);
+      inspect.type = "button";
+      inspect.addEventListener("click", () => {
+        const {width, height} = result.image;
+        inspectSelectedPad(
+          [area.x / width, area.y / height, (area.x + area.width) / width, (area.y + area.height) / height],
+          landmarkPpi,
+        );
+      });
+      container.append(inspect);
     }
     if (region.nfiq2) container.append(nfiqQuality(region.nfiq2));
     return;
@@ -1124,7 +1156,7 @@ function renderPadResult() {
       `${selectedCrop.label} · ${selectedCrop.crop_variant}${selectedCrop.processing ? ` · ${selectedCrop.processing}` : ""} · ${number(selectedCrop.width_px)} × ${number(selectedCrop.height_px)} source px${rotation}`,
       "muted"));
     if (selectedCrop.search_score != null) {
-      panel.append(element("p", `Crop-search NFIQ 2 · ${selectedCrop.search_score} / 100 · experimental selection only`,
+      panel.append(element("p", `Crop-search NFIQ 2 · ${selectedCrop.search_score} / 100 · ${selectedCrop.search_scale_method === "mediapipe_world_landmarks" ? "landmark-estimated scale, unconfirmed ridge spacing" : "experimental selection only"}`,
         "review-text"));
     } else {
       panel.append(element("p", "No searched crop variant scored; the detected source crop is used.", "review-text"));
@@ -1155,13 +1187,14 @@ function fingertipCard(region, label, eligible) {
   const card = element("button", undefined, "region-card fingertip-card");
   card.type = "button";
   card.append(element("strong", label), element("span",
-    eligible ? "Fingerprint PNG" : region.preview ? "Review crop" : "Landmark only", eligible ? "ready" : "review-text"));
+    eligible ? "Fingerprint PNG" : region.preview ? "Review crop" : region.landmark_review_area ? "Estimated review area" : "Landmark only", eligible ? "ready" : "review-text"));
   if (region.location_source) card.append(element("span", region.location_source, "muted"));
-  if (region.preview) {
+  const area = region.landmark_review_area;
+  if (region.preview || area?.preview) {
     const image = element("img");
-    image.src = region.preview;
-    image.alt = `Aligned ${label.toLowerCase()} crop`;
-    card.append(image, element("span", `${number(region.width_px)} × ${number(region.height_px)} source px`, "muted"));
+    image.src = region.preview || area.preview;
+    image.alt = `${area ? "Estimated" : "Aligned"} ${label.toLowerCase()} crop`;
+    card.append(image, element("span", `${number(region.width_px ?? area.width)} × ${number(region.height_px ?? area.height)} source px`, "muted"));
   }
   return card;
 }
@@ -1189,7 +1222,10 @@ function renderFingertipCrops(hand, recovered) {
   const showSelection = () => {
     const selected = choices.find(item => item.partial ? item.index === focusedPartial : item.index === focusedRegion);
     choices.forEach(({button}) => button.setAttribute("aria-pressed", String(button === selected?.button)));
-    renderCropStages(inspector, selected?.region, selected?.fingerprintName);
+    const scale = hand?.scale_estimate;
+    const landmarkPpi = scale?.method === "mediapipe_world_landmarks"
+      ? scale.pixels_per_mm * 25.4 : undefined;
+    renderCropStages(inspector, selected?.region, selected?.fingerprintName, landmarkPpi);
     if (selected?.region.tip_position) inspector.firstElementChild.after(element("div", locate, "locate-crop"));
   };
 
@@ -1394,7 +1430,7 @@ function profileHint() {
   const settings = {
     baseline: "0.50 detection · 0.50 presence · 1 pass",
     "full-frame": "0.20 detection · 0.50 presence · 1 pass",
-    balanced: "0.20 detection · 0.50 presence · up to 10 passes",
+    balanced: "0.20 detection · 0.50 presence · grid + half frames · 0.10 fallback on miss",
   };
   byId("profile-info").textContent = settings[profile.value];
 }
@@ -1458,7 +1494,7 @@ async function analyze(rectangle, rotateOnMiss = false, inspectFeaturedPhoto = f
   }
 }
 
-async function inspectSelectedPad(rectangle) {
+async function inspectSelectedPad(rectangle, fallbackPpi) {
   if (!file || !rectangle) return;
   const previousSearch = padResult && cropSearchJobs.get(padResult);
   if (previousSearch) {
@@ -1479,9 +1515,25 @@ async function inspectSelectedPad(rectangle) {
   status.textContent = "Inspecting selected pixels…";
   const query = new URLSearchParams({crop: rectangle.join(",")});
   if (opticalReference()) query.set("contact_scan", "true");
+  const landmarkPpi = fallbackPpi ?? handLandmarkPpiForArea(rectangle);
+  if (!scaleCalibration && !opticalReference() && landmarkPpi) {
+    query.set("landmark_ppi", landmarkPpi);
+  }
   if (scaleCalibration) {
     query.set("reference_length_px", scaleCalibration.referenceLengthPx);
     query.set("reference_length_mm", scaleCalibration.referenceLengthMm);
+  }
+
+  function handLandmarkPpiForArea(rectangle) {
+    if (!result || scaleCalibration || opticalReference()) return undefined;
+    const [left, top, right, bottom] = rectangle;
+    const x = (left + right) * 0.5 * result.image.width;
+    const y = (top + bottom) * 0.5 * result.image.height;
+    const hand = result.hands.find(({box}) =>
+      x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height);
+    const scale = hand?.scale_estimate;
+    if (scale?.method !== "mediapipe_world_landmarks" || !Number.isFinite(scale.pixels_per_mm)) return undefined;
+    return scale.pixels_per_mm * 25.4;
   }
   try {
     const response = await fetch(`/api/inspect-pad?${query}`, {method: "POST", body: file, signal: controller.signal});
@@ -1533,7 +1585,7 @@ function showImage(source, name) {
   enhancementHint.hidden = false;
   enhancementHint.textContent = featuredPhoto
     ? "This featured fingertip is analyzed automatically. NFIQ 2 score changes appear above; open the comparison below for all methods and ridge checks."
-    : "Choose Compare enhancements, then drag around one fingerprint area. The score summary appears above; expand the method comparison below for previews and ridge checks.";
+    : "Choose Analyze texture, then drag around one fingerprint area. The score summary appears above; expand the method comparison below for previews and ridge checks.";
   preview.hidden = byId("controls").hidden = byId("overlay-controls").hidden = false;
   byId("empty").hidden = true;
   analyze(undefined, false, Boolean(featuredPhoto));

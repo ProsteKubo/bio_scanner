@@ -21,6 +21,8 @@ from .spectral import assess, axial_delta, measure
 MAX_ANALYSIS_SIDE = 768
 _METHOD_DETAILS = {
     "lighting-stack": ("Existing lighting correction", "Current pipeline"),
+    "lighting-before-sharpen": ("Lighting correction before sharpening", "Shading correction, bilateral smoothing and CLAHE"),
+    "sharpen-then-ridge": ("Sharpen before ridge-scale contrast", "Unsharp mask followed by source-guided local contrast"),
     "ridge-local-contrast": ("Ridge-scale local contrast", "Local luminance normalization with bounded gain"),
     "histogram-stretch": ("Histogram stretch", "BIO_03 · slide 36"),
     "global-equalization": ("Global histogram equalization", "BIO_02 · slide 48"),
@@ -55,11 +57,17 @@ def _candidate_ridge(quality: dict) -> tuple[float, float] | None:
 
 
 def _iter_variants(pixels: np.ndarray, ridge: tuple[float, float] | None, median_period: float | None = None):
-    yield "lighting-stack", lighting_stages(pixels)["lighting_stack"], "same-scale"
+    lighting = lighting_stages(pixels)
+    sharpened = unsharp_mask(pixels)
+    yield "lighting-stack", lighting["lighting_stack"], "same-scale"
+    yield "lighting-before-sharpen", lighting["local_contrast"], "same-scale"
     if ridge:
-        yield "ridge-local-contrast", ridge_local_contrast(pixels, median_period or ridge[1]), "same-scale"
+        period = median_period or ridge[1]
+        yield "ridge-local-contrast", ridge_local_contrast(pixels, period), "same-scale"
+        yield "sharpen-then-ridge", ridge_local_contrast(sharpened, period), "same-scale"
     else:
         yield "ridge-local-contrast", None, "needs-source-ridge"
+        yield "sharpen-then-ridge", None, "needs-source-ridge"
     yield "histogram-stretch", histogram_stretch(pixels), "same-scale"
     yield "global-equalization", global_equalization(pixels), "same-scale"
     yield "clahe-gentle", clahe(pixels, 1.0, 4), "same-scale"
@@ -82,7 +90,7 @@ def _iter_variants(pixels: np.ndarray, ridge: tuple[float, float] | None, median
     yield "fft-butterworth-lowpass", fourier_lowpass(pixels, .18, order=2), "same-scale"
     yield "rat-threshold", rat_threshold(pixels), "same-scale"
     yield "nonlocal-means", nonlocal_means_denoise(pixels), "same-scale"
-    yield "unsharp-mask", unsharp_mask(pixels), "same-scale"
+    yield "unsharp-mask", sharpened, "same-scale"
     yield "lanczos-upscale", lanczos_upscale(pixels), "resampled"
     model_path = enhancement_model_path()
     if model_path.is_file():
@@ -224,7 +232,8 @@ def run_enhancement_study(
             cached = {"lighting-stack": "lighting_corrected", "ridge-local-contrast": "local_contrast"}.get(name)
             if scale == 1 and cached and baseline_nfiq.get(cached):
                 record["nfiq2"] = baseline_nfiq[cached]
-            elif ridge is None:
+            elif ridge is None and not (enhancement_scale_method == "mediapipe_world_landmarks"
+                                        and name in ("lighting-stack", "histogram-stretch")):
                 record["nfiq2"] = {
                     "status": "not-scored", "reason": "No corroborated ridge spacing in the source crop.",
                 }

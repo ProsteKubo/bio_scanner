@@ -57,17 +57,24 @@ def reference_scale(length_px: float | None, length_mm: float | None) -> ScaleEs
     return ScaleEstimate.from_reference_line(length_px, length_mm) if length_px is not None and length_mm is not None else None
 
 
+def candidate_scale(length_px, length_mm, landmark_ppi, contact_scan):
+    scale = reference_scale(length_px, length_mm)
+    if scale is None and landmark_ppi is not None and not contact_scan:
+        scale = ScaleEstimate(landmark_ppi / 25.4, "mediapipe_world_landmarks")
+    return scale
+
+
 def inspect_uploaded_pad(
     data: bytes | BinaryIO, crop: str, reference_length_px: float | None = None,
-    reference_length_mm: float | None = None, contact_scan: bool = False,
+    reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
 ) -> dict:
-    calibration = reference_scale(reference_length_px, reference_length_mm)
+    calibration = candidate_scale(reference_length_px, reference_length_mm, landmark_ppi, contact_scan)
     return inspect_pad(load_image(data), parse_crop(crop), calibration, contact_scan=contact_scan)
 
 
 def inspect_uploaded_candidate(
     data: bytes | BinaryIO, rectangle: str, reference_length_px: float | None = None,
-    reference_length_mm: float | None = None, contact_scan: bool = False,
+    reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
 ) -> dict:
     try:
         crop = Crop(*map(float, rectangle.split(",")))
@@ -81,7 +88,7 @@ def inspect_uploaded_candidate(
     ppi = scan_ppi(image)
     if ppi is not None:
         raster.info["dpi"] = (ppi * factor, ppi * factor)
-    calibration = reference_scale(reference_length_px, reference_length_mm)
+    calibration = candidate_scale(reference_length_px, reference_length_mm, landmark_ppi, contact_scan)
     if calibration is not None and factor != 1:
         calibration = replace(
             calibration,
@@ -105,14 +112,14 @@ def inspect_uploaded_candidate(
 
 def search_uploaded_pad(
     data: BinaryIO, rectangle: str, reference_length_px: float | None,
-    reference_length_mm: float | None, contact_scan: bool, cancelled: Event,
+    reference_length_mm: float | None, contact_scan: bool, cancelled: Event, landmark_ppi: float | None = None,
 ) -> dict:
     try:
         crop = Crop(*map(float, rectangle.split(",")))
     except (TypeError, ValueError) as exc:
         raise ValueError("Provide the crop center, width, height and rotation.") from exc
     image = load_image(data)
-    calibration = reference_scale(reference_length_px, reference_length_mm)
+    calibration = candidate_scale(reference_length_px, reference_length_mm, landmark_ppi, contact_scan)
     ppi, method = None, None
     if calibration is not None:
         ppi, method = calibration.pixels_per_mm * 25.4, calibration.method
@@ -329,12 +336,13 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     @app.post("/api/inspect-pad")
     async def inspect(
         request: Request, crop: str, reference_length_px: float | None = None, reference_length_mm: float | None = None,
-        contact_scan: bool = False,
+        contact_scan: bool = False, landmark_ppi: float | None = None,
     ) -> dict:
         try:
             async with uploaded_image(request) as data:
                 return await run_in_threadpool(
                     inspect_uploaded_pad, data, crop, reference_length_px, reference_length_mm, contact_scan,
+                    landmark_ppi,
                 )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -342,12 +350,12 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     @app.post("/api/inspect-candidate")
     async def inspect_candidate(
         request: Request, rectangle: str, reference_length_px: float | None = None,
-        reference_length_mm: float | None = None, contact_scan: bool = False,
+        reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
     ) -> dict:
         try:
             async with uploaded_image(request) as data:
                 return await run_in_threadpool(
-                    inspect_uploaded_candidate, data, rectangle, reference_length_px, reference_length_mm, contact_scan,
+                    inspect_uploaded_candidate, data, rectangle, reference_length_px, reference_length_mm, contact_scan, landmark_ppi,
                 )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -355,7 +363,7 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     @app.post("/api/nfiq2/search")
     async def search_pad(
         request: Request, rectangle: str, reference_length_px: float | None = None,
-        reference_length_mm: float | None = None, contact_scan: bool = False,
+        reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
     ) -> dict:
         cancelled = Event()
 
@@ -369,7 +377,7 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 try:
                     return await run_in_threadpool(
                         search_uploaded_pad, data, rectangle, reference_length_px, reference_length_mm, contact_scan,
-                        cancelled,
+                        cancelled, landmark_ppi,
                     )
                 finally:
                     watcher.cancel()

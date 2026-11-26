@@ -332,6 +332,18 @@ def extract_regions(
                 reasons.append("pad_outline_unconfirmed")
             if 0.60 * length < MIN_PAD_SIDE_PX:
                 reasons.append("small_fingertip")
+            if length >= 16 and "outside_analysis_area" not in reasons:
+                # The outline is ambiguous. Offer a source-pixel selection for human inspection.
+                center = joint + .65 * direction
+                radius = min(.32 * length, .12 * span)
+                x0, y0 = np.maximum(0, np.floor(center - radius)).astype(int)
+                x1, y1 = np.minimum(image.size, np.ceil(center + radius)).astype(int)
+                if min(x1 - x0, y1 - y0) >= 8:
+                    review = {"x": int(x0 + area[0]), "y": int(y0 + area[1]),
+                              "width": int(x1 - x0), "height": int(y1 - y0)}
+                    if previews:
+                        review["preview"] = encode_preview(image.crop((x0, y0, x1, y1)))
+                    candidate["landmark_review_area"] = review
             regions.append(candidate)
             continue
         center, width, height, contour = traced

@@ -48,7 +48,7 @@
         <div class="settings">
           <label for="profile">Detection profile</label>
           <select id="profile">
-            <option value="balanced">Balanced · frame + overlapping tiles</option>
+            <option value="balanced">Balanced · frame, tiles + miss fallback</option>
             <option value="full-frame">Sensitive · single frame</option>
             <option value="baseline">Original · single frame</option>
           </select>
@@ -62,7 +62,7 @@
           <div class="button-group" id="controls" hidden>
             <button id="select-area" type="button" aria-pressed="false">Select area</button>
             <button id="analyze-area" type="button" disabled>Analyze area</button>
-            <button id="inspect-pad" type="button" aria-pressed="false">Compare enhancements</button>
+            <button id="inspect-pad" type="button" aria-pressed="false">Analyze texture</button>
             <button id="inspect-sample" type="button" hidden>Inspect reference crop</button>
             <button id="calibrate-scale" type="button" aria-pressed="false">Calibrate scale</button>
             <button id="clear-area" type="button">Whole image</button>

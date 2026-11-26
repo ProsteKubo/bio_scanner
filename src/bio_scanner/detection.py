@@ -12,6 +12,8 @@ from PIL import Image
 DEFAULT_MODEL = Path("models/hand_landmarker.task")
 DEFAULT_DETECTION_CONFIDENCE = 0.5
 DEFAULT_PRESENCE_CONFIDENCE = 0.5
+FALLBACK_DETECTION_CONFIDENCE = 0.1
+FALLBACK_PRESENCE_CONFIDENCE = 0.1
 
 
 @dataclass(frozen=True)
@@ -61,17 +63,26 @@ class MediaPipeDetector:
         from mediapipe.tasks.python import BaseOptions, vision
 
         self._mp = mp
+        self._vision = vision
+        self._base_options = BaseOptions
+        self._path = path
         self._lock = Lock()
         self.profile = DetectionProfile(detection_confidence, presence_confidence, tiled)
         self._max_hands = max_hands
-        options = vision.HandLandmarkerOptions(
-            base_options=BaseOptions(model_asset_path=str(path), delegate=BaseOptions.Delegate.CPU),
-            running_mode=vision.RunningMode.IMAGE,
-            num_hands=max_hands,
+        self._fallback_landmarker = None
+        self._landmarker = self._create_landmarker(detection_confidence, presence_confidence)
+
+    def _create_landmarker(self, detection_confidence: float, presence_confidence: float):
+        options = self._vision.HandLandmarkerOptions(
+            base_options=self._base_options(
+                model_asset_path=str(self._path), delegate=self._base_options.Delegate.CPU,
+            ),
+            running_mode=self._vision.RunningMode.IMAGE,
+            num_hands=self._max_hands,
             min_hand_detection_confidence=detection_confidence,
             min_hand_presence_confidence=presence_confidence,
         )
-        self._landmarker = vision.HandLandmarker.create_from_options(options)
+        return self._vision.HandLandmarker.create_from_options(options)
 
     @classmethod
     def for_profile(cls, path: Path, profile: str):
@@ -81,10 +92,10 @@ class MediaPipeDetector:
             presence_confidence=settings.presence_confidence, tiled=settings.tiled,
         )
 
-    def detect_view(self, image: Image.Image) -> list[DetectedHand]:
+    def _detect_with(self, image: Image.Image, landmarker) -> list[DetectedHand]:
         frame = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=np.asarray(image))
         with self._lock:
-            result = self._landmarker.detect(frame)
+            result = landmarker.detect(frame)
 
         hands = []
         for points, categories, world in zip(
@@ -101,6 +112,18 @@ class MediaPipeDetector:
             )
         return hands
 
+    def detect_view(self, image: Image.Image) -> list[DetectedHand]:
+        return self._detect_with(image, self._landmarker)
+
+    def detect_view_fallback(self, image: Image.Image) -> list[DetectedHand]:
+        if self._fallback_landmarker is None:
+            with self._lock:
+                if self._fallback_landmarker is None:
+                    self._fallback_landmarker = self._create_landmarker(
+                        FALLBACK_DETECTION_CONFIDENCE, FALLBACK_PRESENCE_CONFIDENCE,
+                    )
+        return self._detect_with(image, self._fallback_landmarker)
+
     def detect(self, image: Image.Image) -> list[DetectedHand]:
         hands = self.detect_view(image)
         if not self.profile.tiled or min(image.size) < 96 or len(hands) >= self._max_hands:
@@ -108,12 +131,44 @@ class MediaPipeDetector:
 
         width, height = image.size
         tile_width, tile_height = round(width * 0.45), round(height * 0.45)
-        for tile in range(9):
-            row, column = divmod(tile, 3)
-            left = round(column * (width - tile_width) / 2)
-            top = round(row * (height - tile_height) / 2)
-            right, bottom = left + tile_width, top + tile_height
-            for hand in self.detect_view(image.crop((left, top, right, bottom))):
+        tiles = []
+        for row in range(3):
+            for column in range(3):
+                left = round(column * (width - tile_width) / 2)
+                top = round(row * (height - tile_height) / 2)
+                tiles.append((left, top, left + tile_width, top + tile_height, f"Tile {row + 1}, {column + 1}"))
+        self.detect_tiles(image, tiles, hands)
+        if not hands:
+            # A large, extended hand can straddle every square tile. Preserve its long axis.
+            bands = [(0, 0, width, (height + 1) // 2, "Upper half"),
+                     (0, height // 2, width, height, "Lower half"),
+                     (0, 0, (width + 1) // 2, height, "Left half"),
+                     (width // 2, 0, width, height, "Right half")]
+            self.detect_tiles(image, bands, hands)
+        if not hands:
+            tile_width, tile_height = round(width * 0.68), round(height * 0.54)
+            focused = [
+                (round(width * left), round(height * top),
+                 round(width * left) + tile_width, round(height * top) + tile_height,
+                 "focused tile")
+                for top in (0.30, 0.40)
+                for left in (0.10, 0.20)
+            ]
+            if min(tile_width, tile_height) >= 96:
+                self.detect_tiles(image, focused, hands, relaxed=True)
+        if not hands:
+            hands.extend(
+                replace(hand, source="Relaxed full frame")
+                for hand in self.detect_view_fallback(image)
+            )
+        return hands
+
+    def detect_tiles(self, image, tiles, hands, *, relaxed: bool = False):
+        width, height = image.size
+        detect_view = self.detect_view_fallback if relaxed else self.detect_view
+        for left, top, right, bottom, label in tiles:
+            tile_width, tile_height = right - left, bottom - top
+            for hand in detect_view(image.crop((left, top, right, bottom))):
                 # Avoid treating a hand severed by an interior crop edge as a new hand.
                 if any(
                     (left and x < 0.015) or (top and y < 0.015)
@@ -125,16 +180,18 @@ class MediaPipeDetector:
                     ((left + x * tile_width) / width, (top + y * tile_height) / height)
                     for x, y in hand.landmarks
                 )
-                candidate = replace(hand, landmarks=points, source=f"Tile {row + 1}, {column + 1}")
+                source = f"Relaxed {label}" if relaxed else label
+                candidate = replace(hand, landmarks=points, source=source)
                 if not any(same_hand(candidate, existing) for existing in hands):
                     hands.append(candidate)
                     if len(hands) >= self._max_hands:
-                        return hands
-        return hands
+                        return
 
     def close(self) -> None:
         with self._lock:
             self._landmarker.close()
+            if self._fallback_landmarker is not None:
+                self._fallback_landmarker.close()
 
 
 def same_hand(first: DetectedHand, second: DetectedHand) -> bool:

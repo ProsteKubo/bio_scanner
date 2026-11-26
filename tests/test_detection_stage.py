@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from bio_scanner.detection import DetectedHand
+from bio_scanner.detection import DetectionProfile, DetectedHand, MediaPipeDetector
 from bio_scanner.enhancement import lighting_stages
 from bio_scanner.evaluate_hagrid import compare_boxes, evaluate
 from bio_scanner.fingertips import ridge_evidence
@@ -158,6 +158,57 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
 
 
 class DetectionStageTests(unittest.TestCase):
+    def test_balanced_detection_uses_focused_tiles_then_full_frame_after_standard_misses(self):
+        image = Image.new("RGB", (200, 200))
+        hand = DetectedHand(POINTS)
+        detector = object.__new__(MediaPipeDetector)
+        detector.profile = DetectionProfile(0.2, 0.5, tiled=True)
+        detector._max_hands = 4
+        detector.detect_view = Mock(return_value=[])
+        detector.detect_tiles = Mock()
+        detector.detect_view_fallback = Mock(return_value=[hand])
+
+        result = detector.detect(image)
+
+        detector.detect_view_fallback.assert_called_once_with(image)
+        focused_tiles = detector.detect_tiles.call_args_list[-1]
+        self.assertTrue(focused_tiles.kwargs["relaxed"])
+        self.assertEqual(len(focused_tiles.args[1]), 4)
+        self.assertEqual(focused_tiles.args[1][0], (20, 60, 156, 168, "focused tile"))
+        self.assertEqual([candidate.source for candidate in result], ["Relaxed full frame"])
+
+    def test_relaxed_tile_detection_maps_landmarks_to_the_full_image(self):
+        image = Image.new("RGB", (200, 200))
+        hand = DetectedHand(POINTS)
+        detector = object.__new__(MediaPipeDetector)
+        detector._max_hands = 4
+        detector.detect_view = Mock()
+        detector.detect_view_fallback = Mock(return_value=[hand])
+        found = []
+
+        detector.detect_tiles(image, [(20, 60, 156, 168, "focused tile")], found, relaxed=True)
+
+        detector.detect_view.assert_not_called()
+        detector.detect_view_fallback.assert_called_once()
+        self.assertEqual(found[0].source, "Relaxed focused tile")
+        self.assertAlmostEqual(found[0].landmarks[0][0], 0.44)
+        self.assertAlmostEqual(found[0].landmarks[0][1], 0.732)
+
+    def test_balanced_detection_does_not_run_relaxed_fallback_after_a_match(self):
+        image = Image.new("RGB", (200, 200))
+        hand = DetectedHand(POINTS)
+        detector = object.__new__(MediaPipeDetector)
+        detector.profile = DetectionProfile(0.2, 0.5, tiled=True)
+        detector._max_hands = 4
+        detector.detect_view = Mock(return_value=[hand])
+        detector.detect_tiles = Mock()
+        detector.detect_view_fallback = Mock()
+
+        result = detector.detect(image)
+
+        detector.detect_view_fallback.assert_not_called()
+        self.assertEqual(result, [hand])
+
     def test_spectral_quality_recovers_a_known_period_and_calibrated_frequency(self):
         y, _ = np.indices((102, 116))
         pixels = (135 + 24 * np.cos(2 * np.pi * y / 6)).astype(np.uint8)
@@ -626,6 +677,11 @@ class DetectionStageTests(unittest.TestCase):
         self.assertEqual(blurred["regions"][2]["location"], "outlined")
         self.assertIn("preview", blurred["regions"][2]["source_crop"])
         self.assertEqual(overlapped["regions"][2]["location"], "estimated")
+        review = overlapped["regions"][2]["landmark_review_area"]
+        self.assertIn("preview", review)
+        self.assertGreaterEqual(min(review["width"], review["height"]), 8)
+        self.assertLessEqual(review["x"] + review["width"], image.width)
+        self.assertLessEqual(review["y"] + review["height"], image.height)
 
         class Refiner(HandPoseRefiner):
             def __init__(self):

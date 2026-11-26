@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 
 from .detection import DetectedHand, HandDetector
 from .enhancement_study import run_enhancement_study
-from .fingertips import MIN_PAD_SIDE_PX, frontality, ridge_evidence
+from .fingertips import FINGERS, MIN_PAD_SIDE_PX, frontality, ridge_evidence
 from .hand_pose import HandPoseRefiner
 from .nfiq2 import scan_ppi, score as score_nfiq2, score_photo
 from .partial_fingers import CAP_PAD_CENTER, finger_caps, ridge_texture_patches, texture_crop_geometry
@@ -278,9 +278,18 @@ def score_fingertip(
 ) -> dict:
     unscored = {"capture": "photo", "experimental": True}
     if region.get("location") == "estimated" or "alignment" not in region:
-        return {**unscored, "status": "no_pad_crop"}
+        reading = {**unscored, "status": "no_pad_crop"}
+        if (scale_method == "mediapipe_world_landmarks" and ppi and region.get("name") in FINGERS
+                and region.get("landmark_review_area")):
+            reading["fallback_landmark_ppi"] = ppi
+        return reading
     if "back_of_hand" in region.get("reasons", ()):
         return {**unscored, "status": "dorsal"}
+    fallback_landmark_scale = (
+        scale_method == "mediapipe_world_landmarks" and ppi
+        and region.get("location") == "outlined" and region.get("name") in FINGERS
+        and set(region.get("reasons", ())) <= {"pad_surface_uncertain", "no_ridge_evidence"}
+    )
     # The transform maps the aligned source crop to image coordinates. Its full
     # footprint must be present so out-of-frame fill cannot enter the quality raster.
     aligned = region["alignment"]
@@ -302,9 +311,14 @@ def score_fingertip(
         inner = [(a * x + b * y + c, d * x + e * y + f)
                  for x, y in ((left, top), (right, top), (right, bottom), (left, bottom))]
         spectral = assess(np.asarray(gray), (source.x, source.y), inner, None, None, details=False)
-    if not spectral.get("supported_spacing_px") and region.get("status") != "extracted":
-        return {**unscored, "status": "no_ridge_support"}
-    return score_photo(raster, spectral, ppi, scale_method, native_size=native_size)
+    if (not spectral.get("supported_spacing_px") and region.get("status") != "extracted"
+            and not fallback_landmark_scale):
+        reading = {**unscored, "status": "no_ridge_support"}
+    else:
+        reading = score_photo(raster, spectral, ppi, scale_method, native_size=native_size)
+    if fallback_landmark_scale:
+        reading["fallback_landmark_ppi"] = ppi
+    return reading
 
 
 def partial_fingertips(

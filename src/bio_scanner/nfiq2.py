@@ -39,7 +39,9 @@ def score_photo(
         raw["supported_area_fraction"] = spectral["supported_area_fraction"]
     if scale_method == "ridge_spacing":
         raw["nominal_ridge_period_px"] = NOMINAL_RIDGE_PERIOD_PX
-    if raw["status"] in ("scored", "rejected") and spectral.get("supported_area_fraction", 0) > 0:
+    if raw["status"] in ("scored", "rejected") and (
+        spectral.get("supported_area_fraction", 0) > 0 or scale_method == "mediapipe_world_landmarks"
+    ):
         luminance = np.asarray(image.convert("L"))
         corrected = Image.fromarray(lighting_stages(luminance)["lighting_stack"])
         raw["lighting_corrected"] = score(corrected, source_ppi, scale_method, native_size=native_size)
