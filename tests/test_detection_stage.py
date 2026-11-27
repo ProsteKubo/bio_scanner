@@ -127,6 +127,16 @@ class WebStartupTests(unittest.IsolatedAsyncioTestCase):
 
 
 class UploadTests(unittest.IsolatedAsyncioTestCase):
+    async def test_switching_photos_during_upload_cancels_without_a_server_error(self):
+        async def receive():
+            return {"type": "http.disconnect"}
+
+        request = Request({"type": "http", "headers": []}, receive)
+        with self.assertRaises(HTTPException) as error:
+            async with uploaded_image(request):
+                self.fail("Disconnected upload reached image analysis")
+        self.assertEqual(error.exception.status_code, 499)
+
     async def test_upload_at_limit_remains_readable_until_request_finishes(self):
         encoded = BytesIO()
         Image.new("RGB", (32, 24)).save(encoded, "PNG")

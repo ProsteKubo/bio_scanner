@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIO Scanner · Hand image analysis</title>
+  <link rel="stylesheet" href="/static/scanner.css">
+  <script src="/static/usefulness.js" defer></script>
+  <script src="/static/scanner.js" defer></script>
+  <script src="/static/collection.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div><span class="brand">BIO Scanner</span><span class="subtitle">Hand image analysis</span></div>
+    <nav class="pages" aria-label="Sample sets">
+      <a href="/" id="page-wild">Photos in the wild</a>
+      <a href="/controlled" id="page-controlled">Controlled captures</a>
+      <a href="#collection-review" id="collection-link">Rank a collection</a>
+    </nav>
+  </header>
+  <main>
+    <p class="panel section-note" id="controlled-note" hidden>
+      <strong>Controlled captures.</strong> Contactless fingerprint references and lighting comparisons were taken
+      for fingerprint work, so they are not representative of photos in the wild. Use them to check whether the
+      scanner finds fingerprints at all when the photo is good.
+    </p>
+    <div class="workspace">
+      <aside class="panel inputs" aria-label="Image and detector settings">
+        <h1>Scan a photo</h1>
+        <label class="upload" for="photo">Upload an image <span>JPEG, PNG or WebP · up to 128 MiB and 64 MP</span></label>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" data-max-mib="128">
+        <p id="upload-error" class="review-text" role="alert" hidden></p>
+        <div id="sample-picker" hidden>
+          <label for="dataset">Sample dataset</label>
+          <select id="dataset"></select>
+          <div id="group-control" hidden>
+            <label for="group">Filter samples</label>
+            <select id="group"></select>
+          </div>
+          <label for="sample">Image</label>
+          <div class="sample-nav">
+            <button id="previous" type="button" aria-label="Previous sample">‹</button>
+            <select id="sample"></select>
+            <button id="next" type="button" aria-label="Next sample">›</button>
+          </div>
+          <p id="sample-info" class="muted" hidden></p>
+          <p id="sample-version" hidden><a></a></p>
+        </div>
+        <div class="settings">
+          <label for="profile">Detection profile</label>
+          <select id="profile">
+            <option value="balanced">Balanced · frame, tiles + miss fallback</option>
+            <option value="full-frame">Sensitive · single frame</option>
+            <option value="baseline">Original · single frame</option>
+          </select>
+          <p id="profile-info" class="muted"></p>
+        </div>
+      </aside>
+
+      <section class="panel viewer" aria-label="Image viewer">
+        <div class="viewer-head">
+          <div><h2 id="image-name">Image preview</h2><p id="image-size" class="muted"></p></div>
+          <div class="button-group" id="controls" hidden>
+            <button id="select-area" type="button" aria-pressed="false">Select area</button>
+            <button id="analyze-area" type="button" disabled>Analyze area</button>
+            <button id="inspect-pad" type="button" aria-pressed="false">Analyze texture</button>
+            <button id="inspect-sample" type="button" hidden>Inspect reference crop</button>
+            <button id="calibrate-scale" type="button" aria-pressed="false">Calibrate scale</button>
+            <button id="clear-area" type="button">Whole image</button>
+            <button id="try-rotation" type="button" hidden>Retry rotated</button>
+            <button id="zoom" type="button" aria-pressed="false">1:1</button>
+          </div>
+          <p id="enhancement-hint" class="muted" hidden></p>
+          <div id="scale-controls" class="scale-controls" hidden>
+            <p class="muted">Drag along a visible object with a known physical length, then enter its length.</p>
+            <label for="reference-length">Reference length (mm)</label>
+            <input id="reference-length" type="number" min="0.1" step="any" inputmode="decimal">
+            <button id="apply-scale" type="button" disabled>Apply scale</button>
+            <button id="cancel-scale" type="button">Cancel</button>
+          </div>
+        </div>
+        <div class="viewport">
+          <p id="empty">Upload a photo or choose a dataset sample.</p>
+          <div id="preview" hidden>
+            <img id="image" alt="Source image" draggable="false">
+            <svg id="overlays" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+            <div id="selection" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+        <div class="overlays" id="overlay-controls" hidden>
+          <label class="predicted"><input type="checkbox" value="predictions" checked> Detected boxes</label>
+          <label class="expected" id="annotation-toggle" hidden><input type="checkbox" value="annotations" checked> Dataset boxes</label>
+          <label class="landmark"><input type="checkbox" value="landmarks"> Raw landmarks</label>
+          <label class="region"><input type="checkbox" value="regions" checked> Fingertip locations</label>
+          <label class="expected" id="tip-annotation-toggle" hidden><input type="checkbox" value="annotated-tips" checked> <span>Reference tips</span></label>
+          <output id="status" role="status"></output>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel analysis" id="analysis" aria-label="Pipeline results" hidden>
+      <div class="analysis-head">
+        <div><h2>Pipeline results</h2><div id="hand-picker" class="button-group" role="group" aria-label="Detected hands"></div></div>
+        <button id="download" type="button">Download JSON</button>
+      </div>
+    <section class="photo-usefulness" id="photo-usefulness" aria-labelledby="photo-usefulness-title" hidden>
+      <h3 id="photo-usefulness-title">Current photo summary</h3>
+      <p id="photo-findings" class="muted"></p>
+      <p class="muted">Review priority comes from measured detail and crop checks; the examiner makes the final decision. The whole-photo result and the selected crop are shown separately.</p>
+      <section id="automatic-photo-search" class="automatic-photo-search" aria-live="polite" hidden>
+        <h3>Best result from this photo</h3>
+        <p id="automatic-search-status" role="status"></p>
+        <p id="automatic-search-best"></p>
+        <button id="show-best-result" type="button" disabled>Show best found</button>
+      </section>
+      <div id="photo-usefulness-cards" aria-live="polite"></div>
+      <section id="enhancement-live-summary" class="enhancement-live-summary" aria-live="polite" hidden></section>
+    </section>
+      <div id="stages"></div>
+    </section>
+
+
+    <details class="panel collection-review" id="collection-review" aria-labelledby="collection-title">
+      <summary id="collection-summary">Rank the selected collection</summary>
+      <div class="collection-heading">
+        <div>
+          <h2 id="collection-title">Find fingerprint candidates in a photo collection</h2>
+          <p class="muted">Analyze photos from the selected dataset and filter. Results are ordered for human review; originals stay in place.</p>
+        </div>
+        <div class="button-group">
+          <label>Photos to analyze <select id="collection-limit"></select></label>
+          <button id="rank-collection" type="button" disabled>Analyze &amp; rank</button>
+          <button id="cancel-collection" type="button" hidden>Stop</button>
+          <a id="collection-csv" href="/api/collection/review.csv" hidden>Download review order CSV</a>
+        </div>
+      </div>
+      <p id="collection-status" class="muted" role="status" aria-live="polite">Nothing runs until you press the button. Full analysis can take a few minutes.</p>
+      <ol id="collection-results" class="collection-results"></ol>
+    </details>
+  </main>
+</body>
+</html>

@@ -93,3 +93,16 @@ Neodevzdávejte datové sady ani velké natrénované modely – uveďte odkaz k
 **Bonusové body (až 3 body)**
 
 Deploy řešení v Docker\Podman (1b). U vybraných projektů možnost získat až 2b za praktické nasazení.
+
+---
+
+## Doplnění z konzultace: třídění fotografií pro forenzní kontrolu
+
+Scénář doplněný vedoucím projektu podle poznámky řešitele:
+
+1. Forenzní pracovník má přístup k fotografiím z již odemčeného notebooku nebo telefonu podezřelého. Zpřístupnění zařízení je mimo rozsah programu.
+2. Pracovník **ručně spustí** analýzu kolekce. Program projde fotografie a vyhledá místa, která mohou obsahovat použitelný otisk prstu.
+3. Program vytvoří nové pořadí fotografií pro následnou kontrolu člověkem. **Originály se nekopírují ani nepřesouvají**; použije se seznam, index nebo symbolické odkazy.
+4. U každé fotografie musí být možné otevřít původní snímek, prohlédnout nalezenou oblast a zjistit důvod jejího umístění v pořadí.
+
+Základem zůstává analýza jedné fotografie. Třídění kolekce ji používá opakovaně. Pro prezentaci má být k dispozici ruční tlačítko pro existující demonstrační sadu pěti fotografií. Pořadí pomáhá vybrat materiál ke kontrole; samo nepotvrzuje totožnost ani použitelnost pro identifikaci.

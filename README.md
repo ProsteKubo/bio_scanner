@@ -1,6 +1,6 @@
 # BIO Scanner
 
-FIT VUT project on how much palm and fingertip information survives in ordinary photographs. See the [assignment and grading criteria](assignment.md).
+FIT VUT project on how much palm and fingertip information survives in ordinary photographs. See the [assignment and grading criteria](assignment.md) and the plain-language [project map and improvement plan](cheetsheat.md). The current focus is sorting photos for human fingerprint review; reference matching and identity lookup are postponed.
 
 ## Run the local inspector
 
@@ -152,7 +152,7 @@ PYTHONPATH=src python -m bio_scanner.download_benchmarks pad-audit
 PYTHONPATH=src python -m bio_scanner.fingertip_benchmark
 ```
 
-The browser has a **Fingertip gate audit** under Dataset benchmark. Historical and current measurements are saved in `results/fingertip-before.json` and `results/fingertip-benchmark.json`. The close-up example is [Human Hands by yugdas manandhar](https://www.pexels.com/photo/human-hands-2126879/). The [FNF public sample files](https://github.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/tree/main/sample_images) are kept in the ignored local data directory.
+The **Fingertip gate audit** is available in the saved JSON reports. Historical and current measurements are saved in `results/fingertip-before.json` and `results/fingertip-benchmark.json`. The close-up example is [Human Hands by yugdas manandhar](https://www.pexels.com/photo/human-hands-2126879/). The [FNF public sample files](https://github.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/tree/main/sample_images) are kept in the ignored local data directory.
 
 Among 75 annotated occluded fingertips on COCO hands matched to detections, the earlier scanner generated 71 normalized crops. The current stage produces zero. On the 106 explicitly visible reference tips that could be compared with the displayed result, the median position error dropped from 6.30 source px for the raw MediaPipe point to 3.94 px for the displayed fingertip location. The sampled 238 11k Hands photos yielded 1,148 diagnostic fingertip outlines and zero normalized fingerprint crops.
 
@@ -303,12 +303,48 @@ NFIQ 2 is calibrated for 500 PPI contact fingerprints. With no reference-line ca
 
 After the original results appear, **Automatic crop search** evaluates outlined fingertips and any manually drawn rectangle in the background. It processes one crop at a time and prioritizes the selected crop. The search tries tighter and larger crops, offsets, and rotations. It fits each crop within the source frame and tests unenhanced and lighting-corrected versions, plus ridge-scale local contrast when the source supports a spacing estimate. On photos without measured scale, selected variants also test 8 and 12 px ridge pitch. The inspector shows the original assessment alongside the highest-scoring raster, its position on the original, and every trial. The best score describes this set of trials.
 
-The **NFIQ 2 quality audit** under **Dataset benchmark** compares 24 optical scans and their blur and resolution variants, 24 contactless reference crops, and selected photo cases. On the contactless reference crops, the engine returned scores for 5 of 24 unenhanced crops and 22 of 24 with the lighting stack. For the medal photo, FingerJet rejected the unenhanced second fingertip candidate and detected six candidate minutiae on the lighting-corrected counterpart, which scored 39. The IITD `right-078_5` thumb shows corroborated spacing but FingerJet rejects its 101 × 136 px scoring input. The individual outcomes are in `results/nfiq2-audit.json`. To reproduce the audit with the prepared datasets and models, run:
+The saved **NFIQ 2 quality audit** compares 24 optical scans and their blur and resolution variants, 24 contactless reference crops, and selected photo cases. On the contactless reference crops, the engine returned scores for 5 of 24 unenhanced crops and 22 of 24 with the lighting stack. For the medal photo, FingerJet rejected the unenhanced second fingertip candidate and detected six candidate minutiae on the lighting-corrected counterpart, which scored 39. The IITD `right-078_5` thumb shows corroborated spacing but FingerJet rejects its 101 × 136 px scoring input. The individual outcomes are in `results/nfiq2-audit.json`. To reproduce the audit with the prepared datasets and models, run:
 
 ```bash
 PYTHONPATH=src python -m bio_scanner.nfiq2_audit
 PYTHONPATH=src python -m bio_scanner data/pad-audit/images/pexels-2126879.jpg --nfiq2
 ```
+
+### Rank the selected dataset
+
+Choose a dataset and filter in the photo picker, then open **Rank a collection**. Choose **All** or a smaller photo count and press **Analyze & rank**. The whole current dataset and filter are selected by default; smaller subsets are an explicit choice, in picker order. The existing full ranking pipeline analyzes exactly that selection, shows progress and sorted results, and links each photo back to the inspector with its dataset and filter. **Stop** ends the job while keeping finished results. Nothing starts automatically. A saved result is labeled as saved; pressing the button runs a fresh analysis. Full analysis can take several minutes.
+
+The five originals stay in place. The output contains an ordered index, CSV/JSON and symbolic links. The browser marks the source crop behind a score and shows the reason for the order. The NFIQ score and repeated source texture are review aids, not a validated probability of identification. The visible **Current photo** summary under **Pipeline results** describes the photo just analyzed and the selected crop. Saved dataset summaries and benchmark panels are no longer loaded into the scanner page.
+
+By default the web demo stores its generated ranking in `/tmp/bio-scanner-ranking-demo` inside the container. For a persistent ranking with links that also work on the host:
+
+```bash
+mkdir -p results/presentation-ranking
+podman run --rm --userns keep-id -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data:/app/data:ro" -v "$PWD/results:/app/results:ro" \
+  -v "$PWD/results/presentation-ranking:/app/ranking:rw" \
+  -e BIO_SCANNER_RANKING_OUTPUT=/app/ranking \
+  -e BIO_SCANNER_RANKING_LINK_ROOT="$PWD/data/pad-audit/images" bio-scanner
+```
+
+The controls follow the selected dataset and filter. Each selection has separate saved results. The general collection API requires the dataset explicitly and never falls back to the demo. Every dataset offered in the picker, including reference and detection-only sets, can use the collection ranker. One collection job runs at a time. Set `BIO_SCANNER_DATA_LINK_ROOT` to the host data folder for portable links from other datasets. The CLI below also accepts arbitrary local folders.
+
+### Per-photo review value
+
+**Source-check policy 2:** the previous selected-patch test could label an entire FFT output as preserved after matching one patch. The [full-grid audit](results/pattern-authenticity-audit/RESULTS.md) reproduces that failure. Weak-source and output-dominated results are excluded from automatic selection/ranking; their numeric NFIQ values remain visible as **diagnostic only**. NFIQ assesses fingerprint-image quality, not whether an arbitrary processed pattern is a fingerprint. Saved rankings from earlier rules are marked as outdated until explicitly reanalyzed.
+
+Opening a photo automatically scans all four quarter-turn orientations, merges repeated hand detections, and searches the fingertips of every hand plus recovered/estimated candidates. For each searchable pad it tests crop sizes, positions and rotations, then runs the full enhancement comparison. The progress panel reports completed, failed and unsearchable candidates. Source-supported pads that pass the existing outline, size, pose and clipping checks come first; unconfirmed pads remain candidates, then NFIQ score breaks ties; enhancement methods must pass the full-grid source check to enter automatic selection. The check retains every source window, including weak areas as controls, and compares retained, lost and unmatched texture areas. It accepts fully matching results or results whose retained source area outweighs both lost source area and unmatched output area. Partial results are labeled; this is a working review rule, not validated fingerprint detection.
+
+The strongest eligible result opens automatically, including its processing preview. A result can remain unenhanced when the processed outputs do not pass the source checks. Completed finger analyses are cached for the current photo, so switching fingers does not repeat those requests. Choosing a hand/finger or drawing an area keeps that selection while the remaining work finishes; **Show best found** resumes following the automatic best. The JSON download includes per-candidate search status and best-result metadata.
+
+The page opens on the photo inspector. The **Current photo** summary is visible directly under **Pipeline results**, with the filename of the analyzed photo. The saved-study and benchmark panels are removed. The photo summary is a local rule-based assessment: it shows the original detail, source crop size, quality score, and limits of the crop checks. The initial photo result and the currently selected crop stay separate.
+
+- **Review first:** strong repeated detail in the original crop, a located outline with no blocking size/pose/overlap/clipping check, and a numeric quality result.
+- **Possible detail:** promising original detail, with scoring or geometry still uncertain. A manually selected area keeps this limit because selection alone does not verify a finger outline.
+- **Weak candidate:** a candidate exists, but its source detail is too weak. A high NFIQ score cannot upgrade it by itself.
+- **No promising pad found:** this run did not locate one; a detection miss remains possible. Incomplete analysis and failed analysis have their own labels.
+
+The collection view applies the same groups before sorting by quality. `review.csv`, the `review_order` index in `ranking.json`, and the `review/` symbolic links include promising unscored candidates. The previous `ranking.csv`, `ranked/` and `unscored/` score outputs remain available. CSV includes the rule version and reason. This is a transparent review policy, not a probability of identification; the 5% source-support rule still needs evaluation against human-reviewed labels.
 
 ### Rank a photo collection
 
@@ -332,17 +368,13 @@ The input folder is searched recursively, including hidden folders. Nothing is c
 
 Each photo is analyzed in its own low-priority child process. The kernel is told to sacrifice that child first under memory pressure. A photo starts only when its estimate (1.2 GiB + 0.2 GiB per megapixel) fits beside the running photos and still leaves `--reserve-gb` free (default 3 GiB). Inside a container, the cgroup memory limit also applies. If free memory still falls below the reserve, the most recently started photo is stopped and queued to run later on its own. A photo that runs short even alone is recorded as `out_of_memory`. `--jobs` caps parallel photos (default: automatic, at most 4), and `--timeout` sets minutes per photo. Results are appended as each photo finishes. Running the same command again skips finished photos and retries failed ones; `--rerun` starts over. Ctrl+C stops the children and keeps what finished.
 
-On the five close-up hands in `data/pad-audit/images`, the monochrome palm `pexels-8058965` ranks first: its index pad scored 41 with ridges in 13.5% of the crop. `pexels-2126879` follows with 39 on the right ring finger (8.4%). `pexels-33554029` scored 38 on a soft-focus ring fingertip, but with ridges in only 0.7% of the crop, so it ranks third, in the second tier. `pexels-7298896` shows only the back of the hand, and in the `pexels-6642895` palm close-up no hand was detected. The monochrome palm needed three fixes. Its relaxed hand skeleton stacked all four fingers on the thumb and is now discarded. A box across three fingers was fitted as one fingertip and is now rejected by the single-finger check. Finally, the grayscale skin mask had cut out the light fingertip pads, so the ridge-bearing tips were never found. Photos took 3–171 s each and peaked at 0.4–0.9 GiB.
+**Historical score-only outputs, before source-check policy 2:** on the five close-up hands in `data/pad-audit/images`, the monochrome palm `pexels-8058965` ranks first: its index pad scored 41 with ridges in 13.5% of the crop. `pexels-2126879` follows with 39 on the right ring finger (8.4%). `pexels-33554029` scored 38 on a soft-focus ring fingertip, but with ridges in only 0.7% of the crop, so it ranks third, in the second tier. `pexels-7298896` shows only the back of the hand, and in the `pexels-6642895` palm close-up no hand was detected. The monochrome palm needed three fixes. Its relaxed hand skeleton stacked all four fingers on the thumb and is now discarded. A box across three fingers was fitted as one fingertip and is now rejected by the single-finger check. Finally, the grayscale skin mask had cut out the light fingertip pads, so the ridge-bearing tips were never found. Photos took 3–171 s each and peaked at 0.4–0.9 GiB.
 
 ## Assignment stages
 
-**Results summary** appears near the top of the scanner and shows the main measured findings. Expand **Evidence and measurements** for the detailed results from the saved benchmarks. To regenerate the bundled summary from those reports, run:
+**Current photo** updates when a photo is analyzed. The selected-crop assessment and live enhancement results update after **Analyze texture** or after a searched crop is applied. The old top-level **Results summary** was a static file generated from saved dataset reports, not a live photo summary; it has been removed from the page together with the benchmark sections.
 
-```bash
-PYTHONPATH=src python -m bio_scanner.study_summary
-```
-
-We used **Gemma 4** (`gemma4`) via e-INFRA CZ to select and order verified findings for the conclusion. The request contains text-only study measurements, and the local generator renders the approved facts verbatim. The generator uses `E_INFRA_API_KEY` or the existing DSH credential, and the scanner displays the saved summary offline. Rebuild the container to load a refreshed bundled summary. [e-INFRA CZ API guide](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api)
+The offline `bio_scanner.app.study_summary` script can still organize text-only report facts for project documentation. Its output (`src/bio_scanner/app/static/study-summary.json`) is no longer fetched by the web page. Benchmark scripts and report files remain available for reproducibility outside the scanner UI.
 
 | Stage | Reuse | Project code |
 | --- | --- | --- |
@@ -377,3 +409,25 @@ The CLI, web app and benchmark call the same analysis function. The CLI defaults
 4. **Submission.** Package source, pinned `requirements.txt`, a verified setup and run guide, the 1–5 page `doc.pdf`, slides, flyer or video link, and Dockerfile. Keep the ZIP under 10 MB.
 
 Use [MetaCentrum](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api) for text-only prototyping help if useful. The pretrained detector runs locally without an API key. If we add a second local model later, record its disagreements alongside the HaGRID review cases. The documentation will state which LLMs were used and for what. The assignment excludes uploading biometric or personal data to an LLM.
+
+## Source layout
+
+```text
+src/bio_scanner/
+  __main__.py       single-photo CLI
+  core/             detection, landmarks, crop geometry, main pipeline
+  quality/          texture, scale checks, NFIQ, crop search, enhancement
+  datasets/         data/model downloads and indexing
+  evaluation/       benchmarks and calibration experiments
+  app/              web API, collection jobs, ranking and study summary
+    static/         browser HTML, CSS, scanner.js and collection.js
+  _compat.py        original flat import/command names
+```
+
+New code should use these package paths. Existing commands such as `python -m bio_scanner.rank`, `python -m bio_scanner.benchmark` and `uvicorn bio_scanner.web:app` remain supported. The corresponding new paths are `bio_scanner.app.rank`, `bio_scanner.evaluation.benchmark` and `bio_scanner.app.web:app`.
+
+### Browser regression check
+
+After browser changes, rebuild and restart the app on port 8000, then run `tests/browser_ui.cjs` with Playwright available (`PLAYWRIGHT_MODULE` can point to an existing Playwright installation). This exercises repeated refreshes, old image links, stale-asset rejection, real analysis rendering, and desktop/mobile image bounds. Screenshots mask photo elements.
+
+The HTML is served with `Cache-Control: no-store`, and CSS/JS links carry content hashes so ordinary refreshes cannot combine assets from different builds.

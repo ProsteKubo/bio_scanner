@@ -11,8 +11,8 @@ from bio_scanner.enhancement import (
     histogram_stretch, hong_phase_mask, lanczos_upscale, median_denoise, morphological_contrast,
     nonlocal_means_denoise, rat_threshold, ridge_local_contrast, ridge_frequency_bandpass, unsharp_mask, wavelet_denoise,
 )
-from bio_scanner.enhancement_study import run_enhancement_study
-from bio_scanner.spectral import assess
+from bio_scanner.enhancement_study import run_enhancement_study, _window_comparison, _compare_variant
+from bio_scanner.spectral import assess, measure
 
 
 def ridge_pixels(shape=(144, 160), period=8):
@@ -149,6 +149,47 @@ class EnhancementMethodTests(unittest.TestCase):
         ]
         self.assertTrue(all(method["nfiq2"]["status"] == "scored" for method in same_scale))
         self.assertEqual(score.call_count, len(same_scale))
+
+
+    def test_one_matching_source_patch_cannot_validate_new_structure_elsewhere(self):
+        output = ridge_pixels((128, 128), period=6)
+        source = np.full_like(output, 128)
+        source[:24, :24] = output[:24, :24]
+        rows = []
+        for x, y, size, status in ((0, 0, 24, "supported"), (64, 64, 24, "unconfirmed"),
+                                   (64, 64, 36, "unconfirmed")):
+            window = source[y:y+size, x:x+size]
+            values = measure(window)
+            values.update(x=x, y=y, size=size, coverage_anchor=status == "supported")
+            rows.append(({"x": x, "y": y, "size_px": size, "status": status}, window, values))
+        check = _compare_variant(output, {"rows": rows})
+        self.assertEqual(check["matched_source_windows"], check["source_reference_windows"])
+        self.assertEqual(check["matched_source_windows"], 1)
+        self.assertGreater(check["newly_corroborated_windows"], 0)
+        self.assertEqual(check["preservation"], "possible-new-structure")
+
+    def test_limited_unverified_area_is_reported_without_claiming_whole_pattern_preservation(self):
+        source = ridge_pixels((128, 128), period=6)
+        changed = source.copy()
+        source[88:, 88:] = 128
+        quality = assess(source, (0, 0), None, None, None, details=False, keep_windows=True)
+        check = _compare_variant(changed, _window_comparison(source, quality))
+        self.assertGreater(check["unmatched_output_area_fraction"], 0)
+        self.assertGreater(check["retained_source_area_fraction"], check["lost_source_area_fraction"])
+        self.assertGreater(check["retained_source_area_fraction"], check["unmatched_output_area_fraction"])
+        self.assertEqual(check["preservation"], "source-dominated")
+
+    def test_comparison_uses_the_full_source_grid_and_true_pattern_can_pass(self):
+        source = ridge_pixels((96, 104), period=6)
+        quality = assess(source, (0, 0), None, None, None, details=False, keep_windows=True)
+        reference = _window_comparison(source, quality)
+        self.assertEqual(len(reference["rows"]), quality["tested_windows"])
+        self.assertGreater(len(reference["rows"]), len(quality["patches"]))
+        self.assertNotIn("_windows", quality, "Internal measurements must not leak into JSON")
+        check = _compare_variant(source.copy(), reference)
+        self.assertEqual(check["preservation"], "source-consistent")
+        self.assertEqual(check["newly_corroborated_windows"], 0)
+        self.assertEqual(check["matched_source_windows"], check["source_reference_windows"])
 
 
 if __name__ == "__main__":

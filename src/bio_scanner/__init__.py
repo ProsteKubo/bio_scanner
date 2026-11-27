@@ -1,1 +1,5 @@
-"""BIO Scanner hand detection and screening."""
+"""Local hand and fingerprint-detail analysis."""
+
+from ._compat import install
+
+install()

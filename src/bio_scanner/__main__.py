@@ -6,9 +6,9 @@ from tempfile import mkdtemp
 
 from PIL import ImageDraw, ImageFont
 
-from .detection import DEFAULT_PROFILE, PROFILES, MediaPipeDetector, model_path
-from .hand_pose import HandPoseRefiner, pose_model_path
-from .pipeline import analyze_image, load_image, parse_crop
+from bio_scanner.core.detection import DEFAULT_PROFILE, PROFILES, MediaPipeDetector, model_path
+from bio_scanner.core.hand_pose import HandPoseRefiner, pose_model_path
+from bio_scanner.core.pipeline import analyze_image, load_image, parse_crop
 
 
 def main() -> None:
