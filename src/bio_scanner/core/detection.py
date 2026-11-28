@@ -66,6 +66,10 @@ class MediaPipeDetector:
         self._vision = vision
         self._base_options = BaseOptions
         self._path = path
+        device = os.environ.get("BIO_SCANNER_DEVICE", "cpu").lower()
+        if device not in {"cpu", "gpu"}:
+            raise ValueError("BIO_SCANNER_DEVICE must be cpu or gpu")
+        self._delegate = self._base_options.Delegate.GPU if device == "gpu" else self._base_options.Delegate.CPU
         self._lock = Lock()
         self.profile = DetectionProfile(detection_confidence, presence_confidence, tiled)
         self._max_hands = max_hands
@@ -75,7 +79,7 @@ class MediaPipeDetector:
     def _create_landmarker(self, detection_confidence: float, presence_confidence: float):
         options = self._vision.HandLandmarkerOptions(
             base_options=self._base_options(
-                model_asset_path=str(self._path), delegate=self._base_options.Delegate.CPU,
+                model_asset_path=str(self._path), delegate=self._delegate,
             ),
             running_mode=self._vision.RunningMode.IMAGE,
             num_hands=self._max_hands,

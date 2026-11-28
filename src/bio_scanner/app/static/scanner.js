@@ -997,6 +997,30 @@ function bestPhotoJob(handIndex) {
   })[0];
 }
 
+// The downloaded report and collection runner export this actual UI selection.
+// No second score/crop selector is implemented by the batch runner.
+function automaticPhotoResult() {
+  const job = bestPhotoJob();
+  const best = job?.inspection?.best_result;
+  const geometry = job?.record.geometry_eligible === true;
+  const group = !job ? "nothing_found" : best.source_supported
+    ? best.score != null && geometry ? "review_first" : "possible_detail" : "weak_candidate";
+  return {
+    state: result?.automatic_search?.state ?? (result && !automaticPhotoSearch ? "complete" : undefined),
+    review_group: group,
+    best_result: best || null,
+    source_crop: job?.inspection?.selected_source_crop || null,
+    label: job?.label || null,
+    geometry_eligible: geometry,
+    hand_index: job?.handIndex, region_index: job?.regionIndex, partial_index: job?.partialIndex,
+    hands: result?.hands.length || 0,
+    fingertip_regions: result?.automatic_search?.total_candidates ?? (result
+      ? result.hands.reduce((n, hand) => n + hand.regions.filter(r => r.kind === "fingertip").length, 0) + result.partial_fingertips.length : 0),
+    candidates: result?.automatic_search?.candidates || [],
+    failed: result?.automatic_search?.failed || 0,
+  };
+}
+
 function showPhotoJob(job) {
   if (!job?.inspection || job.source !== file) return;
   padRequest?.abort();
@@ -2062,7 +2086,7 @@ preview.addEventListener("pointerup", event => {
 preview.addEventListener("pointercancel", clearSelection);
 byId("download").addEventListener("click", () => {
   if (!result && !padResult) return;
-  const data = padResult ? {...result, selected_pad: padResult} : result;
+  const data = {...result, automatic_result: automaticPhotoResult(), ...(padResult ? {selected_pad: padResult} : {})};
   const imageFields = new Set(["preview", "review_previews", "gray_pixels", "ridge_preview_pixels", "log_power", "support_overlay"]);
   const payload = JSON.stringify(data, (key, value) => imageFields.has(key) ? undefined : value, 2);
   const url = URL.createObjectURL(new Blob([payload], {type: "application/json"}));
@@ -2092,7 +2116,7 @@ async function startPage() {
     const query = new URLSearchParams(location.search);
     const requested = query.get("dataset");
     dataset.value = catalog[requested] ? requested : catalog.smoke ? "smoke" : entries[0][0];
-    if (file) { updateSamples(); return; }
+    if (file || query.get("upload") === "1") { updateSamples(); return; }
     selectDataset(query.get("sample"), query.get("filter"));
   } catch {
     byId("sample-info").textContent = "Local dataset catalog is unavailable.";

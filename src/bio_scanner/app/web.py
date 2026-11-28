@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
 from bio_scanner.app.collections import RankingDemo
+from bio_scanner.app.response_cache import cached
 from bio_scanner.evaluation.benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from bio_scanner.core.detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from bio_scanner.core.hand_pose import HandPoseRefiner, pose_model_path
@@ -102,6 +103,7 @@ def candidate_scale(length_px, length_mm, landmark_ppi, contact_scan):
     return scale
 
 
+@cached("pad")
 def inspect_uploaded_pad(
     data: bytes | BinaryIO, crop: str, reference_length_px: float | None = None,
     reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
@@ -110,6 +112,7 @@ def inspect_uploaded_pad(
     return inspect_pad(load_image(data), parse_crop(crop), calibration, contact_scan=contact_scan)
 
 
+@cached("candidate")
 def inspect_uploaded_candidate(
     data: bytes | BinaryIO, rectangle: str, reference_length_px: float | None = None,
     reference_length_mm: float | None = None, contact_scan: bool = False, landmark_ppi: float | None = None,
@@ -154,6 +157,7 @@ def inspect_candidate(
     return result
 
 
+@cached("search")
 def search_uploaded_pad(
     data: BinaryIO, rectangle: str, reference_length_px: float | None,
     reference_length_mm: float | None, contact_scan: bool, cancelled: Event, landmark_ppi: float | None = None,
@@ -172,6 +176,7 @@ def search_uploaded_pad(
     return search(image, crop, ppi, method, capture="contact_scan" if contact_scan else "photo", cancelled=cancelled)
 
 
+@cached("analyze")
 def analyze_upload(
     data: bytes | BinaryIO, detector: HandDetector, crop: str | None, *, previews: bool = False,
     rotate_on_miss: bool = False, all_rotations: bool = False, pose_refiner: HandPoseRefiner | None = None,

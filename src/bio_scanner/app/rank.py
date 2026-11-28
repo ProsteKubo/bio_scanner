@@ -1,10 +1,8 @@
-"""Rank a folder of photos by the best source-backed NFIQ 2 score the fingertip analysis recovers.
+"""Rank a folder by the actual scanner UI results.
 
-Every photo gets the same treatment as the web inspector: Balanced hand detection (with
-a ±90° retry), fingertip screening and NFIQ 2 scoring, the automatic crop search around
-each outlined fingertip, and the selected-crop enhancement study on the best crop. The
-photo's rank is the highest NFIQ 2 score in that chain, counting enhancement-study scores
-only when the full-grid source-evidence policy accepts the method.
+Every photo is loaded into the real UI. The UI calls the running backend and chooses
+its final result. This module schedules work and exports those results; it does not
+implement detection, enhancement, or an alternative score/crop selector.
 
 Each photo runs in its own low-priority child process. A scheduler only starts a photo
 when its memory estimate fits in the available RAM, and stops the most recently started
@@ -105,136 +103,9 @@ def fingertip_regions(result: dict):
 
 
 def analyze_photo(path: Path, profile: str = "balanced", rotate_on_miss: bool = True) -> dict:
-    """Run detection, crop search and the enhancement study; return every NFIQ 2 score reached."""
-    from bio_scanner.core.detection import MediaPipeDetector, model_path
-    from bio_scanner.core.hand_pose import HandPoseRefiner, pose_model_path
-    from bio_scanner.core.pipeline import InvalidImage, analyze_image, load_image
-
-    started = time.monotonic()
-    try:
-        image = load_image(path)
-    except InvalidImage as exc:
-        return {"status": "unreadable", "error": str(exc)}
-    pose_path = pose_model_path()
-    pose_refiner = HandPoseRefiner(pose_path) if pose_path.is_file() else None
-    detector = MediaPipeDetector.for_profile(model_path(), profile)
-    try:
-        result = analyze_image(
-            image, detector, previews=True, pose_refiner=pose_refiner, score_quality=True,
-            rotation_retry=detector.detect_view if rotate_on_miss else None,
-        )
-    finally:
-        detector.close()
-    detected_seconds = time.monotonic() - started
-
-    readings, regions = [], []
-    for label, region in fingertip_regions(result):
-        nfiq = region.get("nfiq2") or {}
-        summary = {"region": label, "screening": region.get("status"), "nfiq2_status": nfiq.get("status"),
-                   "reasons": region.get("reasons", [])}
-        found = _score_set(nfiq, label, "Detected crop", region.get("polygon"))
-        support = (region.get("texture") or {}).get("spectral_quality", {}).get("supported_area_fraction", 0.)
-        for reading in found:
-            reading["ridge_support"] = support
-            reading["counts"] = reading["counts"] and support >= MIN_RIDGE_SUPPORT
-        summary["review_candidate"] = candidate(region, label, scores=found)
-        seed = search_seed(region)
-        try:
-            found += _improve(image, label, region, seed, summary) if seed is not None else []
-        except ValueError as exc:  # keep the photo's other fingertips
-            summary["error"] = str(exc)
-        summary["best_score"] = max((r["score"] for r in found if r["counts"]), default=None)
-        summary["best_unverified_score"] = max((r["score"] for r in found if not r["counts"]), default=None)
-        regions.append(summary)
-        readings += found
-
-    for reading in readings:
-        reading["ridges_detected"] = reading.get("ridge_support", 0.) >= MIN_RIDGE_SUPPORT
-    # A score where the source shows ridges outranks any score where it does not.
-    readings.sort(key=lambda r: (r["ridges_detected"], r["score"], r["minutiae"] or 0), reverse=True)
-    counted = [reading for reading in readings if reading["counts"]]
-    unverified = [reading for reading in readings if not reading["counts"]]
-    review_candidates = [row["review_candidate"] for row in regions]
-    return {
-        "status": "analyzed",
-        "scoring_policy_version": SCORING_POLICY_VERSION,
-        "image": result["image"],
-        "detection": result["status"],
-        "hands": len(result["hands"]),
-        "fingertip_regions": len(regions),
-        "scored_regions": sum(region["best_score"] is not None for region in regions),
-        "nfiq2_scores": len(counted),
-        "best": counted[0] if counted else None,
-        "top_readings": counted[:10],
-        # Higher scores from enhancement methods that did not keep the source ridges; never ranked.
-        "unverified_readings": [r for r in sorted(unverified, key=lambda r: r["score"], reverse=True)[:5]
-                                if not counted or r["score"] > counted[0]["score"]],
-        "regions": regions,
-        "review_candidates": review_candidates,
-        "usefulness": summarize(review_candidates),
-        "seconds": {"detection": round(detected_seconds, 1), "total": round(time.monotonic() - started, 1)},
-    }
-
-
-def _improve(image, label: str, region: dict, seed, summary: dict) -> list[dict]:
-    """Crop search around one fingertip, then the enhancement study on its best crop."""
-    from bio_scanner.quality.nfiq_search import Crop, search
-    from bio_scanner.core.pipeline import ScaleEstimate
-    from bio_scanner.app.web import inspect_candidate
-
-    found = []
-    ppi = landmark_ppi(region.get("nfiq2") or {})
-    method = "mediapipe_world_landmarks" if ppi else None
-    searched = search(image, seed, ppi, method, capture="photo")
-    for attempt in searched["attempts"]:
-        reading = _reading(attempt, label, "Crop search", attempt["processing"], crop=attempt["crop"])
-        if reading:
-            reading["ridge_support"] = attempt.get("supported_area_fraction", 0.)
-            reading["counts"] = reading["ridge_support"] >= MIN_RIDGE_SUPPORT
-            found.append(reading)
-    best = searched["best"]
-    summary["crop_search"] = {"attempts": len(searched["attempts"]), "scored": searched["scored"],
-                              "best_crop": best["crop"] if best else None}
-    if best:
-        for reading in found:
-            if reading["stage"] == "Crop search" and reading["crop"] == best["crop"]:
-                reading["source_polygon"] = [[round(x, 1), round(y, 1)] for x, y in best["polygon"]]
-    source = best["source_crop"] if best else None
-    crop = Crop(source["center_x_px"], source["center_y_px"], source["width_px"], source["height_px"],
-                source["angle_deg"]) if source else seed
-    calibration = ScaleEstimate(ppi / 25.4, method) if ppi else None
-    inspected = inspect_candidate(image, crop, calibration)
-    polygon = inspected["selected_source_crop"]["polygon"]
-    crop_name = best["crop"] if best else "Seed crop"
-    support = inspected["texture"]["spectral_quality"].get("supported_area_fraction", 0.)
-    study = _score_set(inspected["nfiq2"], label, "Enhancement study", polygon, crop_name)
-    for row in inspected["enhancement_study"]["methods"]:
-        reading = _reading(row.get("nfiq2"), label, "Enhancement study", row["label"], polygon, crop_name)
-        if reading:
-            # A filter that did not keep the source ridge windows can make periodic structure that
-            # NFIQ 2 rewards (FFT band-pass added 11–22 points on the close-up hands), so only
-            # enhancement scores accepted by the full-grid evidence check take part in ranking.
-            reading["preservation"] = row.get("comparison", {}).get("preservation")
-            reading["counts"] = row.get("selection_eligible") is True
-            study.append(reading)
-    processed = {"Lighting corrected": "lighting-stack", "Ridge-scale local contrast": "ridge-local-contrast"}
-    eligibility = {row["id"]: row.get("selection_eligible") is True for row in inspected["enhancement_study"]["methods"]}
-    for reading in study:
-        if reading["method"] in processed:
-            reading["counts"] = eligibility.get(processed[reading["method"]], False)
-        reading["ridge_support"] = support
-        reading["counts"] = reading["counts"] and support >= MIN_RIDGE_SUPPORT
-    geometry = inspected["selected_source_crop"]
-    selected = {**region, "status": "review", "normalization": None,
-                "quality_area": {"width_px": geometry["width_px"], "height_px": geometry["height_px"]}}
-    # Recommendations follow the actual inspected source crop, never an unverified filter score.
-    selected_scores = [reading for reading in found if reading.get("crop") == crop_name]
-    improved = candidate(selected, label, quality=inspected["texture"]["spectral_quality"],
-                         scores=study + selected_scores, polygon=polygon)
-    summary["review_candidate"] = min(
-        (summary["review_candidate"], improved), key=lambda c: candidate_order(assess_candidate(c)),
-    )
-    return found + study
+    """Run the actual browser UI and export its selected result, without a second selector."""
+    from bio_scanner.app.ui_client import analyze_photo as analyze_in_ui
+    return analyze_in_ui(path, profile)
 
 
 def _worker(path: str, output: str, profile: str, rotate_on_miss: bool) -> None:
