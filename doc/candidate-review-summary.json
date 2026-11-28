@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-28",
+  "review_type": "AI-assisted visual inspection; not expert ground truth or identification validation",
+  "completed_ui_reports": 9308,
+  "numeric_nfiq_photos": 79,
+  "numeric_scored_crops": 91,
+  "photo_classes": {
+    "promising_pad": 10,
+    "uncertain_skin": 3,
+    "rejected": 66
+  },
+  "crop_classes": {
+    "promising_pad": 15,
+    "uncertain_skin": 4,
+    "reject_fabric": 25,
+    "reject_anatomy": 6,
+    "reject_hair": 6,
+    "reject_dorsal_background": 3,
+    "reject_glove": 3,
+    "reject_print": 13,
+    "reject_object": 15,
+    "reject_nail": 1
+  },
+  "best_raw_score": 65,
+  "range_of_promising_photo_scores": [
+    23,
+    65
+  ],
+  "limits": "All numeric-scored photos were reviewed. Unscored, screen-rejected, deferred and failed photos were not visually reviewed. No identification accuracy, population prevalence or expert validation is inferred."
+}

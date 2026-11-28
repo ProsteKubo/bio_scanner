@@ -57,8 +57,8 @@
 \begin{minipage}{0.84\linewidth}\RaggedRight
 {\light\fontsize{11.5}{15.5}\selectfont
 Hands show up in countless everyday photos, from holiday snapshots to social media posts,
-and in forensic work such an image is sometimes the only trace there is. We built a program
-that finds the hands in any photo and measures how much identifying detail is really left.\par}
+and in forensic work such an image may be the only trace available. Our program searches
+for hands and measures the detail visible in their palm and fingertip crops.\par}
 \end{minipage}
 
 \vspace{9pt}
@@ -70,10 +70,10 @@ that finds the hands in any photo and measures how much identifying detail is re
     bdy/.style={anchor=north west,text width=3.95cm,inner sep=0pt,font=\small\color{soft},align=left}]
   \draw[faint,line width=0.8pt] (0.31,0) -- (13.75,0);
   \foreach \i/\t/\b [count=\n from 0] in {
-      1/Find the hand/{Even when it is small, rotated or partly hidden. The photo is searched piece by piece.},
+      1/Find the hand/{Searches several views of the photo for small, rotated or partly hidden hands.},
       2/Tell which hand/{Left or right, and whether we see the palm or the back of the hand.},
       3/Straighten and cut out/{The palm and each fingertip are turned upright and cut out.},
-      4/Judge the detail/{Are the fine skin ridges visible and sharp? The verdict: usable or not.}}{
+      4/Judge the detail/{Are fine skin ridges visible? Quality scores help a person choose what to inspect.}}{
     \node[stp] at (\n*4.48+0.31,0) {\i};
     \node[ttl] (t\n) at (\n*4.48,-0.52) {\t};
     \node[bdy] at ($(t\n.south west)+(0,-0.1)$) {\b};
@@ -82,12 +82,12 @@ that finds the hands in any photo and measures how much identifying detail is re
 
 \vspace{9pt}
 \kicker{The main finding}
-\heading{Pixels find the hand. Light reveals the fingerprint.}
+\heading{Finding a hand is easier than reading its ridges.}
 
 \begin{minipage}{0.92\linewidth}\RaggedRight
-The bigger the hand in the photo, the more can be read from it, up to about 600\,×\,500 pixels.
-From there on, light matters more than size: fingerprint ridges only show when light falls
-across them and casts tiny shadows.
+A sharp view of the finger pad can reveal ridge detail. Size, focus and lighting all matter.
+But fabric, hair and wallpaper can also receive quality scores. We checked every scored
+photo against its source to separate promising pads from false alarms.
 \end{minipage}
 
 \vspace{10pt}
@@ -105,35 +105,35 @@ across them and casts tiny shadows.
   \node[dot,fill=accent!72!bg,minimum size=13pt] at (5.95,0) {};
   \node[dot,fill=accent,minimum size=16pt] at (11.7,0) {};
   \foreach \x/\s/\t/\b in {
-      0/{hand about 60\,px}/{Hand found}/{Left or right, palm or back, even at the smallest size we tested.},
-      5.75/{hand about 110\,px}/{Palm usable}/{The palm can be cut out and checked.},
-      11.5/{hand about 600\,×\,500\,px}/{\textcolor{accent}{Fingerprints possible}}/{But only with light across the ridges. Flat light shows none.}}{
+      0/{palm span about 21\,px}/{Hand often found}/{53 of 60 hands detected; 48 with the correct side.},
+      5.75/{palm span about 41\,px}/{Palm crop available}/{58 of 60 passed the crop check in our controlled size test.},
+      11.5/{check the finger pad itself}/{\textcolor{accent}{Fingerprints possible}}/{Enough source pixels, focus and good lighting are all needed.}}{
     \node[sz] at (\x,0.4) {\s};
     \node[cpt] at (\x,-0.5) {\textbf{\t}\\[2pt]{\color{soft}\b}};
   }
   % bring it together
   \draw[br] (0,-1.82) -- (11.0,-1.82)
-    node[midway,below=6pt,font=\small\bfseries,text=soft] {size decides};
+    node[midway,below=6pt,font=\small\bfseries,text=soft] {size helps};
   \draw[br] (11.5,-1.82) -- (17,-1.82)
-    node[midway,below=6pt,font=\small\bfseries,text=accent] {light decides};
+    node[midway,below=6pt,font=\small\bfseries,text=accent] {source detail decides};
 \end{tikzpicture}
 
 \vspace{14pt}
 \kicker{What else matters}
 \begin{minipage}[t]{0.30\linewidth}\RaggedRight
 {\bfseries\color{warm}What harms it}\par\vspace{4pt}
-Blur and beauty filters erase the palm's texture even at their mildest, and flat light hides
-fingerprint ridges even on a large, sharp hand.
+Blur and smoothing can remove fine texture while the hand itself remains easy to detect.
+Poor lighting can hide detail even on a large hand.
 \end{minipage}\hfill
 \begin{minipage}[t]{0.30\linewidth}\RaggedRight
 {\bfseries\color{good}What surprisingly does not}\par\vspace{4pt}
-Compression, even as heavy as messaging apps apply, broke none of the steps, and sharpening
-left the ridges intact.
+In our controlled tests, JPEG compression was less damaging than blur. Strong sharpening
+still reduced hand detection.
 \end{minipage}\hfill
 \begin{minipage}[t]{0.30\linewidth}\RaggedRight
 {\bfseries\color{ink}Can software bring it back?}\par\vspace{4pt}
-Only partly. Enhancement can make faint ridges readable, but it cannot restore detail the
-camera never captured.
+Only partly. Enhancement can make existing faint ridges clearer. It cannot verify identity
+or recover detail the camera never captured.
 \end{minipage}
 
 \vspace{22pt}
@@ -141,18 +141,17 @@ camera never captured.
                     txt/.style={anchor=north west,inner sep=0pt,text width=4.8cm,font=\small\color{soft},align=left}]
   \node[num] (n1) at (0,0) {\bignum{97\,\%}};
   \draw[accent,line width=2pt,line cap=round] ($(n1.south west)+(0.06,-0.27)$) -- ++(0.8,0);
-  \node[txt] at ($(n1.south west)+(0,-0.47)$) {left or right told correctly on 5{,}654 test photos};
+  \node[txt] at ($(n1.south west)+(0,-0.47)$) {left or right correct on 5{,}654 held-out photos};
   \node[num] (n2) at (6.16,0) {\bignum{47\,\%}};
   \draw[accent,line width=2pt,line cap=round] ($(n2.south west)+(0.06,-0.27)$) -- ++(0.8,0);
-  \node[txt] at ($(n2.south west)+(0,-0.47)$) {of hands found in cluttered everyday scenes};
-  \node[num] (n3) at (12.32,0) {\bignum{1}};
+  \node[txt] at ($(n2.south west)+(0,-0.47)$) {of labelled hands found in 116 held-out scene photos};
+  \node[num] (n3) at (12.32,0) {\bignum{10}};
   \draw[accent,line width=2pt,line cap=round] ($(n3.south west)+(0.06,-0.27)$) -- ++(0.8,0);
-  \node[txt] at ($(n3.south west)+(0,-0.47)$) {scene photo in 60{,}000+ with a fingerprint clear enough to rate};
+  \node[txt] at ($(n3.south west)+(0,-0.47)$) {photos with visible ridges; 79 scored from 9{,}308 full analyses};
 \end{tikzpicture}
 
 \vfill
-{\light\fontsize{13.5}{18}\selectfont In an ordinary photo, your hand reveals that it is a hand,
-and which one.\\ \textcolor{accent}{Your fingerprints are revealed only by a sharp, well-lit close-up.}\par}
+{\light\fontsize{13.5}{18}\selectfont Ordinary photos often reveal a hand and which side we see.\\ \textcolor{accent}{Clear ridge detail still needs a sharp pad view and a human check.}\par}
 
 \vspace{12pt}
 {\fontsize{7.5}{10}\selectfont\color{soft}

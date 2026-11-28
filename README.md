@@ -2,11 +2,25 @@
 
 FIT VUT project on how much palm and fingertip information survives in ordinary photographs. See the [assignment and grading criteria](assignment.md) and the plain-language [project map and improvement plan](cheetsheat.md). The current focus is sorting photos for human fingerprint review; reference matching and identity lookup are postponed.
 
+## Current real-photo results (28 November 2026)
+
+The overnight search considered **35,394 distinct originals**. The coarse API screen completed on **25,514** photos, with one decode/request error; **9,879** were excluded by existing dataset/hand-side metadata. The screen checks hand/pad geometry, without ridge scoring. It passed 18,005 photos; earlier candidate filenames were also rechecked from scratch in the real UI.
+
+At the agreed 17:00 cutoff there were **9,308 complete UI reports**, **16 incomplete analyses** and **8,695 deferred full analyses**. Of the complete reports, **79 photos** had a numeric NFIQ 2 result. The other 9,229 did not. These totals do not mean that every photo received the full search.
+
+An AI-assisted visual check covered all **91 scored crop results** in those 79 photos: **10 photos have promising visible finger-pad ridges, 3 remain uncertain, and 66 selected the wrong region/material**. Upholstery, hair, wallpaper, printed clothing, gloves, wood grain and nails can pass the current checks. The best reviewed source-pad example scored 65; that score does not establish identification.
+
+- [The 10-photo shortlist, uncertain cases and review limits](doc/candidate-review.md).
+- [All 79 photo decisions](doc/candidate-review-photos.csv) and [all 91 crop decisions](doc/candidate-review-crops.csv).
+- [Assignment audit and unfinished requirements](doc/assignment-audit.md).
+
+The large bank is exploratory and overlaps earlier development/held-out datasets. Visual labels need independent student confirmation. Unscored, screen-rejected and deferred photos were not visually reviewed, so useful-photo recall and identification accuracy are unknown. The historical stage experiments below retain their original denominators and are not new measurements of the changed automatic search.
+
 ## Run the local inspector
 
 ```bash
 podman build -t bio-scanner .
-podman run --rm -p 127.0.0.1:8000:8000 \
+podman run --rm --name bio-scanner-review -p 127.0.0.1:8000:8000 \
   -v "$PWD/data:/app/data:ro" -v "$PWD/results:/app/results:ro" bio-scanner
 ```
 
@@ -314,7 +328,7 @@ PYTHONPATH=src python -m bio_scanner data/pad-audit/images/pexels-2126879.jpg --
 
 Choose a dataset and filter in the photo picker, then open **Rank a collection**. Choose **All** or a smaller photo count and press **Analyze & rank**. The whole current dataset and filter are selected by default; smaller subsets are an explicit choice, in picker order. The existing full ranking pipeline analyzes exactly that selection, shows progress and sorted results, and links each photo back to the inspector with its dataset and filter. **Stop** ends the job while keeping finished results. Nothing starts automatically. A saved result is labeled as saved; pressing the button runs a fresh analysis. Full analysis can take several minutes.
 
-The five originals stay in place. The output contains an ordered index, CSV/JSON and symbolic links. The browser marks the source crop behind a score and shows the reason for the order. The NFIQ score and repeated source texture are review aids, not a validated probability of identification. The visible **Current photo** summary under **Pipeline results** describes the photo just analyzed and the selected crop. Saved dataset summaries and benchmark panels are no longer loaded into the scanner page.
+The selected originals stay in place. The output contains an ordered index, CSV/JSON and symbolic links. The browser marks the source crop behind a score and shows the reason for the order. The NFIQ score and repeated source texture are review aids, not a validated probability of identification. The visible **Current photo** summary under **Pipeline results** describes the photo just analyzed and the selected crop. Saved dataset summaries and benchmark panels are no longer loaded into the scanner page.
 
 By default the web demo stores its generated ranking in `/tmp/bio-scanner-ranking-demo` inside the container. For a persistent ranking with links that also work on the host:
 
@@ -348,27 +362,39 @@ The collection view applies the same groups before sorting by quality. `review.c
 
 ### Rank a photo collection
 
-`bio_scanner.rank` sorts a whole folder of photos by how much fingerprint the full analysis gets out of them. One use is a forensic disk image where most photos show no usable finger. It never starts on its own; run it by hand. Every photo goes through the same chain as the inspector. Balanced detection runs with the ±90° retry, then fingertip screening and NFIQ 2. Each outlined fingertip gets the **Automatic crop search**, and its best crop gets the **Automatic enhancement study**. Photos are ranked in two tiers. A photo goes in the first tier when the crop behind its score shows ridges in the source pixels: the spectral check finds repetition corroborated across window sizes in at least 5% of the crop. The texture audit's metal and fabric controls reached 3.0% and 1.2%, and exposed fingertip pads reached 10–66%. Within each tier the highest source-backed NFIQ 2 score ranks first. A photo whose fingertips score without detectable ridges, such as a soft-focus finger, therefore ranks below any photo with a visible fingerprint. Scores from the detected crop and the crop search always count. An enhancement-study score counts only when the study found the method `source-consistent`, meaning it kept the ridge windows measured in the source pixels. Filters that reshape or invent periodic texture can raise NFIQ 2 a lot: on the close-up hands, the FFT ridge-frequency band-pass added 11–22 points, including 41 on a crop the study marked `not-preserved`. Those higher scores are still reported but never ranked. The tool does not identify anyone or match fingers; it only orders photos for human review.
+`bio_scanner.app.rank` drives the **actual running photo inspector in Chromium**. It opens the original photo, waits for the UI's complete automatic search and exports the UI's chosen score, method and source crop. It does not implement another winner selector. The source-file SHA-256 is checked against the bytes loaded by the browser. The full UI searches all four quarter-turn orientations, every searchable hand/finger and the same crop/enhancement variants used interactively.
+
+**Start the inspector first**, using the named container above. For an arbitrary photo folder, a second container can share its network namespace and drive that server:
 
 ```bash
 mkdir -p ranking
-podman run --rm --userns keep-id --entrypoint python \
-  -v /path/to/photos:/in:ro -v "$PWD/ranking:/out:rw" -e MPLCONFIGDIR=/tmp \
-  bio-scanner -m bio_scanner.rank /in /out --link-root /path/to/photos
+podman run --rm --userns keep-id --network container:bio-scanner-review \
+  --entrypoint python \
+  -v /path/to/photos:/in:ro -v "$PWD/ranking:/out:rw" \
+  bio-scanner -m bio_scanner.app.rank /in /out --jobs 2 --timeout 30 \
+  --link-root /path/to/photos
 ```
 
-The input folder is searched recursively, including hidden folders. Nothing is copied. The output holds:
+The ranker requires Chromium and a reachable UI server (`BIO_SCANNER_URL`, default `http://127.0.0.1:8000`). Chromium, Playwright and its runtime dependencies are included in the image. A standalone rank-only container without a server cannot run this workflow. The low-level `python -m bio_scanner PHOTO --nfiq2` command runs base detection/crop/quality analysis; it does not execute the browser's complete automatic search.
 
-- `ranked/0001_ridges_nfiq041_<name>`: symbolic links to the originals, best first; `noridges` marks the second tier. Ties are broken by FingerJet minutiae count and the number of fingertips that scored.
-- `unscored/`: links to photos with no source-backed NFIQ 2 score, photos that could not be decoded, and photos that failed. When only unverified enhancement scores exist, the `note` column says so.
-- `ranking.csv`: rank, whether ridges were detected and their share of the crop, best score, which finger, stage, method and crop produced it, and the original path. `best_unverified` is the highest enhancement score that was excluded because the method did not keep the source ridges.
-- `ranking.json` and `results.jsonl`: the per-fingertip outcomes, the ten best readings with their source-crop polygon, timings and the measured peak memory.
+Input folders are searched recursively, including hidden folders. Originals are never copied or edited. The outputs are:
 
-`--link-root` gives the host path of the input folder so the links work outside the container; without the container it can be omitted.
+- `review.csv` and `review/`: review-group order, then the UI-selected score and source support. A promising unscored crop can remain ahead of a weak candidate.
+- `ranking.csv` and `ranked/`: saved numeric-score diagnostics and links to the original files. Use the review order for inspection; numeric order alone can promote fabric or hair.
+- `ranking.json` and `results.jsonl`: actual UI results, input hash, selected source polygon, timings and scheduler records. The raw `ui_result` contains the automatic choice and all crop-search results.
+- `unscored/`: links for completed reports without a numeric score and for separately recorded failures.
 
-Each photo is analyzed in its own low-priority child process. The kernel is told to sacrifice that child first under memory pressure. A photo starts only when its estimate (1.2 GiB + 0.2 GiB per megapixel) fits beside the running photos and still leaves `--reserve-gb` free (default 3 GiB). Inside a container, the cgroup memory limit also applies. If free memory still falls below the reserve, the most recently started photo is stopped and queued to run later on its own. A photo that runs short even alone is recorded as `out_of_memory`. `--jobs` caps parallel photos (default: automatic, at most 4), and `--timeout` sets minutes per photo. Results are appended as each photo finishes. Running the same command again skips finished photos and retries failed ones; `--rerun` starts over. Ctrl+C stops the children and keeps what finished.
+`--link-root` substitutes the host input path in links. `--jobs` controls parallel browser analyses; memory admission/reserve checks still apply to the CLI scheduler. `--timeout` is minutes per photo. Finished results are retained on interruption and can be resumed; `--rerun` explicitly starts over. Scores are experimental review aids, not identity decisions.
 
-**Historical score-only outputs, before source-check policy 2:** on the five close-up hands in `data/pad-audit/images`, the monochrome palm `pexels-8058965` ranks first: its index pad scored 41 with ridges in 13.5% of the crop. `pexels-2126879` follows with 39 on the right ring finger (8.4%). `pexels-33554029` scored 38 on a soft-focus ring fingertip, but with ridges in only 0.7% of the crop, so it ranks third, in the second tier. `pexels-7298896` shows only the back of the hand, and in the `pexels-6642895` palm close-up no hand was detected. The monochrome palm needed three fixes. Its relaxed hand skeleton stacked all four fingers on the thumb and is now discarded. A box across three fingers was fitted as one fingertip and is now rejected by the single-finger check. Finally, the grayscale skin mask had cut out the light fingertip pads, so the ridge-bearing tips were never found. Photos took 3–171 s each and peaked at 0.4–0.9 GiB.
+#### Large-bank execution and acceleration
+
+The archived run used `bio_scanner.app.ui_batch`: a lightweight geometry screen fed qualified photos into 16 full-UI browser workers, prioritising wild photos and larger native pads. Its screen is **not** a full-analysis negative. At cutoff, deferred and incomplete photos remain explicitly separate from completed reports. The current run records and source-hash checks are under `results/ui-parity-restart/`.
+
+`BIO_SCANNER_INFERENCE_WORKERS` can run independent copies of the unchanged inference backend. HAProxy forwards the four analysis POST endpoints to that pool, while one coordinator owns collection state. This avoids serialising every request through one pose-refinement model. The run used six backend workers with an aggregate 16-logical-CPU limit; this is a throughput setting, not a different fingerprint algorithm.
+
+MediaPipe can use the GPU with `BIO_SCANNER_DEVICE=gpu` and working host NVIDIA/EGL access. The inspected run reported the RTX 4050. RTMPose refinement, spectral checks, enhancement and NFIQ 2 still run on the CPU. The default CPU mode remains available without GPU device bindings. The response cache is keyed by source bytes, parameters and computation/model/device revision, and is shared by interactive and batch requests. Cancelled searches are not cached as completed results.
+
+Older score-only rankings are historical outputs. They must not be substituted for the current UI result or the new visual review.
 
 ## Assignment stages
 
@@ -391,7 +417,7 @@ The web page takes the original photo and **analyzes the whole image by default*
 
 The inspector shows aligned regions, texture diagnostics and NFIQ 2 quality. Reference similarity and identification verdicts are planned.
 
-The CLI, web app and benchmark call the same analysis function. The CLI defaults to the whole image and can take the same optional crop. Automatic coverage uses whole-image cases plus fixed crop rectangles, including a multi-hand image where the rectangle selects one hand. Check coordinate mapping with an EXIF-rotated image. For a crop-vs-full-image comparison, use existing annotation boxes or rectangles fixed in advance, and report assisted detection separately from automatic detection.
+The CLI, web app and benchmarks share the base analysis function. The browser additionally orchestrates full automatic crop/enhancement search; collection ranking drives that real browser workflow. The CLI defaults to the whole image and can take the same optional crop. Automatic coverage uses whole-image cases plus fixed crop rectangles, including a multi-hand image where the rectangle selects one hand. Check coordinate mapping with an EXIF-rotated image. For a crop-vs-full-image comparison, use existing annotation boxes or rectangles fixed in advance, and report assisted detection separately from automatic detection.
 
 ## Experiment
 
@@ -408,7 +434,7 @@ The CLI, web app and benchmark call the same analysis function. The CLI defaults
 3. **Web and container.** Reuse the CLI core in [FastAPI](https://fastapi.tiangolo.com/tutorial/request-files/) with a plain HTML upload form and a crop preview. Ship one CPU Docker/Podman image with the dependencies and mount the data and model assets locally. Verify a clean build and run, whole-image and crop uploads from a phone, and experiment reproduction.
 4. **Submission.** Package source, pinned `requirements.txt`, a verified setup and run guide, the 1–5 page `doc.pdf`, slides, flyer or video link, and Dockerfile. Keep the ZIP under 10 MB.
 
-Use [MetaCentrum](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api) for text-only prototyping help if useful. The pretrained detector runs locally without an API key. If we add a second local model later, record its disagreements alongside the HaGRID review cases. The documentation will state which LLMs were used and for what. The assignment excludes uploading biometric or personal data to an LLM.
+Use [MetaCentrum](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api) for text-only prototyping help if useful. The pretrained detector runs locally without an API key. If we add a second local model later, record its disagreements alongside the HaGRID review cases. The documentation will state which LLMs were used and for what. The assignment excludes uploading biometric or personal data to an LLM. The post-run visual audit was AI-assisted at the user's explicit request; this restriction and the need for independent confirmation are recorded in the [assignment audit](doc/assignment-audit.md).
 
 ## Source layout
 

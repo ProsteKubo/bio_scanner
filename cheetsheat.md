@@ -1,6 +1,15 @@
 # BIO Scanner — quick map and next steps
 
-Updated 2026-11-27. **Focus: help a person find photos worth examining for fingerprints.** Matching and identity lookup are postponed.
+Updated 2026-11-28. **Focus: help a person find photos worth examining for fingerprints.** Matching and identity lookup are postponed.
+
+## What the long run actually found
+
+- 35,394 distinct originals considered; 25,514 coarse reports completed, 1 screen error, 9,879 metadata exclusions.
+- 9,308 full UI reports completed; 16 incomplete and 8,695 deferred at 17:00.
+- 79 photos had a numeric NFIQ score. All 91 scored crops were visually checked with AI assistance.
+- **10 promising photos, 3 uncertain, 66 wrong-region/material selections.** [See the list](doc/candidate-review.md).
+
+These are review results, not identification accuracy. Unscored and deferred photos were not visually checked. Fabric, hair and wallpaper still fool the source and outline checks.
 
 ## What we are building
 
@@ -51,16 +60,16 @@ No completion percentages: implemented features can still give poor results.
 | Partial fingers | Recovery works, but false candidates remain. | Label recovered crops and count false alarms. |
 | Source detail and scale | Patterned materials can receive numeric quality scores. | Check consistency across paths and validate the 5% cutoff. |
 | Filters and crop search | Historical 12-crop experiment: 2/12 raw → 12/12 contrast scores; 60 selected patches matched. That did not establish whole-crop preservation. | Measure speed and check more real photos. |
-| Ranking and recommendations | Five real demo photos have saved outputs. | Human ranking labels are still missing; usefulness is not yet validated. |
+| Ranking and recommendations | Real UI used for 9,308 complete reports. Visual review: 10 promising / 3 uncertain / 66 rejected scored photos. | Get independent human labels; inspect unscored photos for misses. |
 
 Historical measurements: [detection](results/benchmark.json), [controlled hands](results/11k-hands-full.json), [tips](results/fingertip-benchmark.json), [contrast](results/contrast-holdout.json). These do not measure every later change. The [real-photo comparison](results/usefulness-20261126-215944/RESULTS.md) records the earlier analysis and ranking outputs.
 
 ## Plan of attack
 
-1. **Label real outputs.** Mark each photo useful / uncertain / not useful, checking its original and crop. Include blur, missed fingers, overlap and patterned objects.
-2. **Test ranking against those labels.** Count useful photos in the first 5 or 10, missed useful photos, false alarms and review time. Tune on one set and check on another.
-3. **Fix the stage causing mistakes.** Prioritize wrong crops, missing source detail and bad review positions. Preserve pixels and coordinates during changes.
-4. **Speed up useful work.** Measure time per stage, reuse measurements and limit searches that add no useful result.
+1. **Fix wrong regions first.** Use the recorded fabric, hair, wallpaper, glove and nail mistakes. A high texture score must not be mistaken for a finger pad.
+2. **Confirm the 10-photo shortlist.** A student should check the original pixels and the selected crop. Keep these reviewed examples separate from an unseen final test.
+3. **Look for missed good photos.** Review an unscored/screen-rejected sample. The current list does not measure recall.
+4. **Close the assignment gaps.** Reference matching/identification remain postponed; slides and a verified single reproduction entry point are missing. [Full audit](doc/assignment-audit.md).
 
 NFIQ 2 assesses quality of fingerprint inputs; it does not certify that a photo pattern is a fingerprint. Rejected method scores stay visible as diagnostics.
 
@@ -79,3 +88,9 @@ Under `src/bio_scanner/`:
 | `app/` | Web API, collection jobs and ranking CLI; browser files in `static/`. |
 
 Old flat imports and commands still work through `_compat.py`. The main photo CLI is `python -m bio_scanner`.
+
+## Execution notes
+
+Full ranking opens the actual UI in Chromium and exports its chosen result. The ordinary photo CLI only runs the base pipeline. A running UI server is required for the ranker.
+
+The large run used six identical backend workers and 16 UI browser workers. MediaPipe hand/landmark detection used the RTX 4050; pose refinement, ridge checks, filters and NFIQ stayed on CPU. Shared caching preserved completed work. None of this validates an identification claim.
