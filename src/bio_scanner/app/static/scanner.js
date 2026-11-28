@@ -828,7 +828,8 @@ function nfiqQuality(quality) {
 }
 
 function opticalReference() {
-  return dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan";
+  return (dataset.value === "fingerprint-reference" && currentSample?.group === "Optical scan")
+    || (dataset.value === "reference-matching" && currentSample?.capture_type === "contact_scan");
 }
 
 function searchResults(panel, result, job) {
@@ -1302,6 +1303,13 @@ function renderPadResult(container = stages) {
     }
     panel.append(quality);
   }
+  const comparisonRecord = padResult, comparisonFile = file;
+  const comparisonCrop = selectedCrop
+    ? [selectedCrop.center_x_px, selectedCrop.center_y_px, selectedCrop.width_px, selectedCrop.height_px, selectedCrop.angle_deg]
+    : [area.x + area.width / 2, area.y + area.height / 2, area.width, area.height, 0];
+  panel.append(BioReferences.panel(comparisonRecord, {file: comparisonFile, crop: comparisonCrop,
+    contactScan: opticalReference(), scale: scaleCalibration,
+    isCurrent: () => file === comparisonFile && padResult === comparisonRecord}));
   const enhancementStudy = enhancementStudyView(padResult.enhancement_study);
   updateEnhancementSummary(padResult.enhancement_study);
   if (enhancementStudy) panel.append(enhancementStudy);

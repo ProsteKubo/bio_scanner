@@ -1,0 +1,2753 @@
+{
+  "profile": "balanced",
+  "seed": 41,
+  "rotation_retry": {
+    "open-images": {
+      "summary": {
+        "images": 34,
+        "labeled_hands": 30,
+        "rotation_matches": 0,
+        "rotation_unmatched": 0,
+        "annotation_assisted_matches": 2,
+        "annotation_assisted_unmatched": 3,
+        "recall_with_rotation": 0.4779,
+        "precision_with_rotation": 0.7301,
+        "no_hand_controls": 18,
+        "false_detections_on_controls": 0
+      },
+      "images": [
+        {
+          "id": "3cfe77a06e1d8c02",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 304.9
+        },
+        {
+          "id": "94f919757bdab97d",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 530.0
+        },
+        {
+          "id": "a786c663f46f238a",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 347.3
+        },
+        {
+          "id": "0e35f4cfb2cc04f6",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 384.8
+        },
+        {
+          "id": "1b6b2d0b9c8f5f0c",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 1,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.4296875,
+              0.0,
+              0.3544921875,
+              0.8696925329428989
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 303.6
+        },
+        {
+          "id": "24253cd29a433da1",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 464.2
+        },
+        {
+          "id": "0beaf0e11475b0af",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 391.5
+        },
+        {
+          "id": "410b0ae930ca9405",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 577.2
+        },
+        {
+          "id": "99b3e0793f6a2043",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 528.9
+        },
+        {
+          "id": "272b1e8e7117cfab",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 1,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.140625,
+              0.12890625,
+              0.193359375,
+              0.390625
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 620.6
+        },
+        {
+          "id": "2077dc97110db822",
+          "labeled_hands": 3,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 504.3
+        },
+        {
+          "id": "8e26db469e984aea",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 678.1
+        },
+        {
+          "id": "a122feb61f920f4a",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 2,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.5013020833333334,
+              0.462890625,
+              0.0234375,
+              0.01953125
+            ],
+            [
+              0.5559895833333334,
+              0.7236328125,
+              0.033854166666666664,
+              0.0244140625
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 1055.0
+        },
+        {
+          "id": "5573d8a084ba4771",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 530.1
+        },
+        {
+          "id": "c1e5f8627fb1473d",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 503.5
+        },
+        {
+          "id": "220be5cb993e11dc",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 477.5
+        },
+        {
+          "id": "7f78c78f09920cae",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 497.1
+        },
+        {
+          "id": "d42b3826e64d3f2c",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 643.2
+        },
+        {
+          "id": "3708128cd8a52c9c",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 489.2
+        },
+        {
+          "id": "e02046d979c64eb1",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 315.5
+        },
+        {
+          "id": "70e7e79d2fff0134",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 346.0
+        },
+        {
+          "id": "4dd55a3e89aa6511",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 502.6
+        },
+        {
+          "id": "640bc6dff7a52ecc",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 570.0
+        },
+        {
+          "id": "32cbf52686a7c3c3",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 502.1
+        },
+        {
+          "id": "cbbd8ab47249126f",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 504.4
+        },
+        {
+          "id": "b7dbc0cdf52d5bdc",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 340.5
+        },
+        {
+          "id": "91ce7c382f8c3db5",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 562.0
+        },
+        {
+          "id": "baebaaa1d9791d70",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 277.9
+        },
+        {
+          "id": "75e13048c69332ec",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 460.5
+        },
+        {
+          "id": "e1dd4965674e5181",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 398.3
+        },
+        {
+          "id": "0cba349f6f7bdf44",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 336.5
+        },
+        {
+          "id": "bfa37aa126e52114",
+          "labeled_hands": 0,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 268.3
+        },
+        {
+          "id": "a40218acab4acad7",
+          "labeled_hands": 3,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 1,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.69921875,
+              0.07721046077210461,
+              0.041015625,
+              0.05977584059775841
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 316.2
+        },
+        {
+          "id": "af36f6a1620e83b5",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 539.6
+        }
+      ]
+    },
+    "hagrid": {
+      "summary": {
+        "images": 4,
+        "labeled_hands": 5,
+        "rotation_matches": 0,
+        "rotation_unmatched": 0,
+        "annotation_assisted_matches": 1,
+        "annotation_assisted_unmatched": 3,
+        "recall_with_rotation": 0.9656,
+        "precision_with_rotation": 0.8378,
+        "no_hand_controls": 0,
+        "false_detections_on_controls": 0
+      },
+      "images": [
+        {
+          "id": "43ad65c0-d776-4f62-80d2-f2707047d174",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 3,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.482421875,
+              0.6067708333333334,
+              0.04296875,
+              0.041666666666666664
+            ],
+            [
+              0.515625,
+              0.6328125,
+              0.013671875,
+              0.03125
+            ],
+            [
+              0.595703125,
+              0.6223958333333334,
+              0.013671875,
+              0.059895833333333336
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 686.5
+        },
+        {
+          "id": "fdb2cc40-c53b-494f-b026-447a6b9a91e3",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 419.6
+        },
+        {
+          "id": "81991f67-4c0f-4a3c-9bf8-a7da14c8f3a1",
+          "labeled_hands": 1,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 1,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [
+            [
+              0.7083333333333334,
+              0.2972181551976574,
+              0.1015625,
+              0.08931185944363104
+            ]
+          ],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 514.8
+        },
+        {
+          "id": "2068ce4e-8d42-4305-af31-48f6485200d0",
+          "labeled_hands": 2,
+          "rotation_matches": 0,
+          "rotation_unmatched": 0,
+          "annotation_assisted_matches": 0,
+          "annotation_assisted_unmatched": 0,
+          "rotation_boxes": [],
+          "annotation_assisted_boxes": [],
+          "rotation_passes": [
+            {
+              "rotation_deg_ccw": 90,
+              "hands": 0
+            },
+            {
+              "rotation_deg_ccw": -90,
+              "hands": 0
+            }
+          ],
+          "milliseconds": 413.5
+        }
+      ]
+    }
+  },
+  "controlled_rotations": {
+    "originals": 30,
+    "original_detected": 29,
+    "original_ready": 23,
+    "angles": {
+      "15": {
+        "summary": {
+          "images": 30,
+          "detected": 30,
+          "ready": 24,
+          "comparable_pairs": 29,
+          "angle_error_deg": 1.16,
+          "center_shift_palm_spans": 0.043,
+          "mean_abs_gray_difference": 7.1,
+          "same_surface": 29,
+          "same_handedness": 29
+        },
+        "images": [
+          {
+            "id": "Hand_0006551",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.06,
+            "center_shift_palm_spans": 0.0718,
+            "mean_abs_gray_difference": 9.13,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007844",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.13,
+            "center_shift_palm_spans": 0.0315,
+            "mean_abs_gray_difference": 7.1,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001252",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.7,
+            "center_shift_palm_spans": 0.0558,
+            "mean_abs_gray_difference": 11.05,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011334",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.96,
+            "center_shift_palm_spans": 0.0057,
+            "mean_abs_gray_difference": 3.39,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000414",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.11,
+            "center_shift_palm_spans": 0.0134,
+            "mean_abs_gray_difference": 2.77,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008583",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.74,
+            "center_shift_palm_spans": 0.0441,
+            "mean_abs_gray_difference": 8.76,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003979",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 4.87,
+            "center_shift_palm_spans": 0.0825,
+            "mean_abs_gray_difference": 8.46,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000863",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.39,
+            "center_shift_palm_spans": 0.0168,
+            "mean_abs_gray_difference": 3.75,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006143",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.78,
+            "center_shift_palm_spans": 0.0232,
+            "mean_abs_gray_difference": 5.65,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008192",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.54,
+            "center_shift_palm_spans": 0.0426,
+            "mean_abs_gray_difference": 7.27,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009760",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.16,
+            "center_shift_palm_spans": 0.0121,
+            "mean_abs_gray_difference": 5.27,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003020",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.2,
+            "center_shift_palm_spans": 0.0584,
+            "mean_abs_gray_difference": 18.38,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000986",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.27,
+            "center_shift_palm_spans": 0.0159,
+            "mean_abs_gray_difference": 4.21,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009157",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.45,
+            "center_shift_palm_spans": 0.0485,
+            "mean_abs_gray_difference": 5.64,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003487",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 2.33,
+            "center_shift_palm_spans": 0.0928,
+            "mean_abs_gray_difference": 7.54,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000610",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.12,
+            "center_shift_palm_spans": 0.027,
+            "mean_abs_gray_difference": 5.32,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008764",
+            "view": "dorsal",
+            "reference_detected": false,
+            "detected": true,
+            "ready": true
+          },
+          {
+            "id": "Hand_0011050",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.34,
+            "center_shift_palm_spans": 0.0327,
+            "mean_abs_gray_difference": 6.9,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0005766",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 6.2,
+            "center_shift_palm_spans": 0.0706,
+            "mean_abs_gray_difference": 9.73,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000711",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.33,
+            "center_shift_palm_spans": 0.0434,
+            "mean_abs_gray_difference": 7.23,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007278",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.51,
+            "center_shift_palm_spans": 0.0315,
+            "mean_abs_gray_difference": 4.31,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011004",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.74,
+            "center_shift_palm_spans": 0.0493,
+            "mean_abs_gray_difference": 7.39,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010302",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 5.11,
+            "center_shift_palm_spans": 0.0959,
+            "mean_abs_gray_difference": 11.93,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010868",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.26,
+            "center_shift_palm_spans": 0.0479,
+            "mean_abs_gray_difference": 6.16,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011394",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.37,
+            "center_shift_palm_spans": 0.0304,
+            "mean_abs_gray_difference": 4.87,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007540",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.16,
+            "center_shift_palm_spans": 0.0311,
+            "mean_abs_gray_difference": 8.71,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011563",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.9,
+            "center_shift_palm_spans": 0.044,
+            "mean_abs_gray_difference": 6.6,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007236",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.06,
+            "center_shift_palm_spans": 0.0577,
+            "mean_abs_gray_difference": 6.02,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006323",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.62,
+            "center_shift_palm_spans": 0.0685,
+            "mean_abs_gray_difference": 7.49,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001980",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.29,
+            "center_shift_palm_spans": 0.0213,
+            "mean_abs_gray_difference": 8.37,
+            "same_surface": true,
+            "same_handedness": true
+          }
+        ]
+      },
+      "45": {
+        "summary": {
+          "images": 30,
+          "detected": 30,
+          "ready": 24,
+          "comparable_pairs": 29,
+          "angle_error_deg": 2.12,
+          "center_shift_palm_spans": 0.043,
+          "mean_abs_gray_difference": 7.12,
+          "same_surface": 29,
+          "same_handedness": 29
+        },
+        "images": [
+          {
+            "id": "Hand_0006551",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.51,
+            "center_shift_palm_spans": 0.1247,
+            "mean_abs_gray_difference": 12.05,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007844",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.27,
+            "center_shift_palm_spans": 0.024,
+            "mean_abs_gray_difference": 5.19,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001252",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 7.32,
+            "center_shift_palm_spans": 0.0922,
+            "mean_abs_gray_difference": 14.29,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011334",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.81,
+            "center_shift_palm_spans": 0.0384,
+            "mean_abs_gray_difference": 8.51,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000414",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.31,
+            "center_shift_palm_spans": 0.0037,
+            "mean_abs_gray_difference": 1.67,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008583",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.53,
+            "center_shift_palm_spans": 0.0257,
+            "mean_abs_gray_difference": 7.12,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003979",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 4.79,
+            "center_shift_palm_spans": 0.0757,
+            "mean_abs_gray_difference": 8.51,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000863",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 3.3,
+            "center_shift_palm_spans": 0.4754,
+            "mean_abs_gray_difference": 20.99,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006143",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.19,
+            "center_shift_palm_spans": 0.3571,
+            "mean_abs_gray_difference": 27.26,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008192",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.39,
+            "center_shift_palm_spans": 0.0342,
+            "mean_abs_gray_difference": 6.87,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009760",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.82,
+            "center_shift_palm_spans": 0.0425,
+            "mean_abs_gray_difference": 7.73,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003020",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.25,
+            "center_shift_palm_spans": 0.0352,
+            "mean_abs_gray_difference": 8.1,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000986",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.85,
+            "center_shift_palm_spans": 0.0347,
+            "mean_abs_gray_difference": 5.72,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009157",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.47,
+            "center_shift_palm_spans": 0.0304,
+            "mean_abs_gray_difference": 4.92,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003487",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.53,
+            "center_shift_palm_spans": 0.1092,
+            "mean_abs_gray_difference": 7.85,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000610",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.06,
+            "center_shift_palm_spans": 0.0477,
+            "mean_abs_gray_difference": 5.76,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008764",
+            "view": "dorsal",
+            "reference_detected": false,
+            "detected": true,
+            "ready": true
+          },
+          {
+            "id": "Hand_0011050",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.41,
+            "center_shift_palm_spans": 0.0297,
+            "mean_abs_gray_difference": 6.79,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0005766",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 7.57,
+            "center_shift_palm_spans": 0.0946,
+            "mean_abs_gray_difference": 8.83,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000711",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.04,
+            "center_shift_palm_spans": 0.0553,
+            "mean_abs_gray_difference": 5.65,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007278",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.62,
+            "center_shift_palm_spans": 0.0503,
+            "mean_abs_gray_difference": 5.25,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011004",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.76,
+            "center_shift_palm_spans": 0.0382,
+            "mean_abs_gray_difference": 7.59,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010302",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 4.03,
+            "center_shift_palm_spans": 0.1196,
+            "mean_abs_gray_difference": 19.0,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010868",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.33,
+            "center_shift_palm_spans": 0.0756,
+            "mean_abs_gray_difference": 6.98,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011394",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.12,
+            "center_shift_palm_spans": 0.0269,
+            "mean_abs_gray_difference": 4.79,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007540",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.98,
+            "center_shift_palm_spans": 0.0292,
+            "mean_abs_gray_difference": 9.75,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011563",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.02,
+            "center_shift_palm_spans": 0.0581,
+            "mean_abs_gray_difference": 6.65,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007236",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.76,
+            "center_shift_palm_spans": 0.0628,
+            "mean_abs_gray_difference": 6.59,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006323",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.27,
+            "center_shift_palm_spans": 0.0427,
+            "mean_abs_gray_difference": 7.12,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001980",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.45,
+            "center_shift_palm_spans": 0.0334,
+            "mean_abs_gray_difference": 7.17,
+            "same_surface": true,
+            "same_handedness": true
+          }
+        ]
+      },
+      "90": {
+        "summary": {
+          "images": 30,
+          "detected": 29,
+          "ready": 23,
+          "comparable_pairs": 29,
+          "angle_error_deg": 0.79,
+          "center_shift_palm_spans": 0.015,
+          "mean_abs_gray_difference": 4.68,
+          "same_surface": 29,
+          "same_handedness": 29
+        },
+        "images": [
+          {
+            "id": "Hand_0006551",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.31,
+            "center_shift_palm_spans": 0.005,
+            "mean_abs_gray_difference": 2.47,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007844",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.05,
+            "center_shift_palm_spans": 0.0159,
+            "mean_abs_gray_difference": 4.27,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001252",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 5.54,
+            "center_shift_palm_spans": 0.0429,
+            "mean_abs_gray_difference": 10.45,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011334",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.1,
+            "center_shift_palm_spans": 0.0121,
+            "mean_abs_gray_difference": 4.68,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000414",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.34,
+            "center_shift_palm_spans": 0.01,
+            "mean_abs_gray_difference": 2.25,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008583",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.79,
+            "center_shift_palm_spans": 0.0057,
+            "mean_abs_gray_difference": 4.86,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003979",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.67,
+            "center_shift_palm_spans": 0.0064,
+            "mean_abs_gray_difference": 1.92,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000863",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.18,
+            "center_shift_palm_spans": 0.0099,
+            "mean_abs_gray_difference": 2.47,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006143",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.35,
+            "center_shift_palm_spans": 0.0038,
+            "mean_abs_gray_difference": 2.65,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008192",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.15,
+            "center_shift_palm_spans": 0.019,
+            "mean_abs_gray_difference": 5.66,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009760",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.22,
+            "center_shift_palm_spans": 0.0055,
+            "mean_abs_gray_difference": 4.06,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003020",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.12,
+            "center_shift_palm_spans": 0.0338,
+            "mean_abs_gray_difference": 6.37,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000986",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.74,
+            "center_shift_palm_spans": 0.022,
+            "mean_abs_gray_difference": 5.02,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009157",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.62,
+            "center_shift_palm_spans": 0.0077,
+            "mean_abs_gray_difference": 2.15,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003487",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.04,
+            "center_shift_palm_spans": 0.0074,
+            "mean_abs_gray_difference": 2.03,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000610",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.46,
+            "center_shift_palm_spans": 0.0064,
+            "mean_abs_gray_difference": 4.05,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008764",
+            "view": "dorsal",
+            "reference_detected": false,
+            "detected": false,
+            "ready": false
+          },
+          {
+            "id": "Hand_0011050",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.49,
+            "center_shift_palm_spans": 0.012,
+            "mean_abs_gray_difference": 5.63,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0005766",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.09,
+            "center_shift_palm_spans": 0.0277,
+            "mean_abs_gray_difference": 6.49,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000711",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.46,
+            "center_shift_palm_spans": 0.0234,
+            "mean_abs_gray_difference": 5.5,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007278",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.83,
+            "center_shift_palm_spans": 0.0243,
+            "mean_abs_gray_difference": 4.18,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011004",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.92,
+            "center_shift_palm_spans": 0.0155,
+            "mean_abs_gray_difference": 6.95,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010302",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.74,
+            "center_shift_palm_spans": 0.0431,
+            "mean_abs_gray_difference": 8.04,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010868",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.5,
+            "center_shift_palm_spans": 0.0268,
+            "mean_abs_gray_difference": 6.09,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011394",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.11,
+            "center_shift_palm_spans": 0.0146,
+            "mean_abs_gray_difference": 4.46,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007540",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.13,
+            "center_shift_palm_spans": 0.0258,
+            "mean_abs_gray_difference": 8.77,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011563",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.11,
+            "center_shift_palm_spans": 0.0247,
+            "mean_abs_gray_difference": 6.32,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007236",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.38,
+            "center_shift_palm_spans": 0.0294,
+            "mean_abs_gray_difference": 4.67,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006323",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.35,
+            "center_shift_palm_spans": 0.0066,
+            "mean_abs_gray_difference": 5.7,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001980",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.48,
+            "center_shift_palm_spans": 0.0234,
+            "mean_abs_gray_difference": 4.61,
+            "same_surface": true,
+            "same_handedness": true
+          }
+        ]
+      },
+      "-90": {
+        "summary": {
+          "images": 30,
+          "detected": 29,
+          "ready": 23,
+          "comparable_pairs": 29,
+          "angle_error_deg": 0.65,
+          "center_shift_palm_spans": 0.02,
+          "mean_abs_gray_difference": 4.75,
+          "same_surface": 29,
+          "same_handedness": 29
+        },
+        "images": [
+          {
+            "id": "Hand_0006551",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.88,
+            "center_shift_palm_spans": 0.0125,
+            "mean_abs_gray_difference": 5.05,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007844",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.7,
+            "center_shift_palm_spans": 0.0122,
+            "mean_abs_gray_difference": 3.77,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001252",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.63,
+            "center_shift_palm_spans": 0.0345,
+            "mean_abs_gray_difference": 11.18,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011334",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.06,
+            "center_shift_palm_spans": 0.0105,
+            "mean_abs_gray_difference": 4.76,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000414",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.66,
+            "center_shift_palm_spans": 0.0208,
+            "mean_abs_gray_difference": 3.51,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008583",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.54,
+            "center_shift_palm_spans": 0.032,
+            "mean_abs_gray_difference": 9.02,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003979",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.24,
+            "center_shift_palm_spans": 0.013,
+            "mean_abs_gray_difference": 2.75,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000863",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.79,
+            "center_shift_palm_spans": 0.0192,
+            "mean_abs_gray_difference": 3.35,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006143",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.26,
+            "center_shift_palm_spans": 0.0115,
+            "mean_abs_gray_difference": 4.75,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008192",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.13,
+            "center_shift_palm_spans": 0.0265,
+            "mean_abs_gray_difference": 6.62,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009760",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.61,
+            "center_shift_palm_spans": 0.0093,
+            "mean_abs_gray_difference": 4.89,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003020",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.3,
+            "center_shift_palm_spans": 0.0155,
+            "mean_abs_gray_difference": 4.59,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000986",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.55,
+            "center_shift_palm_spans": 0.015,
+            "mean_abs_gray_difference": 4.37,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009157",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.21,
+            "center_shift_palm_spans": 0.0203,
+            "mean_abs_gray_difference": 3.4,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003487",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 1.43,
+            "center_shift_palm_spans": 0.0251,
+            "mean_abs_gray_difference": 4.34,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000610",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.81,
+            "center_shift_palm_spans": 0.0094,
+            "mean_abs_gray_difference": 4.37,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008764",
+            "view": "dorsal",
+            "reference_detected": false,
+            "detected": false,
+            "ready": false
+          },
+          {
+            "id": "Hand_0011050",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.86,
+            "center_shift_palm_spans": 0.0161,
+            "mean_abs_gray_difference": 5.99,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0005766",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.45,
+            "center_shift_palm_spans": 0.052,
+            "mean_abs_gray_difference": 7.68,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000711",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.23,
+            "center_shift_palm_spans": 0.0117,
+            "mean_abs_gray_difference": 4.41,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007278",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 5.11,
+            "center_shift_palm_spans": 0.0271,
+            "mean_abs_gray_difference": 4.55,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011004",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.77,
+            "center_shift_palm_spans": 0.0254,
+            "mean_abs_gray_difference": 7.33,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010302",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 3.28,
+            "center_shift_palm_spans": 0.0401,
+            "mean_abs_gray_difference": 8.17,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010868",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.27,
+            "center_shift_palm_spans": 0.0332,
+            "mean_abs_gray_difference": 5.9,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011394",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.54,
+            "center_shift_palm_spans": 0.0258,
+            "mean_abs_gray_difference": 4.92,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007540",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.32,
+            "center_shift_palm_spans": 0.0754,
+            "mean_abs_gray_difference": 10.02,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011563",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.14,
+            "center_shift_palm_spans": 0.023,
+            "mean_abs_gray_difference": 6.14,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007236",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.27,
+            "center_shift_palm_spans": 0.024,
+            "mean_abs_gray_difference": 4.05,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006323",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.19,
+            "center_shift_palm_spans": 0.0048,
+            "mean_abs_gray_difference": 4.46,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001980",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.65,
+            "center_shift_palm_spans": 0.0023,
+            "mean_abs_gray_difference": 2.57,
+            "same_surface": true,
+            "same_handedness": true
+          }
+        ]
+      },
+      "180": {
+        "summary": {
+          "images": 30,
+          "detected": 30,
+          "ready": 24,
+          "comparable_pairs": 29,
+          "angle_error_deg": 0.65,
+          "center_shift_palm_spans": 0.013,
+          "mean_abs_gray_difference": 4.84,
+          "same_surface": 29,
+          "same_handedness": 29
+        },
+        "images": [
+          {
+            "id": "Hand_0006551",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.66,
+            "center_shift_palm_spans": 0.0248,
+            "mean_abs_gray_difference": 6.75,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007844",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.55,
+            "center_shift_palm_spans": 0.0106,
+            "mean_abs_gray_difference": 3.23,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001252",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.47,
+            "center_shift_palm_spans": 0.0325,
+            "mean_abs_gray_difference": 10.12,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011334",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.43,
+            "center_shift_palm_spans": 0.0032,
+            "mean_abs_gray_difference": 2.55,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000414",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.38,
+            "center_shift_palm_spans": 0.0107,
+            "mean_abs_gray_difference": 2.14,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008583",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.18,
+            "center_shift_palm_spans": 0.0128,
+            "mean_abs_gray_difference": 4.51,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003979",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.2,
+            "center_shift_palm_spans": 0.0112,
+            "mean_abs_gray_difference": 2.49,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000863",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.14,
+            "center_shift_palm_spans": 0.0081,
+            "mean_abs_gray_difference": 2.36,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006143",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.65,
+            "center_shift_palm_spans": 0.0148,
+            "mean_abs_gray_difference": 5.21,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008192",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.29,
+            "center_shift_palm_spans": 0.0175,
+            "mean_abs_gray_difference": 4.96,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009760",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.25,
+            "center_shift_palm_spans": 0.0075,
+            "mean_abs_gray_difference": 4.22,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003020",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.15,
+            "center_shift_palm_spans": 0.018,
+            "mean_abs_gray_difference": 5.03,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000986",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.2,
+            "center_shift_palm_spans": 0.0185,
+            "mean_abs_gray_difference": 4.36,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0009157",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.01,
+            "center_shift_palm_spans": 0.0056,
+            "mean_abs_gray_difference": 1.74,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0003487",
+            "view": "palmar",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.06,
+            "center_shift_palm_spans": 0.0144,
+            "mean_abs_gray_difference": 2.96,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000610",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.79,
+            "center_shift_palm_spans": 0.0027,
+            "mean_abs_gray_difference": 3.27,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0008764",
+            "view": "dorsal",
+            "reference_detected": false,
+            "detected": true,
+            "ready": true
+          },
+          {
+            "id": "Hand_0011050",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.12,
+            "center_shift_palm_spans": 0.0094,
+            "mean_abs_gray_difference": 5.21,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0005766",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.96,
+            "center_shift_palm_spans": 0.0299,
+            "mean_abs_gray_difference": 5.86,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0000711",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.08,
+            "center_shift_palm_spans": 0.0244,
+            "mean_abs_gray_difference": 5.56,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007278",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.27,
+            "center_shift_palm_spans": 0.0118,
+            "mean_abs_gray_difference": 3.34,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011004",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.91,
+            "center_shift_palm_spans": 0.0127,
+            "mean_abs_gray_difference": 6.81,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010302",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 2.58,
+            "center_shift_palm_spans": 0.0316,
+            "mean_abs_gray_difference": 7.95,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0010868",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.46,
+            "center_shift_palm_spans": 0.0095,
+            "mean_abs_gray_difference": 4.84,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011394",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.86,
+            "center_shift_palm_spans": 0.0332,
+            "mean_abs_gray_difference": 5.02,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007540",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.1,
+            "center_shift_palm_spans": 0.0351,
+            "mean_abs_gray_difference": 8.42,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0011563",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.08,
+            "center_shift_palm_spans": 0.0294,
+            "mean_abs_gray_difference": 6.49,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0007236",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": false,
+            "angle_error_deg": 0.65,
+            "center_shift_palm_spans": 0.0039,
+            "mean_abs_gray_difference": 1.91,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0006323",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 1.12,
+            "center_shift_palm_spans": 0.0134,
+            "mean_abs_gray_difference": 6.1,
+            "same_surface": true,
+            "same_handedness": true
+          },
+          {
+            "id": "Hand_0001980",
+            "view": "dorsal",
+            "reference_detected": true,
+            "detected": true,
+            "ready": true,
+            "angle_error_deg": 0.93,
+            "center_shift_palm_spans": 0.011,
+            "mean_abs_gray_difference": 3.9,
+            "same_surface": true,
+            "same_handedness": true
+          }
+        ]
+      }
+    }
+  }
+}

@@ -20,6 +20,8 @@ from starlette.requests import ClientDisconnect
 from bio_scanner.app.collections import RankingDemo
 from bio_scanner.app.response_cache import cached
 from bio_scanner.datasets.showcase import showcase_samples
+from bio_scanner.matching.reference import ReferenceGallery, reference_samples
+from bio_scanner.matching.engine import MatcherError
 from bio_scanner.evaluation.benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from bio_scanner.core.detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from bio_scanner.core.hand_pose import HandPoseRefiner, pose_model_path
@@ -69,6 +71,7 @@ SAMPLE_DATASETS = {
     "coco-hand": ("COCO-WholeBody hands", HANDS_ONLY),
     "variants": (DATASETS["variants"], DEGRADATION),
     "fingerprint-reference": ("Controlled fingerprint references", CONTROLLED),
+    "reference-matching": ("Reference matching pilot", CONTROLLED),
     "lighting": ("Lighting comparisons", CONTROLLED),
 }
 
@@ -199,6 +202,7 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
     collection = RankingDemo(data_dir)
     collections = {}
     collection_lock = RLock()
+    references = ReferenceGallery()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -211,7 +215,8 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             app.state.pose_refiner = HandPoseRefiner(pose_path) if detector is None and pose_path.is_file() else None
             app.state.samples = {
                 dataset: {sample["id"]: sample for sample in (
-                    showcase_samples(data_dir) if dataset == "showcase" else samples_in(data_dir, dataset)
+                    showcase_samples(data_dir) if dataset == "showcase" else
+                    reference_samples(data_dir) if dataset == "reference-matching" else samples_in(data_dir, dataset)
                 )}
                 for dataset in SAMPLE_DATASETS
             }
@@ -224,6 +229,7 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                         sample.setdefault("texture_crop", case["rectangle"])
             yield
         finally:
+            references.close()
             for job in collections.values():
                 job.cancel()
             collection.cancel()
@@ -349,99 +355,6 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 return FileResponse(image)
         raise HTTPException(404, "Sample image unavailable.")
 
-    @app.get("/api/benchmark")
-    def benchmark() -> FileResponse:
-        if not report.is_file():
-            raise HTTPException(404, "Local benchmark has not been run.")
-        return FileResponse(report, media_type="application/json")
-
-    @app.get("/api/benchmark/11k-full")
-    def full_11k_benchmark() -> dict:
-        path = report.with_name("11k-hands-full.json")
-        if not path.is_file():
-            raise HTTPException(404, "Full 11k Hands benchmark has not been run.")
-        run = json.loads(path.read_text())
-        return {"profile": run["profile"], "summary": run["summary"]}
-
-    @app.get("/api/benchmark/alignment")
-    def alignment_benchmark() -> FileResponse:
-        path = report.with_name("alignment-benchmark.json")
-        if not path.is_file():
-            raise HTTPException(404, "Alignment benchmark has not been run.")
-        return FileResponse(path, media_type="application/json")
-
-    @app.get("/api/benchmark/fingertips")
-    def fingertip_benchmark() -> dict:
-        reports = {}
-        for key, name in (("before", "fingertip-before.json"), ("current", "fingertip-benchmark.json")):
-            path = report.with_name(name)
-            if path.is_file():
-                payload = json.loads(path.read_text())
-                reports[key] = {
-                    "datasets": {dataset: run["summary"] for dataset, run in payload["datasets"].items()},
-                    "texture_controls": payload["texture_controls"],
-                    "closeup_controls": payload.get("closeup_controls", {}),
-                }
-        if "current" not in reports:
-            raise HTTPException(404, "Fingertip benchmark has not been run.")
-        return reports
-
-    @app.get("/api/benchmark/local-hand-datasets")
-    def local_hand_benchmark() -> dict:
-        path = report.with_name("local-hand-datasets.json")
-        if not path.is_file():
-            raise HTTPException(404, "Imported hand datasets have not been audited.")
-        run = json.loads(path.read_text())
-        return {"profile": run["profile"], "summary": run["summary"]}
-
-    @app.get("/api/benchmark/nfiq2")
-    def nfiq2_benchmark() -> FileResponse:
-        path = report.with_name("nfiq2-audit.json")
-        if not path.is_file():
-            raise HTTPException(404, "NFIQ 2 audit has not been run.")
-        return FileResponse(path, media_type="application/json")
-
-    @app.get("/api/benchmark/hagrid-v2")
-    def hagrid_native_benchmark() -> FileResponse:
-        path = report.with_name("hagrid-v2-audit.json")
-        if not path.is_file():
-            raise HTTPException(404, "Native HaGRID audit has not been run.")
-        return FileResponse(path, media_type="application/json")
-
-    @app.get("/api/benchmark/lighting")
-    def lighting_benchmark() -> FileResponse:
-        path = report.with_name("lighting-audit.json")
-        if not path.is_file():
-            raise HTTPException(404, "Lighting audit has not been run.")
-        return FileResponse(path, media_type="application/json")
-
-    @app.get("/api/benchmark/enhancement")
-    def enhancement_benchmark() -> dict:
-        path = report.with_name("enhancement-audit.json")
-        if not path.is_file():
-            raise HTTPException(404, "Enhancement audit has not been run.")
-        payload = json.loads(path.read_text())
-        payload["contrast_scenes"] = app.state.contrast_scenes
-        holdout = report.with_name("contrast-holdout.json")
-        if holdout.is_file():
-            payload["contrast_holdout"] = json.loads(holdout.read_text())["methods"]
-        repeated = report.with_name("contrast-holdout-all.json")
-        if repeated.is_file():
-            captures = json.loads(repeated.read_text())
-            payload["contrast_all_captures"] = captures["methods"]
-        scale_check = report.with_name("contrast-scale-check.json")
-        if scale_check.is_file():
-            scale = json.loads(scale_check.read_text())
-            payload["optical_scale_check"] = {k: scale[k] for k in ("comparable", "median_absolute_relative_error")}
-        return payload
-
-    @app.get("/api/benchmark/texture")
-    def texture_benchmark() -> FileResponse:
-        path = report.with_name("texture-audit.json")
-        if not path.is_file():
-            raise HTTPException(404, "Local texture audit has not been run.")
-        return FileResponse(path, media_type="application/json")
-
     @app.post("/api/analyze")
     async def analyze(
         request: Request, crop: str | None = None,
@@ -461,6 +374,24 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
                 )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
+
+    @app.get("/api/reference-gallery")
+    def reference_gallery_status():
+        return references.status()
+
+    @app.post("/api/reference-match")
+    async def reference_match(request: Request, rectangle: str | None = None, contact_scan: bool = False,
+                              reference_length_px: float | None = None, reference_length_mm: float | None = None,
+                              nominal_ppi: float | None = None):
+        try:
+            async with uploaded_image(request) as data:
+                return await run_in_threadpool(references.compare, data, rectangle, contact_scan=contact_scan,
+                    reference_length_px=reference_length_px, reference_length_mm=reference_length_mm,
+                    nominal_ppi=nominal_ppi)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except MatcherError as exc:
+            raise HTTPException(503, str(exc)) from exc
 
     @app.post("/api/inspect-pad")
     async def inspect(

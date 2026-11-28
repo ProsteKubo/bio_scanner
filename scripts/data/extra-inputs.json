@@ -1,0 +1,277 @@
+[
+  {
+    "file": "lighting/sources/1/raw/1_2_1_0.jpg",
+    "member": "1/raw/1_2_1_0.jpg",
+    "sha256": "0ea231f37b1380d37d8074e17a46dff0ee1117ab565326ca813b4111955383e3"
+  },
+  {
+    "file": "lighting/sources/10/raw/10_2_1_0.jpg",
+    "member": "10/raw/10_2_1_0.jpg",
+    "sha256": "fac52596539b799cdb2439dbe5978aa119e9764e1948f168a307ea433f788fdd"
+  },
+  {
+    "file": "lighting/sources/11/raw/11_2_1_0.jpg",
+    "member": "11/raw/11_2_1_0.jpg",
+    "sha256": "7011b1f8df43ba95ed645af49909ae73aae01f95219de8e241e98aab802b852f"
+  },
+  {
+    "file": "lighting/sources/12/raw/12_2_1_0.jpg",
+    "member": "12/raw/12_2_1_0.jpg",
+    "sha256": "74d47ab4581b758a2d18e71b0130f911e9ea14570116210622e67ee661721789"
+  },
+  {
+    "file": "lighting/sources/13/raw/13_2_1_0.jpg",
+    "member": "13/raw/13_2_1_0.jpg",
+    "sha256": "213b4e28f65fc37e83be64036e127ec8e7c6c8de68cfbcb2167182535b12353b"
+  },
+  {
+    "file": "lighting/sources/14/raw/14_2_1_0.jpg",
+    "member": "14/raw/14_2_1_0.jpg",
+    "sha256": "5ff7d7cb90fc9182d4f28b95268b3c5b1246ceec2c1fc3b7cf0b7f797236271a"
+  },
+  {
+    "file": "lighting/sources/15/raw/15_2_1_0.jpg",
+    "member": "15/raw/15_2_1_0.jpg",
+    "sha256": "ba73601b28e45ecb1a0ecca967ec604591a7b88cc225dbba00eff74812fd2a97"
+  },
+  {
+    "file": "lighting/sources/16/raw/16_2_1_0.jpg",
+    "member": "16/raw/16_2_1_0.jpg",
+    "sha256": "8d12e3e948809396667bdc499e03c02a256dd91d4f86b0562e8c0ffb2886ea9b"
+  },
+  {
+    "file": "lighting/sources/17/raw/17_2_1_0.jpg",
+    "member": "17/raw/17_2_1_0.jpg",
+    "sha256": "3ecadd43b7276a28a596407087e6568d9e8d19a490145bb78063b14057ebb95a"
+  },
+  {
+    "file": "lighting/sources/18/raw/18_2_1_0.jpg",
+    "member": "18/raw/18_2_1_0.jpg",
+    "sha256": "501f20a57ae09ba557dd4fb857ad6dac936e88d383a9e4d1366650c8e2f6f775"
+  },
+  {
+    "file": "lighting/sources/19/raw/19_2_1_0.jpg",
+    "member": "19/raw/19_2_1_0.jpg",
+    "sha256": "331334f472f06f3a7d81943b398236b7cd8e97dbc50b11889cbad278783e6de1"
+  },
+  {
+    "file": "lighting/sources/2/raw/2_2_1_0.jpg",
+    "member": "2/raw/2_2_1_0.jpg",
+    "sha256": "777fe6f9b096c6dcdd579da4d1bc392c2d1287906319174798bf5c0cf99bbe91"
+  },
+  {
+    "file": "lighting/sources/20/raw/20_2_1_0.jpg",
+    "member": "20/raw/20_2_1_0.jpg",
+    "sha256": "87d0db8c3fbebec99de1de414c0a568be03200ce41e54050f87708d7e13fd27c"
+  },
+  {
+    "file": "lighting/sources/21/raw/21_2_1_0.jpg",
+    "member": "21/raw/21_2_1_0.jpg",
+    "sha256": "33a30c5c22487e52f6195701a9e458473c7a78a082bc160bd97278a08fbf2892"
+  },
+  {
+    "file": "lighting/sources/22/raw/22_2_1_0.jpg",
+    "member": "22/raw/22_2_1_0.jpg",
+    "sha256": "b689306156d722381477fdad1c798af60a8b2e00072831894b968bcd56645062"
+  },
+  {
+    "file": "lighting/sources/23/raw/23_2_1_0.jpg",
+    "member": "23/raw/23_2_1_0.jpg",
+    "sha256": "1dd45b1ce87dc208949fe1ad3eadcd5981a12726a2f55ae208cabfdb4f7befc4"
+  },
+  {
+    "file": "lighting/sources/24/raw/24_2_1_0.jpg",
+    "member": "24/raw/24_2_1_0.jpg",
+    "sha256": "3750870f915aa55eb00f7f7a30f3d4326cf66f00a586e5d4eb871798fda4cbcf"
+  },
+  {
+    "file": "lighting/sources/25/raw/25_2_1_0.jpg",
+    "member": "25/raw/25_2_1_0.jpg",
+    "sha256": "fa47c725b308e75da8b98e4bdcbbbc33cf19d5b0d2bf577e894dd0092b92525e"
+  },
+  {
+    "file": "lighting/sources/26/raw/26_2_1_0.jpg",
+    "member": "26/raw/26_2_1_0.jpg",
+    "sha256": "15cdd87522ee2bef60de1ea38746273c0533379981516e6e99db60c3126e6bf8"
+  },
+  {
+    "file": "lighting/sources/27/raw/27_2_1_0.jpg",
+    "member": "27/raw/27_2_1_0.jpg",
+    "sha256": "eadad5f829d887bc6af70b3ed98859134f71ab03d90ca930c259edf7f34eacc5"
+  },
+  {
+    "file": "lighting/sources/28/raw/28_2_1_0.jpg",
+    "member": "28/raw/28_2_1_0.jpg",
+    "sha256": "b165cf85e0d6cc16fee2b743529b1caf86ae48f5be87a53d68354e8dbb70524d"
+  },
+  {
+    "file": "lighting/sources/29/raw/29_2_1_0.jpg",
+    "member": "29/raw/29_2_1_0.jpg",
+    "sha256": "2d00358518559754f3a509fa656ce8001d84b4a26da56274b4c9bb8cca55f012"
+  },
+  {
+    "file": "lighting/sources/3/raw/3_2_1_0.jpg",
+    "member": "3/raw/3_2_1_0.jpg",
+    "sha256": "afc1eded74dc895ad057d78585f46add4dc4f6a157eba4c281d276fa7f5fc14e"
+  },
+  {
+    "file": "lighting/sources/30/raw/30_2_1_0.jpg",
+    "member": "30/raw/30_2_1_0.jpg",
+    "sha256": "25754ac24a55edd4ee030b4f88d78eef29583c4d186e80228d6aa4b65d2aa850"
+  },
+  {
+    "file": "lighting/sources/31/raw/31_2_1_0.jpg",
+    "member": "31/raw/31_2_1_0.jpg",
+    "sha256": "bb431a423fc644dd90e2fe6cdb36f852676afb6e487c6c8eb44d0c5514a7fd3f"
+  },
+  {
+    "file": "lighting/sources/32/raw/32_2_1_0.jpg",
+    "member": "32/raw/32_2_1_0.jpg",
+    "sha256": "e972e74c2c8e281e5b8c3f57565ccaf9325b564e19b4e81922b9f261e547b959"
+  },
+  {
+    "file": "lighting/sources/33/raw/33_2_1_0.jpg",
+    "member": "33/raw/33_2_1_0.jpg",
+    "sha256": "bdd9f3ac61acab8ccd8b94a2be64bfd111ee35ee1436615df47f898ddb13c725"
+  },
+  {
+    "file": "lighting/sources/34/raw/34_2_1_0.jpg",
+    "member": "34/raw/34_2_1_0.jpg",
+    "sha256": "10346b3a41a1f9bef632e63deebdf5297aaffa02cab279dd181c91aca91b1466"
+  },
+  {
+    "file": "lighting/sources/35/raw/35_2_1_0.jpg",
+    "member": "35/raw/35_2_1_0.jpg",
+    "sha256": "5ca7d15a10decb3c422c5f83b90355c4bfd64893362b38286f50c1f2fb4199d2"
+  },
+  {
+    "file": "lighting/sources/36/raw/36_2_1_0.jpg",
+    "member": "36/raw/36_2_1_0.jpg",
+    "sha256": "13686c1863e7197002e54082246127ef44c373b3572f6b54a1843ed7ca0905d3"
+  },
+  {
+    "file": "lighting/sources/37/raw/37_2_1_0.jpg",
+    "member": "37/raw/37_2_1_0.jpg",
+    "sha256": "ce7b08c6e441a4c808782cb3002cc55c9bfc760a397c9e4084a1280f8c23dce7"
+  },
+  {
+    "file": "lighting/sources/38/raw/38_2_1_0.jpg",
+    "member": "38/raw/38_2_1_0.jpg",
+    "sha256": "87d8d892d5e9e551850bd6bc0e9d8854b8a48705ffefb46055fd595775c8d5db"
+  },
+  {
+    "file": "lighting/sources/39/raw/39_2_1_0.jpg",
+    "member": "39/raw/39_2_1_0.jpg",
+    "sha256": "f61012a83c927d221c537d3222deaebc9be0c6256b1685e8a5119b78b7248048"
+  },
+  {
+    "file": "lighting/sources/4/raw/4_2_1_0.jpg",
+    "member": "4/raw/4_2_1_0.jpg",
+    "sha256": "1197d34648e331b956a6b93f06ba661fb46602dbc3170d1e2a47dbde778fe6a8"
+  },
+  {
+    "file": "lighting/sources/40/raw/40_2_1_0.jpg",
+    "member": "40/raw/40_2_1_0.jpg",
+    "sha256": "92f82952a5b5cf6862d5cbf8d1778e0c4647325372dc1e630584bfb5105e92e7"
+  },
+  {
+    "file": "lighting/sources/41/raw/41_2_1_0.jpg",
+    "member": "41/raw/41_2_1_0.jpg",
+    "sha256": "212f49ebbea7cee7b86f350f38ba519f3b25ce053d1355c82313a129ee76039d"
+  },
+  {
+    "file": "lighting/sources/42/raw/42_2_1_0.jpg",
+    "member": "42/raw/42_2_1_0.jpg",
+    "sha256": "b94d6e7025fc62da0bcd00c22a519881334b9132d7c646f7b4353e89d2e43732"
+  },
+  {
+    "file": "lighting/sources/43/raw/43_2_1_0.jpg",
+    "member": "43/raw/43_2_1_0.jpg",
+    "sha256": "4f720ccf4a1de9818e9135113fafdebfe15e4f1e1c96a2bedc9cec07ab5d574b"
+  },
+  {
+    "file": "lighting/sources/44/raw/44_2_1_0.jpg",
+    "member": "44/raw/44_2_1_0.jpg",
+    "sha256": "95de425463b4603a442197b2aa26fdfc536c9c21db6913d8ff17a253938dde05"
+  },
+  {
+    "file": "lighting/sources/45/raw/45_2_1_0.jpg",
+    "member": "45/raw/45_2_1_0.jpg",
+    "sha256": "ba02ad6c4a8dc1169534ee5446f85286eb46cb207064a1fc28ca3f8ac2a33012"
+  },
+  {
+    "file": "lighting/sources/46/raw/46_2_1_0.jpg",
+    "member": "46/raw/46_2_1_0.jpg",
+    "sha256": "cf247a4306c906d959bcc7dfd182cdf673e90ee1de294bc069ecc66d8b9b2364"
+  },
+  {
+    "file": "lighting/sources/47/raw/47_2_1_0.jpg",
+    "member": "47/raw/47_2_1_0.jpg",
+    "sha256": "82f8701a08ffa8a8554a2fc185a3f87b2fe6533a4a8e305d033b65970fc0cd28"
+  },
+  {
+    "file": "lighting/sources/48/raw/48_2_1_0.jpg",
+    "member": "48/raw/48_2_1_0.jpg",
+    "sha256": "273e402a8af0d809939406821f0b65b6de833ec38a433e755611c83f4cd3271b"
+  },
+  {
+    "file": "lighting/sources/49/raw/49_2_1_0.jpg",
+    "member": "49/raw/49_2_1_0.jpg",
+    "sha256": "3c0c32d632bc9184555ba1b06f71fda26c9b1c5b304a5bff35144b02b30eaf26"
+  },
+  {
+    "file": "lighting/sources/5/raw/5_2_1_0.jpg",
+    "member": "5/raw/5_2_1_0.jpg",
+    "sha256": "2f2ddd77085933a31de0db62f1547bf55d92df2ef617e25fc8df459ec0337a85"
+  },
+  {
+    "file": "lighting/sources/50/raw/50_2_1_0.jpg",
+    "member": "50/raw/50_2_1_0.jpg",
+    "sha256": "0a5d383bcccbaebfa8dca5dc1f27604427f8cd7a92e13be3d0f0b34c05a47d6d"
+  },
+  {
+    "file": "lighting/sources/6/raw/6_2_1_0.jpg",
+    "member": "6/raw/6_2_1_0.jpg",
+    "sha256": "b07f778610ad90a45d41d440162cca7a9cfa761b62bf7a4565ca92c1062fe846"
+  },
+  {
+    "file": "lighting/sources/7/raw/7_2_1_0.jpg",
+    "member": "7/raw/7_2_1_0.jpg",
+    "sha256": "2e5e85481b90aa52b1e2635688ba31cd087f020d0adb72bca8df1088a100a19a"
+  },
+  {
+    "file": "lighting/sources/8/raw/8_2_1_0.jpg",
+    "member": "8/raw/8_2_1_0.jpg",
+    "sha256": "3cf6ea3fde9fe12dfba03806a3b524629800373318b40669d05ae28015974375"
+  },
+  {
+    "file": "lighting/sources/9/raw/9_2_1_0.jpg",
+    "member": "9/raw/9_2_1_0.jpg",
+    "sha256": "5410a146fad37d2e97403e943ea291b446c6ada32c250f427d81f29e7e963ae4"
+  },
+  {
+    "file": "pad-audit/fnf/1.png",
+    "url": "https://raw.githubusercontent.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/main/sample_images/1.png",
+    "sha256": "c18d1fc27eade0351daa1c1aa4f52d17c882f0aeeba1064ca5a948c3cc1a0142"
+  },
+  {
+    "file": "pad-audit/fnf/1_flash.png",
+    "url": "https://raw.githubusercontent.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/main/sample_images/1_flash.png",
+    "sha256": "44a02b084d17431cc72d0453d68f24410729a17a7b41a14492a59b276e9a9ea0"
+  },
+  {
+    "file": "pad-audit/fnf/2.png",
+    "url": "https://raw.githubusercontent.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/main/sample_images/2.png",
+    "sha256": "5393b3bbedf444cdd0284e43f6a12e9c32d7632e678d05ea2466080e36a8cc57"
+  },
+  {
+    "file": "pad-audit/fnf/2_flash.png",
+    "url": "https://raw.githubusercontent.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/main/sample_images/2_flash.png",
+    "sha256": "42422c8fffce8fc340840fab3d487d3634e34b2b2b7a3d1c253fc3e453bcaebc"
+  },
+  {
+    "file": "pad-audit/fnf/images_readme.txt",
+    "url": "https://raw.githubusercontent.com/FNFDatabase/Flash-Non-Flash-Fingerphoto-Database/main/sample_images/images_readme.txt",
+    "sha256": "11609971291c87500b8cdeaf865559cc16466315c1fae6a6baea7b96db7ff7e5"
+  }
+]

@@ -1,0 +1,4873 @@
+{
+  "references": {
+    "reference_set": "Controlled contactless fingerprint crops",
+    "samples": [
+      "contactless/1/raw/1_2_1_0.jpg",
+      "contactless/11/raw/11_2_1_0.jpg",
+      "contactless/15/raw/15_2_1_0.jpg",
+      "contactless/18/raw/18_2_1_0.jpg",
+      "contactless/19/raw/19_2_1_0.jpg",
+      "contactless/22/raw/22_2_1_0.jpg"
+    ],
+    "sample_count": 6,
+    "supported_source_windows": 18,
+    "degradations": {
+      "blur_sigma_px": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "resolution_scale": [
+        0.75,
+        0.5,
+        0.25,
+        0.125,
+        0.0625
+      ],
+      "jpeg_quality": [
+        70,
+        50,
+        30,
+        20,
+        10
+      ],
+      "skin_smoothing_sigma": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "unsharp_percent": [
+        50,
+        100,
+        200,
+        400
+      ],
+      "illumination": [
+        "shadow",
+        "warm",
+        "deep_shadow",
+        "glare"
+      ]
+    },
+    "threshold_match_rate": 0.5,
+    "thresholds": {
+      "blur_sigma_px": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 12,
+              "match_rate": 0.6667
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 5,
+              "match_rate": 0.2778
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 5,
+              "match_rate": 0.2778
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 4.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 13,
+              "match_rate": 0.7222
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 1,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 4,
+              "match_rate": 0.2222
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 4,
+              "match_rate": 0.2222
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 13,
+              "match_rate": 0.7222
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 1,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 4.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 9,
+              "match_rate": 0.5
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 4.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 9,
+              "match_rate": 0.5
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 6,
+              "match_rate": 0.3333
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 2.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 2,
+              "match_rate": 0.1111
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 1,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 13,
+              "match_rate": 0.7222
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 1,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 1,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 3.0,
+          "curve": {
+            "1.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "2.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "3.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "4.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "5.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "6.0": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        }
+      },
+      "resolution_scale": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 2,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 2,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 2,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 2,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 2,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 0,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 0.25,
+          "curve": {
+            "0.75": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.5": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.25": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "0.125": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "0.0625": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        }
+      },
+      "jpeg_quality": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 10,
+          "curve": {
+            "70": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "30": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "20": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "10": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        }
+      },
+      "skin_smoothing_sigma": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 32,
+          "curve": {
+            "4": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "8": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "16": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "32": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        }
+      },
+      "unsharp_percent": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 13,
+              "match_rate": 0.7222
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 13,
+              "match_rate": 0.7222
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": 400,
+          "curve": {
+            "50": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "100": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "200": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "400": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            }
+          }
+        }
+      },
+      "illumination": {
+        "bilateral-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "clahe-gentle": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "clahe-standard": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 10,
+              "match_rate": 0.5556
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 12,
+              "match_rate": 0.6667
+            }
+          }
+        },
+        "clahe-strong": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 1,
+              "match_rate": 0.0556
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "fft-butterworth-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "fft-ideal-lowpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "fsrcnn-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "gabor-bank": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            }
+          }
+        },
+        "gabor-source": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 15,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "global-equalization": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "histogram-stretch": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "hong-phase-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 13,
+              "match_rate": 0.7222
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 15,
+              "matches": 11,
+              "match_rate": 0.6111
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 12,
+              "match_rate": 0.6667
+            }
+          }
+        },
+        "lanczos-upscale": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {}
+        },
+        "lighting-before-sharpen": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "lighting-stack": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "median-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "morphological-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "nonlocal-means": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 9,
+              "match_rate": 0.5
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 0,
+              "match_rate": 0.0
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 13,
+              "match_rate": 0.7222
+            }
+          }
+        },
+        "rat-threshold": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 17,
+              "match_rate": 0.9444
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 9,
+              "match_rate": 0.5
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 12,
+              "match_rate": 0.6667
+            }
+          }
+        },
+        "raw": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "ridge-bandpass": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 15,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 12,
+              "match_rate": 0.6667
+            }
+          }
+        },
+        "ridge-local-contrast": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 15,
+              "matches": 15,
+              "match_rate": 0.8333
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "sharpen-then-ridge": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 15,
+              "matches": 10,
+              "match_rate": 0.5556
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 14,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "unsharp-mask": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 11,
+              "match_rate": 0.6111
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        },
+        "wavelet-denoise": {
+          "criterion": "at least 50% of fixed source windows match their clean reference",
+          "level": null,
+          "curve": {
+            "shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "warm": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 18,
+              "match_rate": 1.0
+            },
+            "deep_shadow": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 16,
+              "match_rate": 0.8889
+            },
+            "glare": {
+              "windows": 18,
+              "applicable_windows": 18,
+              "matches": 14,
+              "match_rate": 0.7778
+            }
+          }
+        }
+      }
+    },
+    "non_comparable_methods": {
+      "lanczos-upscale": "Output changes the source pixel grid; not included in source-scale ridge thresholds.",
+      "fsrcnn-upscale": "Output changes the source pixel grid; not included in source-scale ridge thresholds."
+    },
+    "unavailable_methods": {},
+    "interpretation": "A match requires the output to pass the ridge-repeat test and stay close to the clean source in band-pass correlation, spacing, and direction. This measures survival of known texture, not recovery of lost information or general in-the-wild accuracy. Source-guided methods estimate their parameters from each degraded local window; when that window no longer passes the local ridge test, it counts as not applicable and as a miss for the practical threshold."
+  },
+  "medal_controls": {
+    "Medal photo \u00b7 exposed pad": {
+      "source_status": "supported",
+      "source_supported_windows": 200,
+      "source_unconfirmed_windows": 1,
+      "possible_new_structure_methods": [
+        "gabor-bank"
+      ]
+    },
+    "Medal photo \u00b7 engraved metal": {
+      "source_status": "supported",
+      "source_supported_windows": 8,
+      "source_unconfirmed_windows": 1,
+      "possible_new_structure_methods": [
+        "median-denoise",
+        "gabor-bank",
+        "ridge-bandpass",
+        "hong-phase-mask"
+      ]
+    },
+    "Medal photo \u00b7 fabric": {
+      "source_status": "supported",
+      "source_supported_windows": 5,
+      "source_unconfirmed_windows": 1,
+      "possible_new_structure_methods": [
+        "bilateral-denoise",
+        "gabor-bank",
+        "ridge-bandpass",
+        "hong-phase-mask",
+        "fft-ideal-lowpass",
+        "rat-threshold"
+      ]
+    },
+    "Medal photo \u00b7 background": {
+      "source_status": "unconfirmed",
+      "source_supported_windows": 0,
+      "source_unconfirmed_windows": 1,
+      "possible_new_structure_methods": [
+        "gabor-bank",
+        "rat-threshold"
+      ]
+    }
+  }
+}

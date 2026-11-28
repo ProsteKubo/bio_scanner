@@ -1,0 +1,22 @@
+{
+  "2D_and_3D_Fingerprint_Database_License.pdf": {
+    "url": "https://datadryad.org/api/v2/files/2806480/download",
+    "sha256": "aea6bf963555126ae728a209fd294d487c93016b249c219c772b5b700a43c366",
+    "size": 75421
+  },
+  "2D_Database.7z": {
+    "url": "https://datadryad.org/api/v2/files/2806477/download",
+    "sha256": "6bae764887655e79f643d9aca925f79cd85274a011903a0031a3dd2ecb3b6560",
+    "size": 614529117
+  },
+  "DS1.7z": {
+    "url": "https://datadryad.org/api/v2/files/2806478/download",
+    "sha256": "9ab682a54a8893f568775ceaa215d8059540ddb12a300e64384e8849ccc48cb9",
+    "size": 5105964540
+  },
+  "README.md": {
+    "url": "https://datadryad.org/api/v2/files/2806483/download",
+    "sha256": "592c76b8b3882676b295cce9bfa152dd944c5fa00c2418b8c0cd0839723998f4",
+    "size": 3014
+  }
+}

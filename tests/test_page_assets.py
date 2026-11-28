@@ -12,7 +12,10 @@ class PageAssetTests(unittest.TestCase):
         response = scanner_page()
         self.assertEqual(response.headers["cache-control"], "no-store")
         assets = re.findall(r'"(/static/[^" ]+\.(?:css|js)\?v=[a-f0-9]{16})"', response.body.decode())
-        self.assertEqual(len(assets), 4)
+        self.assertEqual({url.split("?")[0] for url in assets}, {
+            "/static/scanner.css", "/static/usefulness.js", "/static/reference.js",
+            "/static/scanner.js", "/static/collection.js",
+        })
 
     def test_changed_asset_gets_a_new_url_even_when_its_timestamp_is_unchanged(self):
         with TemporaryDirectory() as directory:

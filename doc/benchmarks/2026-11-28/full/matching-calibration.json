@@ -1,0 +1,41 @@
+{
+  "threshold": 40.0,
+  "maximum_validation_impostor_score": 18.948666779590532,
+  "rule": "At least 40; above every observed validation impostor score (including unknown-person gallery searches). No test outcomes used.",
+  "summary": {
+    "probes": 45,
+    "known_probes": 30,
+    "unknown_probes": 15,
+    "known_subjects": 10,
+    "unknown_subjects": 5,
+    "extracted": 45,
+    "threshold": 40.0,
+    "rank1_correct": 30,
+    "correct_identifications": 30,
+    "identification_rate": 1.0,
+    "false_identifications": 0,
+    "false_nonmatches": 0,
+    "genuine_comparisons": 30,
+    "impostor_comparisons": 420,
+    "false_matches": 0,
+    "unknown_false_accepts": 0,
+    "unknown_false_accept_rate": 0.0
+  },
+  "subjects": [
+    118,
+    130,
+    123,
+    119,
+    94,
+    99,
+    95,
+    108,
+    146,
+    112,
+    131,
+    101,
+    120,
+    93,
+    134
+  ]
+}

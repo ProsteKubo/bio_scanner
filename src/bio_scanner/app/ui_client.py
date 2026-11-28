@@ -9,7 +9,7 @@ def analyze_page(page, path: Path, profile="balanced", *, timeout_ms=600000):
     started = time.monotonic()
     parts = path.parts
     relative = '/'.join(parts[parts.index('data') + 1:]) if 'data' in parts else None
-    controlled = relative and relative.split('/')[0] in {'fingerprint-reference', 'lighting', 'variants'}
+    controlled = relative and relative.split('/')[0] in {'fingerprint-reference', 'fingerprint-reference-full', 'lighting', 'variants'}
     page.goto(os.environ.get("BIO_SCANNER_URL", "http://127.0.0.1:8000") + ("/controlled" if controlled else "/") + "?upload=1")
     page.wait_for_function("typeof catalog !== 'undefined' && Object.keys(catalog).length > 0")
     page.select_option("#profile", profile)

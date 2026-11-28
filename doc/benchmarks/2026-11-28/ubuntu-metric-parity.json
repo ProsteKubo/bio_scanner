@@ -1,0 +1,11 @@
+{
+  "detection_exact": false,
+  "nfiq2-audit": true,
+  "enhancement-audit": true,
+  "contrast-holdout": true,
+  "detection_metrics_excluding_latency": true,
+  "latency_ms": {
+    "host": 326.1,
+    "ubuntu": 542.2
+  }
+}

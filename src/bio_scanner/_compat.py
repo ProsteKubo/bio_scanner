@@ -40,10 +40,8 @@ MODULES = {
     'contrast_calibration': 'bio_scanner.evaluation.contrast_calibration',
     'lighting_audit': 'bio_scanner.evaluation.lighting_audit',
     'light_direction_audit': 'bio_scanner.evaluation.light_direction_audit',
-    'synthetic_vision': 'bio_scanner.evaluation.synthetic_vision',
     'web': 'bio_scanner.app.web',
     'rank': 'bio_scanner.app.rank',
-    'study_summary': 'bio_scanner.app.study_summary',
 }
 
 

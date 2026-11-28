@@ -1,6 +1,6 @@
 # BIO Scanner — quick map and next steps
 
-Updated 2026-11-28. **Focus: help a person find photos worth examining for fingerprints.** Matching and identity lookup are postponed.
+Updated 2026-11-28. **Focus: help a person find photos worth examining for fingerprints.** Controlled reference matching is now available; wild-photo identity accuracy is unvalidated.
 
 ## What the long run actually found
 
@@ -55,21 +55,24 @@ No completion percentages: implemented features can still give poor results.
 | Part | Observed evidence | Next step |
 | --- | --- | --- |
 | Reading and coordinates | Before/after photo checks preserve crop coordinates and pixels. | Protect existing behavior. |
-| Hand finding | Historical reports: 98.8% on controlled hands; 46.6% recall on scene hands. | Improve missed scene hands. |
-| Palm/back and crops | Historical reports: 97.2% palm/back accuracy; tip error 6.30 → 3.94 px. | Inspect wrong crops before changing the method. |
+| Hand finding | Current controlled detection: 99.4%. Open Images: 47.8% recall, 73.0% precision. | Improve missed scene hands. |
+| Palm/back and crops | Current palm/back accuracy: 97.6%; paired tip error 7.03 → 4.79 px on 113 tips. | Inspect wrong crops before changing the method. |
 | Partial fingers | Recovery works, but false candidates remain. | Label recovered crops and count false alarms. |
 | Source detail and scale | Patterned materials can receive numeric quality scores. | Check consistency across paths and validate the 5% cutoff. |
-| Filters and crop search | Historical 12-crop experiment: 2/12 raw → 12/12 contrast scores; 60 selected patches matched. That did not establish whole-crop preservation. | Measure speed and check more real photos. |
+| Filters and crop search | Current 12-crop check: 2/12 raw → 12/12 contrast scores; 3,042/3,105 source-grid windows retained by contrast. This is texture agreement, not identity. | Measure speed and check more real photos. |
+| Reference comparison | Optical pilot: 30/30 enrolled probes correct; 0/15 unknown accepts. Quarter resolution: 19/30; eighth resolution: 0/30. | Validate photo-to-scan separately; keep photo verdicts inconclusive. |
 | Ranking and recommendations | Real UI used for 9,308 complete reports. Visual review: 10 promising / 3 uncertain / 66 rejected scored photos. | Get independent human labels; inspect unscored photos for misses. |
 
-Historical measurements: [detection](results/benchmark.json), [controlled hands](results/11k-hands-full.json), [tips](results/fingertip-benchmark.json), [contrast](results/contrast-holdout.json). These do not measure every later change. The [real-photo comparison](results/usefulness-20261126-215944/RESULTS.md) records the earlier analysis and ranking outputs.
+Current reruns and their scope: [benchmarks.md](benchmarks.md). Use `python3 scripts/reproduce.py --suite quick` or `--suite full`; `--update-docs --pdf` rebuilds the tables and documentation.
+
+The complete 15-step reproduction passed in 44 minutes. [Current reports](doc/benchmarks/2026-11-28/full/) cover detection, controlled hands, tips, degradations and enhancement. A clean Ubuntu KVM build passed the quick suite and full browser workflow, including exact agreement between a collection result and direct UI analysis. The earlier [real-photo comparison](results/usefulness-20261126-215944/RESULTS.md) remains historical evidence.
 
 ## Plan of attack
 
 1. **Fix wrong regions first.** Use the recorded fabric, hair, wallpaper, glove and nail mistakes. A high texture score must not be mistaken for a finger pad.
-2. **Confirm the 10-photo shortlist.** A student should check the original pixels and the selected crop. Keep these reviewed examples separate from an unseen final test.
+2. **Use Showcase for the demo.** The student approved its ten positives. Keep those examples separate from a new final test.
 3. **Look for missed good photos.** Review an unscored/screen-rejected sample. The current list does not measure recall.
-4. **Close the assignment gaps.** Reference matching/identification remain postponed; slides and a verified single reproduction entry point are missing. [Full audit](doc/assignment-audit.md).
+4. **Finish delivery.** Reproduction and clean Ubuntu checks are complete. The [small matching pilot](doc/reference-matching-plan.md) remains supporting work; wild photos are the main story. Prepare tomorrow's slides and package the submission. [Full audit](doc/assignment-audit.md).
 
 NFIQ 2 assesses quality of fingerprint inputs; it does not certify that a photo pattern is a fingerprint. Rejected method scores stay visible as diagnostics.
 
@@ -87,7 +90,7 @@ Under `src/bio_scanner/`:
 | `evaluation/` | Offline measurements and comparison reports. |
 | `app/` | Web API, collection jobs and ranking CLI; browser files in `static/`. |
 
-Old flat imports and commands still work through `_compat.py`. The main photo CLI is `python -m bio_scanner`.
+Legacy analysis and dataset imports still work through `_compat.py`. The main photo CLI is `python -m bio_scanner`.
 
 ## Execution notes
 

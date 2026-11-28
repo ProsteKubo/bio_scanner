@@ -2,6 +2,8 @@
 .env.*
 /.venv/
 /.bio-scanner-git/
+/.mcp.json
+/.pytest_cache/
 /models/
 /data/
 /results/

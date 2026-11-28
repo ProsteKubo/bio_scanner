@@ -105,8 +105,8 @@ photo against its source to separate promising pads from false alarms.
   \node[dot,fill=accent!72!bg,minimum size=13pt] at (5.95,0) {};
   \node[dot,fill=accent,minimum size=16pt] at (11.7,0) {};
   \foreach \x/\s/\t/\b in {
-      0/{palm span about 21\,px}/{Hand often found}/{53 of 60 hands detected; 48 with the correct side.},
-      5.75/{palm span about 41\,px}/{Palm crop available}/{58 of 60 passed the crop check in our controlled size test.},
+      0/{palm span about 21\,px}/{Hand often found}/{54 of 60 hands detected; 48 with the correct side.},
+      5.75/{palm span about 41\,px}/{Palm crop available}/{59 of 60 passed the crop check in our controlled size test.},
       11.5/{check the finger pad itself}/{\textcolor{accent}{Fingerprints possible}}/{Enough source pixels, focus and good lighting are all needed.}}{
     \node[sz] at (\x,0.4) {\s};
     \node[cpt] at (\x,-0.5) {\textbf{\t}\\[2pt]{\color{soft}\b}};
@@ -139,10 +139,10 @@ or recover detail the camera never captured.
 \vspace{22pt}
 \begin{tikzpicture}[num/.style={anchor=north west,inner sep=0pt},
                     txt/.style={anchor=north west,inner sep=0pt,text width=4.8cm,font=\small\color{soft},align=left}]
-  \node[num] (n1) at (0,0) {\bignum{97\,\%}};
+  \node[num] (n1) at (0,0) {\bignum{98\,\%}};
   \draw[accent,line width=2pt,line cap=round] ($(n1.south west)+(0.06,-0.27)$) -- ++(0.8,0);
   \node[txt] at ($(n1.south west)+(0,-0.47)$) {left or right correct on 5{,}654 held-out photos};
-  \node[num] (n2) at (6.16,0) {\bignum{47\,\%}};
+  \node[num] (n2) at (6.16,0) {\bignum{48\,\%}};
   \draw[accent,line width=2pt,line cap=round] ($(n2.south west)+(0.06,-0.27)$) -- ++(0.8,0);
   \node[txt] at ($(n2.south west)+(0,-0.47)$) {of labelled hands found in 116 held-out scene photos};
   \node[num] (n3) at (12.32,0) {\bignum{10}};
@@ -157,6 +157,6 @@ or recover detail the camera never captured.
 {\fontsize{7.5}{10}\selectfont\color{soft}
 Jakub Kapitulcin, Prokop Schield \quad·\quad supervised by Tomáš Goldmann \quad·\quad
 Biometric Systems (BIO), FIT, Brno University of Technology\\
-Data: 11k Hands, Open Images, HaGRID and reference fingerprint sets.
+Data: 11k Hands, Open Images, HaGRID and reference fingerprint sets.}
 
 \end{document}

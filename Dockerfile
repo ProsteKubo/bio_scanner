@@ -6,6 +6,11 @@ RUN echo "d1c1a24a3c791d7b953c6ff180642de54cce1d3c77a68705ce80a0a7d894f063  /tmp
     && mkdir /nfiq2-compat \
     && cp -L /usr/lib/x86_64-linux-gnu/libjpeg.so.8 /usr/lib/x86_64-linux-gnu/libtiff.so.5 /nfiq2-compat/
 
+FROM docker.io/library/maven:3.9.9-eclipse-temurin-17 AS matcher
+WORKDIR /build
+COPY src/bio_scanner/matching/java/ .
+RUN mvn -q -B package
+
 FROM python:3.12-slim-bookworm
 
 WORKDIR /app
@@ -23,6 +28,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y --no-install-recommends haproxy && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+COPY --from=matcher /build/target/matcher.jar /opt/bio-matcher/matcher.jar
 COPY src/ src/
 ENV PYTHONPATH=/app/src MPLCONFIGDIR=/tmp/matplotlib XDG_CONFIG_HOME=/tmp/chromium-config XDG_CACHE_HOME=/tmp/chromium-cache
 RUN python -m bio_scanner.datasets.download_model && chmod 0644 models/hand_landmarker.task

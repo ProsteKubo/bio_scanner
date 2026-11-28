@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const base = process.env.BIO_UI_URL || 'http://127.0.0.1:8000';
 const output = process.env.BIO_UI_OUTPUT || 'results/browser-refresh-repair';
+const fresh = process.env.BIO_UI_FRESH === '1';
 fs.mkdirSync(output, {recursive:true});
 
 (async () => {
@@ -68,10 +69,11 @@ fs.mkdirSync(output, {recursive:true});
       assert.ok(!requests.some(url=>url.includes('/api/collection')),'Closed collection started fetching gallery data');
       await page.locator('#dataset').selectOption('pad-audit');
       await page.locator('#collection-link').click();
-      await page.locator('.collection-image img').first().waitFor();
+      await page.waitForFunction(()=>document.querySelector('#collection-status').textContent.startsWith('Nothing runs') || document.querySelector('.collection-image img'));
+      if (!fresh) await page.locator('.collection-image img').first().waitFor();
       assert.equal(await page.locator('#collection-review').evaluate(e=>e.open),true);
       const thumbnails = await page.locator('.collection-image img').evaluateAll(images=>images.map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})));
-      assert.equal(thumbnails.length,5);
+      assert.equal(thumbnails.length,fresh ? 0 : 5);
       assert.ok(thumbnails.every(r=>r.width<=129 && r.height<=97),JSON.stringify(thumbnails));
       // Dataset and filter switches must clear the previous collection and update the scope.
       await page.locator('#dataset').selectOption('open-images');
@@ -97,8 +99,9 @@ fs.mkdirSync(output, {recursive:true});
       assert.equal(coco.dataset,'coco-hand');assert.equal(coco.total,cocoCount);
       assert.equal(await page.locator('.collection-item').count(),0);
       await page.locator('#dataset').selectOption('pad-audit');
-      await page.locator('.collection-image img').first().waitFor();
-      assert.equal(await page.locator('.collection-image img').count(),5);
+      if (fresh) await page.waitForFunction(()=>document.querySelector('#collection-status').textContent.startsWith('Nothing runs'));
+      else await page.locator('.collection-image img').first().waitFor();
+      assert.equal(await page.locator('.collection-image img').count(),fresh ? 0 : 5);
 
       await page.locator('#dataset').selectOption('showcase');
       await page.waitForFunction(()=>document.querySelector('#collection-title').textContent.includes('Showcase'));

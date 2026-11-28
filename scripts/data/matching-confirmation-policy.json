@@ -1,0 +1,49 @@
+{
+  "engine": "SourceAFIS 3.18.1",
+  "threshold": 40.0,
+  "finger": 2,
+  "subjects": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65
+  ],
+  "enrolled_subjects": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+  ],
+  "unknown_subjects": [
+    61,
+    62,
+    63,
+    64,
+    65
+  ],
+  "gallery_capture": 1,
+  "probe_captures": [
+    2,
+    3,
+    4
+  ],
+  "calibration_sha256": "a75be81e38a6c1156d9db526f8f44679f5ac9d4f09e8f4b813dca7a60a40d6ae",
+  "reason": "Subjects 51-65 were outside the prior 1-50 contactless quality and 90-149 optical matching cohorts. Selection, threshold, gallery size and degradation levels are fixed before evaluating these pixels."
+}

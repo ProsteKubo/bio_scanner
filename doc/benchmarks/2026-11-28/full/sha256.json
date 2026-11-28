@@ -1,0 +1,23 @@
+{
+  "run.json": "b1e1f00c7c7e16351ef8db7134314826ffc74f9df2ecf27e867329dec305c50f",
+  "benchmarks.md": "77af314e51c856b12f167c2f623f9756ac7a4c86b88641b663a3b35f04050cf0",
+  "matching-protocol.json": "7577dc6ed5c6a07ee39dc9b505f6fe6fddc8ab738bd4994d81dab073cf754344",
+  "matching-calibration.json": "a75be81e38a6c1156d9db526f8f44679f5ac9d4f09e8f4b813dca7a60a40d6ae",
+  "matching-trials.json": "b69ee4041fc9f41798ed2f16899af6c07501adad84c1cfae19ac54ed363a604c",
+  "confirmation-trials.json": "e9b8ccb5985616d4f6b82dcf90f70b95657fb2261cd6adcc81d290ffc9b24c30",
+  "11k-hands-full.json": "ecb20ea4de68f11cddd48374c3b47b3655d581f83cd586e39b9a3fcfac95cd3a",
+  "benchmark.json": "958d7883e6e40bf5d26013760a701c819d8013b0767d43454f72536c96cd7f65",
+  "alignment-benchmark.json": "b020cbad7d743e52c7ddd19e3ec0c5aa0d748abd6ba0e99c55de86bdb32eb650",
+  "fingertip-benchmark.json": "01c6198d23141e64eca461ebfd2d732c233f5f518769ddb53d96aca3c91d27ad",
+  "nfiq2-audit.json": "f007818e3ffd815531908da60f40e2bfa803b5b30cea5c1f40c7bf9d06e4f82d",
+  "enhancement-audit.json": "d8d25de4d57fa181cf233524af53895b777cfc713e329419d4cdd6d05d98e82a",
+  "contrast-development.json": "4da5268ecd7664a52a516ec3b8953025f45b7c3709ae91982837319d0a2b3e4f",
+  "contrast-holdout.json": "ae028b881693b1b40bac7ea7ac5be86d3d25b59ba04ee50c6eebd931161f3120",
+  "contrast-holdout-all.json": "53041a53ce315264dea91b4ecaf9fbee9bcf4e99be70b36f097ac411a6cbff75",
+  "contrast-scale-check.json": "15e3f7d62983ddaa04a843af56f86dd0246ca93253667d5832cb43d3015954e7",
+  "lighting-audit.json": "b7fff3783c36e14e234858810bffbdf229264713cb329545678879a88528576e",
+  "light-direction-audit.json": "864a72feeec3aba39903c5038aa9679a1a1139f4055210dd5dc7de94b45aeae3",
+  "hagrid-v2-audit.json": "988295d85789d834a3943365379e3515b28e6e0e893350ecf74a899cedafb837",
+  "matching.json": "a3e9cc84d85103e8aa282f2f74fe0d33719b79979f0b68cf3ede5022055822be",
+  "matching-confirmation.json": "47fcf37314a83fa0c47464916054f32ba7625e47068b09bf978785ac52e96b0d"
+}

@@ -1,0 +1,2089 @@
+{
+  "version": 1,
+  "seed": 41,
+  "finger": 2,
+  "adapter_development_subjects": [
+    90,
+    91
+  ],
+  "source_manifest_sha256": "81c6f535814000ddeecb1f672aeef0fb0ea307b78ac534de246d63a920155c79",
+  "engine": "SourceAFIS 3.18.1",
+  "minimum_threshold": 40.0,
+  "splits": {
+    "development": {
+      "subjects": [
+        90,
+        91,
+        133,
+        105,
+        104,
+        139,
+        100,
+        137,
+        125,
+        132,
+        117,
+        147,
+        121,
+        129,
+        114,
+        141,
+        111,
+        97,
+        148,
+        142,
+        126,
+        143,
+        140,
+        96,
+        135,
+        103,
+        122,
+        124,
+        98,
+        115
+      ],
+      "enrolled_subjects": [
+        90,
+        91,
+        133,
+        105,
+        104,
+        139,
+        100,
+        137,
+        125,
+        132,
+        117,
+        147,
+        121,
+        129,
+        114,
+        141,
+        111,
+        97,
+        148,
+        142
+      ],
+      "unknown_subjects": [
+        126,
+        143,
+        140,
+        96,
+        135,
+        103,
+        122,
+        124,
+        98,
+        115
+      ],
+      "rows": [
+        {
+          "id": "optical-90_2_1",
+          "subject": 90,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/90_2_1.bmp",
+          "sha256": "3abb182f6aabeaa8239f10de1eb1e8df6e452f3e8f6c5e29985b6e80aaca26dd"
+        },
+        {
+          "id": "optical-90_2_2",
+          "subject": 90,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/90_2_2.bmp",
+          "sha256": "38c09b66e7b065781ed36241f5f11d7d78a1a0d6a0d23a61bc69bccd068f79eb"
+        },
+        {
+          "id": "optical-90_2_3",
+          "subject": 90,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/90_2_3.bmp",
+          "sha256": "397552d5cba202abdfe9b9ad0d3f0dcdb912a94531b29fe78da620dad9a1a6bd"
+        },
+        {
+          "id": "optical-90_2_4",
+          "subject": 90,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/90_2_4.bmp",
+          "sha256": "bdff8ffed18280c0fef133f128e8166c489bbb92e67c918a7caa37dd0ba8b8bb"
+        },
+        {
+          "id": "optical-91_2_1",
+          "subject": 91,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/91_2_1.bmp",
+          "sha256": "333743e2cb64eed3a1a35f6c556bce382cfb1d5e7e362e78d46344476cd71064"
+        },
+        {
+          "id": "optical-91_2_2",
+          "subject": 91,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/91_2_2.bmp",
+          "sha256": "1dd21a1e733e1a119c2276a398bdc175fd8352223ca7ae9c8ebb3470a194da88"
+        },
+        {
+          "id": "optical-91_2_3",
+          "subject": 91,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/91_2_3.bmp",
+          "sha256": "ba9e050cd85c9d8d5b80ed3b6ac66e0acab2521f72eea3bb28f768602f0c1d2e"
+        },
+        {
+          "id": "optical-91_2_4",
+          "subject": 91,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/91_2_4.bmp",
+          "sha256": "615b87c5715fcf55a1245d7b38ab78937fe526a9cb2bcf04f12b71ef52a22009"
+        },
+        {
+          "id": "optical-133_2_1",
+          "subject": 133,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/133_2_1.bmp",
+          "sha256": "40229ac10b68e8586a57dcc431fe965a64c935e1883d079f2b988241b64fb0c9"
+        },
+        {
+          "id": "optical-133_2_2",
+          "subject": 133,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/133_2_2.bmp",
+          "sha256": "79aff78d725d784ab55270efa82780f8a043478405179eb23da755b0668e12b2"
+        },
+        {
+          "id": "optical-133_2_3",
+          "subject": 133,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/133_2_3.bmp",
+          "sha256": "3a6259ab8bec831e86f6e9a3cafd9784978b8f542530e3fd8bcf436414298217"
+        },
+        {
+          "id": "optical-133_2_4",
+          "subject": 133,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/133_2_4.bmp",
+          "sha256": "b4022d44cb283e6a467fc140fe5f9a06898e2f9aa1f6a9f5cec080fa701245db"
+        },
+        {
+          "id": "optical-105_2_1",
+          "subject": 105,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/105_2_1.bmp",
+          "sha256": "131c6fbb3ed41d1823f9177229a4ad44f56855559fbbd9b28cee7d910afdcfba"
+        },
+        {
+          "id": "optical-105_2_2",
+          "subject": 105,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/105_2_2.bmp",
+          "sha256": "b9607ce43d47ff816eaf4595a566e8710d5129d6ed435a91074efdb5f5f3c33f"
+        },
+        {
+          "id": "optical-105_2_3",
+          "subject": 105,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/105_2_3.bmp",
+          "sha256": "13536be4b334ef9c8fff3b0c222b681ebe93735d9d9c666766450954a719fbc2"
+        },
+        {
+          "id": "optical-105_2_4",
+          "subject": 105,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/105_2_4.bmp",
+          "sha256": "8993c24361a8130d26ce23636b0e20172ba843ef2a2d6825a432c5a79a7a3863"
+        },
+        {
+          "id": "optical-104_2_1",
+          "subject": 104,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/104_2_1.bmp",
+          "sha256": "132463af2b620f9450bac9a5c4b8d87ab6279512c1ffc39f2df38c809e035b29"
+        },
+        {
+          "id": "optical-104_2_2",
+          "subject": 104,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/104_2_2.bmp",
+          "sha256": "fb2f84b7376659e93ad053732cfa061cb105ecbcaa92e5b8e0481bdbc3d266c0"
+        },
+        {
+          "id": "optical-104_2_3",
+          "subject": 104,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/104_2_3.bmp",
+          "sha256": "f1b5edf2929717ff10ed2c1b29eca6bd3d6de888559d58dcf485ec6db07d544f"
+        },
+        {
+          "id": "optical-104_2_4",
+          "subject": 104,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/104_2_4.bmp",
+          "sha256": "96da48d446eba94778062af61956df0445022349143411294512537613584b0c"
+        },
+        {
+          "id": "optical-139_2_1",
+          "subject": 139,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/139_2_1.bmp",
+          "sha256": "58cd848311045db4ae7ead372fabad59002f4456e1555e027278c49eb472e35e"
+        },
+        {
+          "id": "optical-139_2_2",
+          "subject": 139,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/139_2_2.bmp",
+          "sha256": "7a35454558f8576ac3b1cd9cbacff06a32b247341630c2d8e91daf566ab697a5"
+        },
+        {
+          "id": "optical-139_2_3",
+          "subject": 139,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/139_2_3.bmp",
+          "sha256": "3f1a35a1ac2885cadecd43467660903f228882d9a33b051da8a42afb4011022a"
+        },
+        {
+          "id": "optical-139_2_4",
+          "subject": 139,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/139_2_4.bmp",
+          "sha256": "5f50e5d10cd4c5eb5457d256e8ab6e15b4029e1049ae5b03f14427e96e4b4ed7"
+        },
+        {
+          "id": "optical-100_2_1",
+          "subject": 100,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/100_2_1.bmp",
+          "sha256": "49efe45a1d74c703663fece0144842a7773212f773866644a9730d7e6ed8f20d"
+        },
+        {
+          "id": "optical-100_2_2",
+          "subject": 100,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/100_2_2.bmp",
+          "sha256": "17bf564f31906fa533b37bfed1e54f6390c65535b10e083e69ede26e0f22899d"
+        },
+        {
+          "id": "optical-100_2_3",
+          "subject": 100,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/100_2_3.bmp",
+          "sha256": "557ebc25ceb2900149d7e762ea78132fa100d97ef3445617c0cfc55ecdc41e6e"
+        },
+        {
+          "id": "optical-100_2_4",
+          "subject": 100,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/100_2_4.bmp",
+          "sha256": "9088fe4d8f313d7add764a26c96501dd4e9a6cc1e1d83e98fb019b7410418162"
+        },
+        {
+          "id": "optical-137_2_1",
+          "subject": 137,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/137_2_1.bmp",
+          "sha256": "9486444d7e93e6409f94e5ed72695d7b134669ee05f1b010dc7a5cce9a272cb6"
+        },
+        {
+          "id": "optical-137_2_2",
+          "subject": 137,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/137_2_2.bmp",
+          "sha256": "941824b0a99e1265ddd9245ca5e2dc6a79cea507f116d916d81333218ec1c2d1"
+        },
+        {
+          "id": "optical-137_2_3",
+          "subject": 137,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/137_2_3.bmp",
+          "sha256": "9c817c7144dacd26c2aad301b36666a6925201b8dc33f7c21161044997c21099"
+        },
+        {
+          "id": "optical-137_2_4",
+          "subject": 137,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/137_2_4.bmp",
+          "sha256": "8db0e34a55f323fab7f0e5c1b6e20a3a8d1325f00890545d7efd9845c4c362ed"
+        },
+        {
+          "id": "optical-125_2_1",
+          "subject": 125,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/125_2_1.bmp",
+          "sha256": "c3ab97f09147635bd61a45199108d75866c8a939bccd36ac2d7f084531b3dd3b"
+        },
+        {
+          "id": "optical-125_2_2",
+          "subject": 125,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/125_2_2.bmp",
+          "sha256": "243056a483ffff5a28273d11c7e6a00d7cb7ca4b4acf55bcfbb5792556f77125"
+        },
+        {
+          "id": "optical-125_2_3",
+          "subject": 125,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/125_2_3.bmp",
+          "sha256": "94e4d8f705b6106a64c8c769495530824d157f04e78e07a9da9870997d3a64dd"
+        },
+        {
+          "id": "optical-125_2_4",
+          "subject": 125,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/125_2_4.bmp",
+          "sha256": "02e08af7ac405b8e0ddda4d715a44e75fec95047cbed0cae5e6afa0f778435b1"
+        },
+        {
+          "id": "optical-132_2_1",
+          "subject": 132,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/132_2_1.bmp",
+          "sha256": "a6bf3cfb221683f40d36bdad51f3dc9bc3c61e01f0be21992dda07b33ec032b9"
+        },
+        {
+          "id": "optical-132_2_2",
+          "subject": 132,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/132_2_2.bmp",
+          "sha256": "9d191c43af67daf97864437c0f56e2483cbfc3ecee5438ad969357da7de096e2"
+        },
+        {
+          "id": "optical-132_2_3",
+          "subject": 132,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/132_2_3.bmp",
+          "sha256": "eec555f19419538247d21b59c1aa4ac32d4e6c4ff21af82db24d973ea999f3fd"
+        },
+        {
+          "id": "optical-132_2_4",
+          "subject": 132,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/132_2_4.bmp",
+          "sha256": "58c7217cd44289cf1fcf8d754fe2c192deb18d2ebce2940e07fae62a763d989c"
+        },
+        {
+          "id": "optical-117_2_1",
+          "subject": 117,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/117_2_1.bmp",
+          "sha256": "3f979fe89bc22b904db41ca15099b160196ba95dbf11a97c0f12e24c228cb630"
+        },
+        {
+          "id": "optical-117_2_2",
+          "subject": 117,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/117_2_2.bmp",
+          "sha256": "62541252ad0f5d8f6ba89206cf35bbfe164a2c11a42b8cb3841161af6d189ea2"
+        },
+        {
+          "id": "optical-117_2_3",
+          "subject": 117,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/117_2_3.bmp",
+          "sha256": "2befa0b7dc4c011add3819c92fe6f9b97766a5ab99a00436eabe173e0a756022"
+        },
+        {
+          "id": "optical-117_2_4",
+          "subject": 117,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/117_2_4.bmp",
+          "sha256": "ffa5cd1937d9f8f5bfd896116e5889680125a214d5b77dedaa882e0e10460c23"
+        },
+        {
+          "id": "optical-147_2_1",
+          "subject": 147,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/147_2_1.bmp",
+          "sha256": "22e99b2a4ce4903d57c4a06d5706fb8efe8288171f4599ac2f18780b39be5c5a"
+        },
+        {
+          "id": "optical-147_2_2",
+          "subject": 147,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/147_2_2.bmp",
+          "sha256": "9c76d81143abf62e6814307b9767186570245fefa3774c1a61804db7e5f90b6a"
+        },
+        {
+          "id": "optical-147_2_3",
+          "subject": 147,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/147_2_3.bmp",
+          "sha256": "60040801ce70c5bb5e7d781b25afda5914ce5c7fecde50ac770547436fe97557"
+        },
+        {
+          "id": "optical-147_2_4",
+          "subject": 147,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/147_2_4.bmp",
+          "sha256": "d8af3060fc5c399e3a4c1a4ef6f8edf1729597eee4a916eb7df08d6adebfe988"
+        },
+        {
+          "id": "optical-121_2_1",
+          "subject": 121,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/121_2_1.bmp",
+          "sha256": "f3959acd7f29cf625077ace3f72b08da2bd1b474f5fab148c98fb6904038fc1f"
+        },
+        {
+          "id": "optical-121_2_2",
+          "subject": 121,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/121_2_2.bmp",
+          "sha256": "988a172855a3f39bedfa7b5d149b08f2540d24980f76c47dfb75482ecdd907d5"
+        },
+        {
+          "id": "optical-121_2_3",
+          "subject": 121,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/121_2_3.bmp",
+          "sha256": "90fc59fed0fcfe1d508973f1a31f52a3b60d173e890b8ff2bc548355da079653"
+        },
+        {
+          "id": "optical-121_2_4",
+          "subject": 121,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/121_2_4.bmp",
+          "sha256": "49333b3f76d56c9240d3fcf34be192482d7f311eed08fb32ad735b6b2fb8e20b"
+        },
+        {
+          "id": "optical-129_2_1",
+          "subject": 129,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/129_2_1.bmp",
+          "sha256": "f813f0c448f421aaf1428cdbc05700b8a8d8edd0935713513fc9a97031d7204b"
+        },
+        {
+          "id": "optical-129_2_2",
+          "subject": 129,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/129_2_2.bmp",
+          "sha256": "8f74075bfedc88dab44897eb1b01f68d8139c4cd564f600f7337455e2ff7ac11"
+        },
+        {
+          "id": "optical-129_2_3",
+          "subject": 129,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/129_2_3.bmp",
+          "sha256": "7d99e02e6794597010d3419e445b22c7017acfeca02f63d8da4c45e3627dbd4d"
+        },
+        {
+          "id": "optical-129_2_4",
+          "subject": 129,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/129_2_4.bmp",
+          "sha256": "68ca99087782406d603fa3423fba52e58584174679e02fe65fd92f8e30689738"
+        },
+        {
+          "id": "optical-114_2_1",
+          "subject": 114,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/114_2_1.bmp",
+          "sha256": "1fbd50acc967ea65f7ef8f6384f7b6a765fd926f1e7ec511b97abe7a4c6c3244"
+        },
+        {
+          "id": "optical-114_2_2",
+          "subject": 114,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/114_2_2.bmp",
+          "sha256": "541f6f7a784088632d542e898a9054d0a1a81a0c93d4df9be707ef409d3fb3ba"
+        },
+        {
+          "id": "optical-114_2_3",
+          "subject": 114,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/114_2_3.bmp",
+          "sha256": "f0b91adf21d941788fc23d211a2036133a544ef0d87e988798e664f5119ba0bd"
+        },
+        {
+          "id": "optical-114_2_4",
+          "subject": 114,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/114_2_4.bmp",
+          "sha256": "1e0c991b81d1e63d8e9f9dc5bc97ae05eef20e8c61bce465c0d668345189aaab"
+        },
+        {
+          "id": "optical-141_2_1",
+          "subject": 141,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/141_2_1.bmp",
+          "sha256": "02bb0722c268aca6c1ec22579d53d069c3fb9c48f08952ea8de0828047c3888e"
+        },
+        {
+          "id": "optical-141_2_2",
+          "subject": 141,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/141_2_2.bmp",
+          "sha256": "c60bd694f47708768155720f50e3d268114eabe3421f7fec1de8525bc0d8ba18"
+        },
+        {
+          "id": "optical-141_2_3",
+          "subject": 141,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/141_2_3.bmp",
+          "sha256": "205bbc3a130a9276ec42c6d4a071b87323916c828e02f708cd368efecb72017f"
+        },
+        {
+          "id": "optical-141_2_4",
+          "subject": 141,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/141_2_4.bmp",
+          "sha256": "dc1ea5653768723aeb81ea12965d7bea2998be07e6dbcdc6230f05c906d51776"
+        },
+        {
+          "id": "optical-111_2_1",
+          "subject": 111,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/111_2_1.bmp",
+          "sha256": "3e5d3a0fa0f84637837058a0733ebce8150d39fd85e3fcc76aa33c8eec35b024"
+        },
+        {
+          "id": "optical-111_2_2",
+          "subject": 111,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/111_2_2.bmp",
+          "sha256": "a07df46b9a2fa58986f949313f55f589835b6a622ff928575a09d4911288e3f1"
+        },
+        {
+          "id": "optical-111_2_3",
+          "subject": 111,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/111_2_3.bmp",
+          "sha256": "bde5584adc4c3ed5da905e73647f24467ce17b8da649654c114d0d4097435bfa"
+        },
+        {
+          "id": "optical-111_2_4",
+          "subject": 111,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/111_2_4.bmp",
+          "sha256": "38467547710e5fddf6cd0c04be4fde220e5767ef263e8f08de798328e77b692d"
+        },
+        {
+          "id": "optical-97_2_1",
+          "subject": 97,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/97_2_1.bmp",
+          "sha256": "ebfbd12a3b70ad882b8c1039c1b5918cd313781a800e858d7b80e87cc953f679"
+        },
+        {
+          "id": "optical-97_2_2",
+          "subject": 97,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/97_2_2.bmp",
+          "sha256": "a3d9efb6c9c5cfcb0a785091226d81ced4be5b5dbd74eedb252fccceffb39d61"
+        },
+        {
+          "id": "optical-97_2_3",
+          "subject": 97,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/97_2_3.bmp",
+          "sha256": "8df04416ce7b82a44d9a91f232940160fe56f1ba0a49daedee41ca69f073f007"
+        },
+        {
+          "id": "optical-97_2_4",
+          "subject": 97,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/97_2_4.bmp",
+          "sha256": "90f0377d8c9b75a98b85e64d29f2bf6a6910663364433b793ffde9768c942413"
+        },
+        {
+          "id": "optical-148_2_1",
+          "subject": 148,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/148_2_1.bmp",
+          "sha256": "e5e0bd0539763ac2aad6ec8fea398e867ce950d3c975a1e12926244891b876f6"
+        },
+        {
+          "id": "optical-148_2_2",
+          "subject": 148,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/148_2_2.bmp",
+          "sha256": "db64b8601a86ee321148e5eeb12d740bc66b189a63b782c0998425f3f102a5f7"
+        },
+        {
+          "id": "optical-148_2_3",
+          "subject": 148,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/148_2_3.bmp",
+          "sha256": "df58084770f746d083e6ac500bb46c7b273d214ec04265ec5eedb4310375c351"
+        },
+        {
+          "id": "optical-148_2_4",
+          "subject": 148,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/148_2_4.bmp",
+          "sha256": "0a19c8134d2f56e94344b3c8bd1f008fbdc5352e4062ef4891ebee444db502e3"
+        },
+        {
+          "id": "optical-142_2_1",
+          "subject": 142,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/142_2_1.bmp",
+          "sha256": "0bee40816c444bcf6495c154d7c37cca68383a9e3dc0aaccfcf222cbf2e6f750"
+        },
+        {
+          "id": "optical-142_2_2",
+          "subject": 142,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/142_2_2.bmp",
+          "sha256": "e4a11e33674e157283a9833ff383809479f826852896516211615cba27ed64fb"
+        },
+        {
+          "id": "optical-142_2_3",
+          "subject": 142,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/142_2_3.bmp",
+          "sha256": "75a50ac0e0657db4527f77367d0744bfdda8ee30aa488874fc2726760d95b602"
+        },
+        {
+          "id": "optical-142_2_4",
+          "subject": 142,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/142_2_4.bmp",
+          "sha256": "a905ea9e919709d4005ded1ca387e0dc2936d935cface60d26dc8b461e8eee94"
+        },
+        {
+          "id": "optical-126_2_1",
+          "subject": 126,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/126_2_1.bmp",
+          "sha256": "b8b34f8ddb0a5caf8623894924f4a4c24f3e89f3e2727bf3d55af4edfa43c7b8"
+        },
+        {
+          "id": "optical-126_2_2",
+          "subject": 126,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/126_2_2.bmp",
+          "sha256": "8ffbf057e981c6840aee240b883713b8dbc6574f12cf0bd484348d710474ac53"
+        },
+        {
+          "id": "optical-126_2_3",
+          "subject": 126,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/126_2_3.bmp",
+          "sha256": "352b8cb44a63cb723ec40c48b06fc49f6fd1d305844f86243a86dd661b1c6cfc"
+        },
+        {
+          "id": "optical-126_2_4",
+          "subject": 126,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/126_2_4.bmp",
+          "sha256": "d4ebd7555d320448a35da92e9c9dfcb791f4623a0596d9e3fc1ce7d98d8b1469"
+        },
+        {
+          "id": "optical-143_2_1",
+          "subject": 143,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/143_2_1.bmp",
+          "sha256": "25a3842ac2c8008656d3accac2ffd2088690fb3b5ad6a32355e522669c9c26ed"
+        },
+        {
+          "id": "optical-143_2_2",
+          "subject": 143,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/143_2_2.bmp",
+          "sha256": "b9ce88a934a392905ad0475235d40459b24014be9796369392ce6729faf05097"
+        },
+        {
+          "id": "optical-143_2_3",
+          "subject": 143,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/143_2_3.bmp",
+          "sha256": "2c9cfb0015185da607947ab8cf3f6f05407c7b8577d42170c881034a08fd265d"
+        },
+        {
+          "id": "optical-143_2_4",
+          "subject": 143,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/143_2_4.bmp",
+          "sha256": "00ee6c142301159a7cbf98502bee7c5e289bf4183b0909b083a5f229f0f9c1ad"
+        },
+        {
+          "id": "optical-140_2_1",
+          "subject": 140,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/140_2_1.bmp",
+          "sha256": "487a41633741ff748d4bf210e71c1fa628822ee7a53e6d8881a8fcbed1a76eb5"
+        },
+        {
+          "id": "optical-140_2_2",
+          "subject": 140,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/140_2_2.bmp",
+          "sha256": "3af84255477016d99afd90402ae3325111ddb209f6241e522b7fdfc01c2e7552"
+        },
+        {
+          "id": "optical-140_2_3",
+          "subject": 140,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/140_2_3.bmp",
+          "sha256": "1613ef599302c7210f5c5f2660890c6f157da54a0c745d618065bdfe9a5d3b41"
+        },
+        {
+          "id": "optical-140_2_4",
+          "subject": 140,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/140_2_4.bmp",
+          "sha256": "c489c929d1cf84ff6129691d50586099d6fccd23a8a2c841e5317a87e7ffc902"
+        },
+        {
+          "id": "optical-96_2_1",
+          "subject": 96,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/96_2_1.bmp",
+          "sha256": "dbef231a724734a57640a2880a90557e3c93fa07e98cd00735eca52c8d26d07c"
+        },
+        {
+          "id": "optical-96_2_2",
+          "subject": 96,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/96_2_2.bmp",
+          "sha256": "d485b6e8b426be5cbc336a56ea36d1675e955e8a54949db3a017c378051afa8f"
+        },
+        {
+          "id": "optical-96_2_3",
+          "subject": 96,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/96_2_3.bmp",
+          "sha256": "c057f511f5c008e7ced240a8b78e655449b3d4120014b81aa76c2dd4160165fd"
+        },
+        {
+          "id": "optical-96_2_4",
+          "subject": 96,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/96_2_4.bmp",
+          "sha256": "e73d8b902bb64e6409fafcefef7db03a3335b0cf344767766a54670d1f20784b"
+        },
+        {
+          "id": "optical-135_2_1",
+          "subject": 135,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/135_2_1.bmp",
+          "sha256": "d924df4d470dcfc4d1fec855c0bd12f715a352e9874d4db4cae83335cd9888e0"
+        },
+        {
+          "id": "optical-135_2_2",
+          "subject": 135,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/135_2_2.bmp",
+          "sha256": "b94852c85b4d9d5b3e1bb91cb797642e7692a6cc3d90db9622d8521687461c7d"
+        },
+        {
+          "id": "optical-135_2_3",
+          "subject": 135,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/135_2_3.bmp",
+          "sha256": "9308222ebe98682bfd0ee2aaa9a54d15daa8f472bac558777caafd9fed8ebb7f"
+        },
+        {
+          "id": "optical-135_2_4",
+          "subject": 135,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/135_2_4.bmp",
+          "sha256": "3b8951e2dc3f547c25dc735064f2434dd6cde6b8bb26ba3b75748fda7dcaaba2"
+        },
+        {
+          "id": "optical-103_2_1",
+          "subject": 103,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/103_2_1.bmp",
+          "sha256": "ca6ccf93dbda69865d7dac217ac58b3c404898f572873a6620581b36ce2f0066"
+        },
+        {
+          "id": "optical-103_2_2",
+          "subject": 103,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/103_2_2.bmp",
+          "sha256": "817f5d990f84e3144c13d04672249488aee0f45b96c5cf9b2978d0d4a40b3614"
+        },
+        {
+          "id": "optical-103_2_3",
+          "subject": 103,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/103_2_3.bmp",
+          "sha256": "6ef225f40061389d5dc0ff7c3391050c4fd3c3bb6b4e53489944aad0dd3f3457"
+        },
+        {
+          "id": "optical-103_2_4",
+          "subject": 103,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/103_2_4.bmp",
+          "sha256": "051c85e3337dfb507af5652c13bce4db4e8bac065f9f772d63af9ce5b6dda2ed"
+        },
+        {
+          "id": "optical-122_2_1",
+          "subject": 122,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/122_2_1.bmp",
+          "sha256": "eb4bc413acfd4bdfad03bc2174197eb02daf120831ff2663cf80948383b5ad95"
+        },
+        {
+          "id": "optical-122_2_2",
+          "subject": 122,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/122_2_2.bmp",
+          "sha256": "43f1fc586d1d56fe0197563e7a2b8ba9ae42e3baa4778ecf0f1225f055b8baed"
+        },
+        {
+          "id": "optical-122_2_3",
+          "subject": 122,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/122_2_3.bmp",
+          "sha256": "ba8b259fdaed159dacac4ec62c26e6bb0576b9eb2ea3a9dfa149cda48164e3ef"
+        },
+        {
+          "id": "optical-122_2_4",
+          "subject": 122,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/122_2_4.bmp",
+          "sha256": "696af8a972868450d3afccc61c57d2da2d2253fd4c501d75de14ae40903860f0"
+        },
+        {
+          "id": "optical-124_2_1",
+          "subject": 124,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/124_2_1.bmp",
+          "sha256": "be34a07fe42b2b14aa92254fde325546c1e677f80cc5d0dff1c089176cc42b02"
+        },
+        {
+          "id": "optical-124_2_2",
+          "subject": 124,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/124_2_2.bmp",
+          "sha256": "31d978d4094b5cbcddefea4ec1ffbb92f4c0a7874d9fd3117161a783974e0517"
+        },
+        {
+          "id": "optical-124_2_3",
+          "subject": 124,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/124_2_3.bmp",
+          "sha256": "4165787eeee0e07cfdfbe93b0612d84501925bef6f9c202c64521acaf9071658"
+        },
+        {
+          "id": "optical-124_2_4",
+          "subject": 124,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/124_2_4.bmp",
+          "sha256": "4fbaf4d5c79f6311954d28752c3fde72bee3aa45e4e31552d189b5256a03040b"
+        },
+        {
+          "id": "optical-98_2_1",
+          "subject": 98,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/98_2_1.bmp",
+          "sha256": "cd83d3032f8d3398f7741743064e3b11707d4d1218007b0c6f845b1161adfd0a"
+        },
+        {
+          "id": "optical-98_2_2",
+          "subject": 98,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/98_2_2.bmp",
+          "sha256": "1b2c85debe78e757512ce351fe78cb53c1817ac0b6eba6a02b134e99e3140872"
+        },
+        {
+          "id": "optical-98_2_3",
+          "subject": 98,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/98_2_3.bmp",
+          "sha256": "6a52c66279f9a63b23a6ab72d7c726651951b22bf2a42aa7ced885ff2f628a7d"
+        },
+        {
+          "id": "optical-98_2_4",
+          "subject": 98,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/98_2_4.bmp",
+          "sha256": "4356012c028cce45cad4ef1447010eb8239eb4e4a4824ed80dfb3543afddf945"
+        },
+        {
+          "id": "optical-115_2_1",
+          "subject": 115,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/115_2_1.bmp",
+          "sha256": "d75c661c09ff5c24ec182037ec9b62652c636fd38eac988f03a11f76d576138f"
+        },
+        {
+          "id": "optical-115_2_2",
+          "subject": 115,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/115_2_2.bmp",
+          "sha256": "382219dd63f9310afe2d543ac528c36b4aa44afbdb1de6ebc28defad1a9dfb32"
+        },
+        {
+          "id": "optical-115_2_3",
+          "subject": 115,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/115_2_3.bmp",
+          "sha256": "7fc1908aa863c83cf0850f6fc69b8df88756245ad7b81fb55fed9ebf312060fa"
+        },
+        {
+          "id": "optical-115_2_4",
+          "subject": 115,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/115_2_4.bmp",
+          "sha256": "0221a9a413c0e1a08cb93ce839d6ee3a4b8f64fd53b14caa37af50d1de6802ac"
+        }
+      ],
+      "duplicate_captures_excluded": []
+    },
+    "validation": {
+      "subjects": [
+        118,
+        130,
+        123,
+        119,
+        94,
+        99,
+        95,
+        108,
+        146,
+        112,
+        131,
+        101,
+        120,
+        93,
+        134
+      ],
+      "enrolled_subjects": [
+        118,
+        130,
+        123,
+        119,
+        94,
+        99,
+        95,
+        108,
+        146,
+        112
+      ],
+      "unknown_subjects": [
+        131,
+        101,
+        120,
+        93,
+        134
+      ],
+      "rows": [
+        {
+          "id": "optical-118_2_1",
+          "subject": 118,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/118_2_1.bmp",
+          "sha256": "bf0e7b319a52bf7634296b5b3975ea654f60cdb465147a4aefa617e3b57b0fda"
+        },
+        {
+          "id": "optical-118_2_2",
+          "subject": 118,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/118_2_2.bmp",
+          "sha256": "964f51c4ce495bebf557d034391ccf3e6ebb53ad54e5bb6ac82fe923a7a6013a"
+        },
+        {
+          "id": "optical-118_2_3",
+          "subject": 118,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/118_2_3.bmp",
+          "sha256": "1d149254f64705260e1f59b7b671a3c877707105627ac86640b3d5fc78e40e11"
+        },
+        {
+          "id": "optical-118_2_4",
+          "subject": 118,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/118_2_4.bmp",
+          "sha256": "4106900a34b2b216f6525f17aaf49ed52116ea0e404e73b1fb6fb2cf13b06e39"
+        },
+        {
+          "id": "optical-130_2_1",
+          "subject": 130,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/130_2_1.bmp",
+          "sha256": "190322d48947678d4d8e0fd31d7aa4527fba78c6a78a91fd74c19321443fdf57"
+        },
+        {
+          "id": "optical-130_2_2",
+          "subject": 130,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/130_2_2.bmp",
+          "sha256": "922fe68c945f80fb253008acf26a0c2bda4f397b9e2777660632ab1af73cec5e"
+        },
+        {
+          "id": "optical-130_2_3",
+          "subject": 130,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/130_2_3.bmp",
+          "sha256": "9ad173b7feada5f6cd0a42766e2ffd71ab624301b5b39cf89ff21c9bead5d64d"
+        },
+        {
+          "id": "optical-130_2_4",
+          "subject": 130,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/130_2_4.bmp",
+          "sha256": "bafb88900cc6e2eb647a063984f06da182233e4e76d03bb38d1b3ed2c19d0c11"
+        },
+        {
+          "id": "optical-123_2_1",
+          "subject": 123,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/123_2_1.bmp",
+          "sha256": "6d46870481f51f028d83fc491d746b81cc3c2cc843e0ac31303fa9989f6ebb9a"
+        },
+        {
+          "id": "optical-123_2_2",
+          "subject": 123,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/123_2_2.bmp",
+          "sha256": "6dac296f33b530344ea095c1df5806beae676d3a2bbcc5c326f534b79b7c8067"
+        },
+        {
+          "id": "optical-123_2_3",
+          "subject": 123,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/123_2_3.bmp",
+          "sha256": "cdff70cfbf8a0760ca3e21f2a8fa9fcd36a961a3b199cb165fb56e9a0c3d532f"
+        },
+        {
+          "id": "optical-123_2_4",
+          "subject": 123,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/123_2_4.bmp",
+          "sha256": "62c63752c5cf06a62c45e33fc310014ba02a7421a2cd2b43b706a210b8d3a0f5"
+        },
+        {
+          "id": "optical-119_2_1",
+          "subject": 119,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/119_2_1.bmp",
+          "sha256": "233694a2d10fb1e9411c3af98004e139a77c6d661820c0ca3f2510022cfd079d"
+        },
+        {
+          "id": "optical-119_2_2",
+          "subject": 119,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/119_2_2.bmp",
+          "sha256": "1bdefad7e8fcb41cdaeca4ad3acf28f52ce9a00d8cbeb298c732a5eb401f3ab8"
+        },
+        {
+          "id": "optical-119_2_3",
+          "subject": 119,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/119_2_3.bmp",
+          "sha256": "516c18157d985980f0b093699d134d5bee4550a065bdbc06c9f9ec92f42807f7"
+        },
+        {
+          "id": "optical-119_2_4",
+          "subject": 119,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/119_2_4.bmp",
+          "sha256": "b3b98f27d3758f6c45fe3c2961af91953c680abe15da64f08bfc612120bba1ef"
+        },
+        {
+          "id": "optical-94_2_1",
+          "subject": 94,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/94_2_1.bmp",
+          "sha256": "7a18d71b51b14785e86f86d97a230c2170a23a7090edc7031a4a05629a9f8ab0"
+        },
+        {
+          "id": "optical-94_2_2",
+          "subject": 94,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/94_2_2.bmp",
+          "sha256": "b8fabf30fffb7648a072fe4f2ef264bd19d4731ffb1e821c5d8ede7598c4404c"
+        },
+        {
+          "id": "optical-94_2_3",
+          "subject": 94,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/94_2_3.bmp",
+          "sha256": "7e9a5c2c0a951009a54335320c3d33c29dd635e7e9ea98af69815b3608c2a095"
+        },
+        {
+          "id": "optical-94_2_4",
+          "subject": 94,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/94_2_4.bmp",
+          "sha256": "b041821def149f6e69364dfe91f5876be967209c69d15bb50db8308909539d11"
+        },
+        {
+          "id": "optical-99_2_1",
+          "subject": 99,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/99_2_1.bmp",
+          "sha256": "fd5686e72dc6753618888d3eee904b2a516f323e518ed028ad835f315da72b33"
+        },
+        {
+          "id": "optical-99_2_2",
+          "subject": 99,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/99_2_2.bmp",
+          "sha256": "ffca92a2313d1527c4cd517349f2db468dfc7e8c4769ee11fded44a6e30877f5"
+        },
+        {
+          "id": "optical-99_2_3",
+          "subject": 99,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/99_2_3.bmp",
+          "sha256": "9058a50fbe24048ebd6802dbf32f51e264181db87f28419e4b65d36c085e6350"
+        },
+        {
+          "id": "optical-99_2_4",
+          "subject": 99,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/99_2_4.bmp",
+          "sha256": "9bbb9a23e8e21649137b77fc024ca100a533eae5124c3dbb0281e0f8fb3bd93d"
+        },
+        {
+          "id": "optical-95_2_1",
+          "subject": 95,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/95_2_1.bmp",
+          "sha256": "2cce49ee53ae5deecffea26348dd6efc11c602b447c2fdcaaa68c9303d649fd2"
+        },
+        {
+          "id": "optical-95_2_2",
+          "subject": 95,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/95_2_2.bmp",
+          "sha256": "68eb882726a7af22ebb6aa24729b15f3e390029e15f1bc7afc6da1108a99c8eb"
+        },
+        {
+          "id": "optical-95_2_3",
+          "subject": 95,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/95_2_3.bmp",
+          "sha256": "0e4e5f3fc98f84261815806487bdbe3650cd3be9f904cec376d13f497ba22a5e"
+        },
+        {
+          "id": "optical-95_2_4",
+          "subject": 95,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/95_2_4.bmp",
+          "sha256": "d5f32a13ba4403fd00038fbad68caa0711b6edc12d9bfb1ee889e3b1c74fb4e8"
+        },
+        {
+          "id": "optical-108_2_1",
+          "subject": 108,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/108_2_1.bmp",
+          "sha256": "8111e2e5591e7ae2f956667779e8c7e18998c020f84e93b851cf173c319f4ef9"
+        },
+        {
+          "id": "optical-108_2_2",
+          "subject": 108,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/108_2_2.bmp",
+          "sha256": "a5abd9ea20d2f23c56d9e07d9de8404bb662faeeec4d110a6e1f0a49ac2ffe1c"
+        },
+        {
+          "id": "optical-108_2_3",
+          "subject": 108,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/108_2_3.bmp",
+          "sha256": "05ba0420314dad30930a52e5e80dd7d261b9cfc8e40c4b32be78a8250eae8aa3"
+        },
+        {
+          "id": "optical-108_2_4",
+          "subject": 108,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/108_2_4.bmp",
+          "sha256": "6d9dca557769e9207006f2711b29e746b200fbe9455c1990a0e46d92fdcee253"
+        },
+        {
+          "id": "optical-146_2_1",
+          "subject": 146,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/146_2_1.bmp",
+          "sha256": "35960cc7cc134ef9d1248f5f6b7f525593c710884bfe68587834cac98425c19b"
+        },
+        {
+          "id": "optical-146_2_2",
+          "subject": 146,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/146_2_2.bmp",
+          "sha256": "39457474e81db411664233da850ae3e0873f1834e80dfcd71fa2d9b6192b0043"
+        },
+        {
+          "id": "optical-146_2_3",
+          "subject": 146,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/146_2_3.bmp",
+          "sha256": "0e83563f21f3b362eab5063b1f1d1170f360e6d55565bb5f102a698c80385376"
+        },
+        {
+          "id": "optical-146_2_4",
+          "subject": 146,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/146_2_4.bmp",
+          "sha256": "2b96367ab8bd8181a5eb0b475fe09ab419e3e81e966a95d23b1628dd9ac285b5"
+        },
+        {
+          "id": "optical-112_2_1",
+          "subject": 112,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/112_2_1.bmp",
+          "sha256": "d16bbe37c2c694d3757c1bdbf642a6c7301d3a3a8880766523aee9ef38c75ff3"
+        },
+        {
+          "id": "optical-112_2_2",
+          "subject": 112,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/112_2_2.bmp",
+          "sha256": "f9d2ad64a4de0727b2a086fe1bad7c1aad165b99b4c94b762224d96140457a4d"
+        },
+        {
+          "id": "optical-112_2_3",
+          "subject": 112,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/112_2_3.bmp",
+          "sha256": "5c54e7b7af39d8a062f6213e093dc1cb9c4e86fb67bef69c6620ab6fa0448715"
+        },
+        {
+          "id": "optical-112_2_4",
+          "subject": 112,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/112_2_4.bmp",
+          "sha256": "ce98f23697a668462cd194f5001b8eac99d17a66916200e844f2070d4db1935e"
+        },
+        {
+          "id": "optical-131_2_1",
+          "subject": 131,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/131_2_1.bmp",
+          "sha256": "35a954b7d9cd4c977ebc092959eb0916cf36ebb132da8ac60ca40fb3eed641f4"
+        },
+        {
+          "id": "optical-131_2_2",
+          "subject": 131,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/131_2_2.bmp",
+          "sha256": "f556b758d13bc961125a03d07be46fee5a96bda7f0a5adaf12b1ac4911997dd8"
+        },
+        {
+          "id": "optical-131_2_3",
+          "subject": 131,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/131_2_3.bmp",
+          "sha256": "c979d8054f54c95b0796f99973289d2f594a8f46ef7d2337fe4baa273942c7b8"
+        },
+        {
+          "id": "optical-131_2_4",
+          "subject": 131,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/131_2_4.bmp",
+          "sha256": "a77b71bbdb98ce58dbce76f5e272e7a4587455ba31a9a33cab7fcc07b94e0829"
+        },
+        {
+          "id": "optical-101_2_1",
+          "subject": 101,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/101_2_1.bmp",
+          "sha256": "2ce04a432b39678e24785ea9e959ea7b7f5b837dfa6f14361d3d76dd1e4957c2"
+        },
+        {
+          "id": "optical-101_2_2",
+          "subject": 101,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/101_2_2.bmp",
+          "sha256": "eedc7291618330680d3947e42d96eed1c81f2473d3410883b5be3a4562c6cb74"
+        },
+        {
+          "id": "optical-101_2_3",
+          "subject": 101,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/101_2_3.bmp",
+          "sha256": "17cbe76c32925e489e54f78306c64abef8949438d10e357256d92c1c3d6301a3"
+        },
+        {
+          "id": "optical-101_2_4",
+          "subject": 101,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/101_2_4.bmp",
+          "sha256": "4e94bbdd7f43196fecd93eb1bd8c9a5f1f06cc2762d09e544ada45dbfbabbd92"
+        },
+        {
+          "id": "optical-120_2_1",
+          "subject": 120,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/120_2_1.bmp",
+          "sha256": "f0d1c69cdf0d7790d6a9d72026d239b07414d9a6a50a53f15be8f494ffde08df"
+        },
+        {
+          "id": "optical-120_2_2",
+          "subject": 120,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/120_2_2.bmp",
+          "sha256": "dacefccbb36b517a9ef4a36cd978e28efdc9048f60eae264fae0df4b3778db3c"
+        },
+        {
+          "id": "optical-120_2_3",
+          "subject": 120,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/120_2_3.bmp",
+          "sha256": "86908d9a22cc8b8bc826e8a055adb30e1b0ee2e5c4b4a63f722f9d1dd1ba7598"
+        },
+        {
+          "id": "optical-120_2_4",
+          "subject": 120,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/120_2_4.bmp",
+          "sha256": "ba9d868cc6848da2c16a204937d8eef2f9c54a330ffdc38d9cfe3dad887f2d16"
+        },
+        {
+          "id": "optical-93_2_1",
+          "subject": 93,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/93_2_1.bmp",
+          "sha256": "57de4bb8b10e7d3ab8389fed2627ee1ac9e2a37e15af2ccfa9e1074b26c4cd17"
+        },
+        {
+          "id": "optical-93_2_2",
+          "subject": 93,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/93_2_2.bmp",
+          "sha256": "d8e3fa68deb7590c1f7f2ec5ee87bedf1e4018bb5314e11ed80aa64a9743011e"
+        },
+        {
+          "id": "optical-93_2_3",
+          "subject": 93,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/93_2_3.bmp",
+          "sha256": "73795da57db79f0e8c66f256286fac3097d185edb303b511d15bae28c15acf4d"
+        },
+        {
+          "id": "optical-93_2_4",
+          "subject": 93,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/93_2_4.bmp",
+          "sha256": "414db4e520e8fe8dbb321d252fa7b830a3a6cad2cca4523011ba76b3c3fe71e0"
+        },
+        {
+          "id": "optical-134_2_1",
+          "subject": 134,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/134_2_1.bmp",
+          "sha256": "ff6d95807ff423eabd2bb273680fde76bc02b2765066c705b3fa2fe98e8e0f74"
+        },
+        {
+          "id": "optical-134_2_2",
+          "subject": 134,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/134_2_2.bmp",
+          "sha256": "94aa1e8db936008b2913de2103fcf12d64bdb8b10882eb4defe61ecf271e7fd8"
+        },
+        {
+          "id": "optical-134_2_3",
+          "subject": 134,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/134_2_3.bmp",
+          "sha256": "e7bcfab09172cb982d3579c4b723a31e00a86ceed79aa2aeb659bc49d5871180"
+        },
+        {
+          "id": "optical-134_2_4",
+          "subject": 134,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/134_2_4.bmp",
+          "sha256": "dcc24c7fa33519593f01d29629bd966a46f1306f7e2bdacaaa5ebcf37abc94aa"
+        }
+      ],
+      "duplicate_captures_excluded": []
+    },
+    "test": {
+      "subjects": [
+        107,
+        92,
+        144,
+        138,
+        145,
+        109,
+        127,
+        110,
+        136,
+        128,
+        149,
+        102,
+        106,
+        113,
+        116
+      ],
+      "enrolled_subjects": [
+        107,
+        92,
+        144,
+        138,
+        145,
+        109,
+        127,
+        110,
+        136,
+        128
+      ],
+      "unknown_subjects": [
+        149,
+        102,
+        106,
+        113,
+        116
+      ],
+      "rows": [
+        {
+          "id": "optical-107_2_1",
+          "subject": 107,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/107_2_1.bmp",
+          "sha256": "794ba8d48d151988aa61cfeaaa158d5b92443956bd67cc04c769aadedda278b4"
+        },
+        {
+          "id": "optical-107_2_2",
+          "subject": 107,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/107_2_2.bmp",
+          "sha256": "f72997660506ea11390a1a923bbe53f5cbe5d00ee0399826547a940635c74c15"
+        },
+        {
+          "id": "optical-107_2_3",
+          "subject": 107,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/107_2_3.bmp",
+          "sha256": "a658631b420a760aa19f72be9f421a1b0447b6005202a08fcd175d54d44319b0"
+        },
+        {
+          "id": "optical-107_2_4",
+          "subject": 107,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/107_2_4.bmp",
+          "sha256": "b32a2befdadfaa8f250c9fed5dc5f437522cd947743791b646c94625bc7916f3"
+        },
+        {
+          "id": "optical-92_2_1",
+          "subject": 92,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/92_2_1.bmp",
+          "sha256": "cc2a2a2ac5f74b60123768917a907a492bb1a1c2ec63b18deddc2e12c246c8de"
+        },
+        {
+          "id": "optical-92_2_2",
+          "subject": 92,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/92_2_2.bmp",
+          "sha256": "3aae607c8f8f9c111713c6b42310c65ef2957c76d3dde3ef4e3379d080588a2b"
+        },
+        {
+          "id": "optical-92_2_3",
+          "subject": 92,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/92_2_3.bmp",
+          "sha256": "fcff7ca5a1e267effb7ac136cc75a261ec5ac98920804d3502bd26fe804f5d02"
+        },
+        {
+          "id": "optical-92_2_4",
+          "subject": 92,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/92_2_4.bmp",
+          "sha256": "9dcc8b2b361fcc03aace5df0a66e7ae00eb7b3896719698dbe13b8e5ba623eae"
+        },
+        {
+          "id": "optical-144_2_1",
+          "subject": 144,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/144_2_1.bmp",
+          "sha256": "02601ec64782ea5e978406bf59698a3a92165d3c2b201b14dd82b05d98c444af"
+        },
+        {
+          "id": "optical-144_2_2",
+          "subject": 144,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/144_2_2.bmp",
+          "sha256": "f8b1df1afc1d25b7f038264e307c454900f6577aed08ecbd0d40d1acd7088aeb"
+        },
+        {
+          "id": "optical-144_2_3",
+          "subject": 144,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/144_2_3.bmp",
+          "sha256": "d237ec596befa6c6f184735fdf5fd3295645f0dc00bcd6198c7ac49d59f073d2"
+        },
+        {
+          "id": "optical-144_2_4",
+          "subject": 144,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/144_2_4.bmp",
+          "sha256": "5d12bb083e4cf5bda2fd826d775bd98550fc7dc65889785119abfb91e8607bc3"
+        },
+        {
+          "id": "optical-138_2_1",
+          "subject": 138,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/138_2_1.bmp",
+          "sha256": "1459ab8bcb9eb257799006388664e1bd47414dc0fe7d75b533e42115880ebfdb"
+        },
+        {
+          "id": "optical-138_2_2",
+          "subject": 138,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/138_2_2.bmp",
+          "sha256": "eb63489d9979510a2f80bf46761c24657979d3b627784457c4be65a360df3220"
+        },
+        {
+          "id": "optical-138_2_3",
+          "subject": 138,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/138_2_3.bmp",
+          "sha256": "defeb49b3a4711ad7c53f2a00d70b613c1fca60ec7ce92137e103893fa184663"
+        },
+        {
+          "id": "optical-138_2_4",
+          "subject": 138,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/138_2_4.bmp",
+          "sha256": "f6eba45ef6dfbfcca1bae47d281938dd7f4daab30ca0da0b910cbdec02f6fec5"
+        },
+        {
+          "id": "optical-145_2_1",
+          "subject": 145,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/145_2_1.bmp",
+          "sha256": "9323e90e7b688961157872812a002b3b5cf79c4827ead1c8f7c085bc0bfe89ec"
+        },
+        {
+          "id": "optical-145_2_2",
+          "subject": 145,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/145_2_2.bmp",
+          "sha256": "7ac2300ed4102ac0c7b6d6a931fc1264e2e738e5f2e2fd142ff1b5a1dc116a5c"
+        },
+        {
+          "id": "optical-145_2_3",
+          "subject": 145,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/145_2_3.bmp",
+          "sha256": "a9e9dfc7c2bb480944eb778a2787b2536912225ca77c0e7ab9ac6397c7303fe3"
+        },
+        {
+          "id": "optical-145_2_4",
+          "subject": 145,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/145_2_4.bmp",
+          "sha256": "e6bb579504327beb08498cba1dc6b2a7562fb22cbe724d1125dc1ee995883881"
+        },
+        {
+          "id": "optical-109_2_1",
+          "subject": 109,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/109_2_1.bmp",
+          "sha256": "6d9d779512df4f6e575b2cda4ef9ef4d8184e8cf2fbb8d116b31f9d54967ba6e"
+        },
+        {
+          "id": "optical-109_2_2",
+          "subject": 109,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/109_2_2.bmp",
+          "sha256": "5413cfb6cd1e11a964a5f6b06ed93b9845dcdbbd5ca504a69c33256ee8a9db6e"
+        },
+        {
+          "id": "optical-109_2_3",
+          "subject": 109,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/109_2_3.bmp",
+          "sha256": "0d5b2ff648ea84c865cab83b591238e1f48d9d6eec827ac19a3466ceb5a85c10"
+        },
+        {
+          "id": "optical-109_2_4",
+          "subject": 109,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/109_2_4.bmp",
+          "sha256": "cdf5d8469db15bfafaf37bc3abc454bc130cd25cb25f735347eeeec7f3778c81"
+        },
+        {
+          "id": "optical-127_2_1",
+          "subject": 127,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/127_2_1.bmp",
+          "sha256": "c0d1f313b275208cf8ab961a62844b2565b1a88a1f3b37243801ab8d990f79c8"
+        },
+        {
+          "id": "optical-127_2_2",
+          "subject": 127,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/127_2_2.bmp",
+          "sha256": "e2b0f533d8ac29a341b7ac61aaf0a2f79540fb052ebb6057a4b55588d3de4c61"
+        },
+        {
+          "id": "optical-127_2_3",
+          "subject": 127,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/127_2_3.bmp",
+          "sha256": "6a61d57f800ffc93781c349dbe630c81967e0e4de08260201d8c98ac3eacf026"
+        },
+        {
+          "id": "optical-127_2_4",
+          "subject": 127,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/127_2_4.bmp",
+          "sha256": "2302c8de2332db3b191cb5186822404bcc160aa36f8cd20e4f7a52ab88129f3b"
+        },
+        {
+          "id": "optical-110_2_1",
+          "subject": 110,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/110_2_1.bmp",
+          "sha256": "42ccbada2e5b61bb222d117a109d501968abe9cd4135b5602c1104ed513e8442"
+        },
+        {
+          "id": "optical-110_2_2",
+          "subject": 110,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/110_2_2.bmp",
+          "sha256": "0747d5260d61334d08a9b0b3085ff64f7ffa128e4460714b262ad600964841bc"
+        },
+        {
+          "id": "optical-110_2_3",
+          "subject": 110,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/110_2_3.bmp",
+          "sha256": "8c52a599cbe8474fdc139c557de5d5250c0cbea7bf8a34671c231c3315818a5a"
+        },
+        {
+          "id": "optical-110_2_4",
+          "subject": 110,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/110_2_4.bmp",
+          "sha256": "f8a5fa9813567a806266e7dedc078f4bcab9867a2ecb5f5748c37568d3ba67c5"
+        },
+        {
+          "id": "optical-136_2_1",
+          "subject": 136,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/136_2_1.bmp",
+          "sha256": "56a2f4b671ea34b2bae91b5272b597edac0598fb81d887cccc817d8c0af38de9"
+        },
+        {
+          "id": "optical-136_2_2",
+          "subject": 136,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/136_2_2.bmp",
+          "sha256": "10271b1c66f231440e76958054eaab2a48f162da957b99b306706116ae09563d"
+        },
+        {
+          "id": "optical-136_2_3",
+          "subject": 136,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/136_2_3.bmp",
+          "sha256": "639c05c2bfc9674da95ed78159242adc9f901554484df91d3a4d0d91e95a280a"
+        },
+        {
+          "id": "optical-136_2_4",
+          "subject": 136,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/136_2_4.bmp",
+          "sha256": "443a1116d15f68f2e1df65a6cb8b9e916e0d74abc0b1ffdf0cd85f0ef4795e8a"
+        },
+        {
+          "id": "optical-128_2_1",
+          "subject": 128,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/128_2_1.bmp",
+          "sha256": "ef04e5c05b8ac81f80b295fba6b046998e309f5284946761cda9355732a50a2c"
+        },
+        {
+          "id": "optical-128_2_2",
+          "subject": 128,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/128_2_2.bmp",
+          "sha256": "f7798e168c1ffa9bf4e7a6cc36935a043bd9ec41ca006531edfff04f2fb06673"
+        },
+        {
+          "id": "optical-128_2_3",
+          "subject": 128,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/128_2_3.bmp",
+          "sha256": "01bd604281a84c7864df83581cbf9215d50e608ee99f32d3fabad2f31542aaca"
+        },
+        {
+          "id": "optical-128_2_4",
+          "subject": 128,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/128_2_4.bmp",
+          "sha256": "f2cddc9171234741144711aafe5913d6312e5d077d050072234c5b832b29f00b"
+        },
+        {
+          "id": "optical-149_2_1",
+          "subject": 149,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/149_2_1.bmp",
+          "sha256": "65d6b295d2657e0df44c537c2450c6ef1159a42ff74f3a5ce725307d75872a22"
+        },
+        {
+          "id": "optical-149_2_2",
+          "subject": 149,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/149_2_2.bmp",
+          "sha256": "148c4a5e99f3c4897acdf1709c6d164755db59e1f16cb780dec02b4a1bad6884"
+        },
+        {
+          "id": "optical-149_2_3",
+          "subject": 149,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/149_2_3.bmp",
+          "sha256": "43a1f20ba98e11598c1c74c6dafebb01a97d151be7198bf78c5ae66629f49594"
+        },
+        {
+          "id": "optical-149_2_4",
+          "subject": 149,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/149_2_4.bmp",
+          "sha256": "44220b382da3880af30e38d835724a14bdaee17192a95828d4a2c08009136b2f"
+        },
+        {
+          "id": "optical-102_2_1",
+          "subject": 102,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/102_2_1.bmp",
+          "sha256": "5973777d09279be86fbc5e40b53d863a2bb4f4753136e358b45a78cd8e0c638f"
+        },
+        {
+          "id": "optical-102_2_2",
+          "subject": 102,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/102_2_2.bmp",
+          "sha256": "8ae36f77995cc95a0c94cbbba2fcbaed2b47255b8b66936baab192e834560b24"
+        },
+        {
+          "id": "optical-102_2_3",
+          "subject": 102,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/102_2_3.bmp",
+          "sha256": "7dd44865ccbee7e08a42dfb70cc606fd13ba32743e32ea0aab706ae698556d2f"
+        },
+        {
+          "id": "optical-102_2_4",
+          "subject": 102,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/102_2_4.bmp",
+          "sha256": "8dcf99286fbc17a107f2d654f81b6cd9704db097c8f0e5c112b78eda254c3340"
+        },
+        {
+          "id": "optical-106_2_1",
+          "subject": 106,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/106_2_1.bmp",
+          "sha256": "c2479c67febc4f1a90932cae4d64e9a2bc2e70e564abf788454a9619f91ff230"
+        },
+        {
+          "id": "optical-106_2_2",
+          "subject": 106,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/106_2_2.bmp",
+          "sha256": "3697be296fd1abe7dce653bb5b1db583ef057362835caa346c0404e8c06da8ee"
+        },
+        {
+          "id": "optical-106_2_3",
+          "subject": 106,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/106_2_3.bmp",
+          "sha256": "397f2e1aa0a2f44b5f11f1805c01ad8be5badfca2a7aefbcd402a452863643ed"
+        },
+        {
+          "id": "optical-106_2_4",
+          "subject": 106,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/106_2_4.bmp",
+          "sha256": "874e7ce58c0fb5908552791de997cf8cfcd055f384d900fe3b959e443d7c94d2"
+        },
+        {
+          "id": "optical-113_2_1",
+          "subject": 113,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/113_2_1.bmp",
+          "sha256": "09163f3548cfe7f305b30c7880dd91b110d07ff5e4987efdae0fa07e8752c705"
+        },
+        {
+          "id": "optical-113_2_2",
+          "subject": 113,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/113_2_2.bmp",
+          "sha256": "0ef0c1a9f571e80d6dde8ddf5c079d9f93dd1aa289622aa5d349f380be61c7f4"
+        },
+        {
+          "id": "optical-113_2_3",
+          "subject": 113,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/113_2_3.bmp",
+          "sha256": "301590ea31ad02ea6c5d55bbeb5d16bb1692fafd62fe64927c38b0afeae4042b"
+        },
+        {
+          "id": "optical-113_2_4",
+          "subject": 113,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/113_2_4.bmp",
+          "sha256": "d4e65b35f3895b5163062d22fa7da6feb7076a7525aee5f5c9fe5f3075f172ad"
+        },
+        {
+          "id": "optical-116_2_1",
+          "subject": 116,
+          "finger": 2,
+          "capture": 1,
+          "file": "fingerprint-reference-full/optical/2D Database/116_2_1.bmp",
+          "sha256": "df0698f32f19cde4b4ee9eea17903314acba3af1b5f20e67ca04130b6a7df05f"
+        },
+        {
+          "id": "optical-116_2_2",
+          "subject": 116,
+          "finger": 2,
+          "capture": 2,
+          "file": "fingerprint-reference-full/optical/2D Database/116_2_2.bmp",
+          "sha256": "721a9abb685d412ca27d510f30da6b94f609f771cbb6ec5cd95fa4cbb439dd5a"
+        },
+        {
+          "id": "optical-116_2_3",
+          "subject": 116,
+          "finger": 2,
+          "capture": 3,
+          "file": "fingerprint-reference-full/optical/2D Database/116_2_3.bmp",
+          "sha256": "ea7e85a0fdd65431607784b25ad1ac3e6455f303219c7f73b2b4d91de439a808"
+        },
+        {
+          "id": "optical-116_2_4",
+          "subject": 116,
+          "finger": 2,
+          "capture": 4,
+          "file": "fingerprint-reference-full/optical/2D Database/116_2_4.bmp",
+          "sha256": "7242f7703e084127b1e1a49cc0b47b4de8ca1ffb23ae0285ba0b8bb949c9093c"
+        }
+      ],
+      "duplicate_captures_excluded": []
+    }
+  },
+  "protocol": "Enrol capture 1, probe independent captures 2-4. Unknown subjects have no gallery entry. Freeze threshold on validation before test. No NFIQ score or photo-bank selection is used.",
+  "limits": "These subjects have appeared in earlier project quality studies. Splits are disjoint for this matching pilot; this is not an untouched final evaluation of all project development."
+}
