@@ -100,6 +100,15 @@ fs.mkdirSync(output, {recursive:true});
       await page.locator('.collection-image img').first().waitFor();
       assert.equal(await page.locator('.collection-image img').count(),5);
 
+      await page.locator('#dataset').selectOption('showcase');
+      await page.waitForFunction(()=>document.querySelector('#collection-title').textContent.includes('Showcase'));
+      assert.equal(await page.locator('#sample option').count(),10);
+      assert.equal(await page.locator('#collection-limit').inputValue(),'0');
+      assert.match(await page.locator('#rank-collection').textContent(),/all 10 photos/);
+      const showcase = await (await page.request.get(`${base}/api/collection?dataset=showcase&limit=0`)).json();
+      assert.equal(showcase.dataset,'showcase');
+      assert.equal(showcase.total,10);
+
       await page.setViewportSize({width:390,height:844});
       await page.waitForFunction(()=>document.querySelector('.workspace').getBoundingClientRect().width<=390);
       const mobile = await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth}));

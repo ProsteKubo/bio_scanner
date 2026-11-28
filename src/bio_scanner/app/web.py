@@ -19,6 +19,7 @@ from starlette.requests import ClientDisconnect
 
 from bio_scanner.app.collections import RankingDemo
 from bio_scanner.app.response_cache import cached
+from bio_scanner.datasets.showcase import showcase_samples
 from bio_scanner.evaluation.benchmark import DATASETS, EXTRA_DATASETS, samples_in
 from bio_scanner.core.detection import DEFAULT_PROFILE, PROFILES, HandDetector, MediaPipeDetector, model_path
 from bio_scanner.core.hand_pose import HandPoseRefiner, pose_model_path
@@ -64,6 +65,7 @@ SAMPLE_DATASETS = {
     "hagrid-v2": (EXTRA_DATASETS["hagrid-v2"], WILD),
     "11k-hands": (DATASETS["11k-hands"], WILD),
     "iitd-palmprint": ("IITD Touchless Palmprint", WILD),
+    "showcase": ("Showcase", WILD),
     "coco-hand": ("COCO-WholeBody hands", HANDS_ONLY),
     "variants": (DATASETS["variants"], DEGRADATION),
     "fingerprint-reference": ("Controlled fingerprint references", CONTROLLED),
@@ -208,7 +210,9 @@ def create_app(detector: HandDetector | None = None) -> FastAPI:
             pose_path = pose_model_path()
             app.state.pose_refiner = HandPoseRefiner(pose_path) if detector is None and pose_path.is_file() else None
             app.state.samples = {
-                dataset: {sample["id"]: sample for sample in samples_in(data_dir, dataset)}
+                dataset: {sample["id"]: sample for sample in (
+                    showcase_samples(data_dir) if dataset == "showcase" else samples_in(data_dir, dataset)
+                )}
                 for dataset in SAMPLE_DATASETS
             }
             scene_report = report.with_name("contrast-scenes.json")

@@ -1,0 +1,76 @@
+{
+  "source": "Ten visually reviewed positives from the 28 November 2026 photo-bank review",
+  "review": "AI-assisted visual shortlist; not identification validation",
+  "samples": [
+    {
+      "id": "24253cd29a433da1",
+      "file": "images/24253cd29a433da1.jpg",
+      "source_dataset": "open-images-native",
+      "label": "Medal - exposed finger pads",
+      "sha256": "7360a214f4e33bfa29580a2d191d411dfd64f8a082ada1e0250432854b019b60"
+    },
+    {
+      "id": "15459b85db3da07f",
+      "file": "images/15459b85db3da07f.jpg",
+      "source_dataset": "open-images-native",
+      "label": "Thumb pad on white background",
+      "sha256": "b649522fa140ac12b0804946b381b1d70925cdea62a3d4af74f4623d257117b8"
+    },
+    {
+      "id": "0cfadce7e884128f",
+      "file": "images/0cfadce7e884128f.jpg",
+      "source_dataset": "open-images-closeup",
+      "label": "Finger pad at a phone edge",
+      "sha256": "e37e7d1215edb45dfffc3c75ea5929a8b33c25d6a8ed4150493ac29e495cfd0f"
+    },
+    {
+      "id": "pexels-2126879",
+      "file": "images/pexels-2126879.jpg",
+      "source_dataset": "pad-audit",
+      "label": "Two open palms",
+      "sha256": "c93d239d0f53d8ca538ef40797dc3868666921d411aae7ecbe47e099c86950fc"
+    },
+    {
+      "id": "pexels-8058965",
+      "file": "images/pexels-8058965.jpg",
+      "source_dataset": "pad-audit",
+      "label": "Monochrome palm close-up",
+      "sha256": "ebf01471189a619a8670acc3854bcacc2fa6f5d2dd62373a1a2cb22c2a9d0d87"
+    },
+    {
+      "id": "be385620-6603-450d-bd2b-49feeccfadee",
+      "file": "images/four/be385620-6603-450d-bd2b-49feeccfadee.jpg",
+      "source_dataset": "hagrid-v2",
+      "label": "Raised index pad",
+      "sha256": "907007e2087ef41bca2ccbf2e00274f8d3900c234feb060052181f9a8a3df1f2"
+    },
+    {
+      "id": "2a7b236382dc14fe",
+      "file": "images/2a7b236382dc14fe.jpg",
+      "source_dataset": "open-images-closeup",
+      "label": "Supporting finger beside a foot",
+      "sha256": "a8db4e3ead92200edadd6325b8ff04038825360dc9a8404de04873e93a944416"
+    },
+    {
+      "id": "761faff1d3c25d6b",
+      "file": "images/761faff1d3c25d6b.jpg",
+      "source_dataset": "open-images-closeup",
+      "label": "Finger pad against a leaf",
+      "sha256": "1f101c28d86331976a5035fe0dc39f571582a1c7cb4cd1246b2b988204eddd46"
+    },
+    {
+      "id": "68b5e7af876a3062",
+      "file": "images/68b5e7af876a3062.jpg",
+      "source_dataset": "open-images-closeup",
+      "label": "Finger pads holding a phone",
+      "sha256": "4b6ad316bdda6fe3c82a95244605e64b27e0a0b7ef387b53f5fa6f7c72d0613f"
+    },
+    {
+      "id": "701f228e7772487f",
+      "file": "images/701f228e7772487f.jpg",
+      "source_dataset": "open-images-closeup",
+      "label": "Warm-lit phone-holding pad",
+      "sha256": "c3bd86d1d834fc520f800ef6cabf3ff52be459a93bc5e63f8b224cd48a3723cd"
+    }
+  ]
+}

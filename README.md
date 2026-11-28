@@ -14,6 +14,8 @@ An AI-assisted visual check covered all **91 scored crop results** in those 79 p
 - [All 79 photo decisions](doc/candidate-review-photos.csv) and [all 91 crop decisions](doc/candidate-review-crops.csv).
 - [Assignment audit and unfinished requirements](doc/assignment-audit.md).
 
+Select **Showcase** in the photo picker, or open [Showcase](http://127.0.0.1:8000/?dataset=showcase), for the ten reviewed positives. This collection references the originals in their existing datasets; no images are copied. Its **Analyze & rank** button uses those ten photos. The collection definition is versioned in `src/bio_scanner/datasets/showcase.json`; only locally available originals are listed.
+
 The large bank is exploratory and overlaps earlier development/held-out datasets. Visual labels need independent student confirmation. Unscored, screen-rejected and deferred photos were not visually reviewed, so useful-photo recall and identification accuracy are unknown. The historical stage experiments below retain their original denominators and are not new measurements of the changed automatic search.
 
 ## Run the local inspector
